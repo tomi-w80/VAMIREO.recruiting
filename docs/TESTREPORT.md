@@ -26,9 +26,9 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **129 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal und CI) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **134 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 91 bestanden |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 96 bestanden (darunter Kopfzeile und Profilbild, `test_workspace.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
 | Backend: Typprüfung | `mypy app` | ohne Befund (88 Dateien) |
@@ -37,7 +37,7 @@
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **3 bestanden** |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **11 bestanden** (5 aus Phase 1, 6 aus Phase 2), lokal und CI; ein zeitabhängiger Fehlschlag gefunden und behoben (§5) |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **11 bestanden** (5 aus Phase 1, 6 aus Phase 2) lokal auf frischem Stack, auch nach der Umstellung auf das VAMIREO-Design; ein zeitabhängiger Fehlschlag gefunden und behoben (§5) |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -81,14 +81,14 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 |---|---|
 | Anmeldeseite zeigt das Original-Logo unverändert und lädt nichts Externes (UI-01, AT-36) | bestanden |
 | Falsche Anmeldedaten: neutrale Meldung | bestanden |
-| Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration ohne Bewerberzugriff (AT-42) | bestanden |
+| Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Verwaltung im Bereich „sys“ mit aufklappbaren Gruppen, ohne Bewerberzugriff (AT-42) | bestanden |
 | Benutzer anlegen, Rolle mit Begründung zuweisen, Erstanmeldung mit Passwortwechsel (AT-38, AT-50) | bestanden |
-| Abmelden beendet die Sitzung; dunkles Design umschaltbar | bestanden |
+| Kopfzeile: Benutzereinstellungen mit Profilbild, Designwechsel und Abmelden über das Benutzermenü (Escape schließt das Menü, Fokus zurück) | bestanden |
 | Einrichtung durch die Administration: Organisation, Personalabteilung, E-Mail mit Testversand (AT-43), LDAP | bestanden (S) |
 | LDAP-Anmeldung im Browser: Zugang über die Gruppe, aber ohne Rechte (AT-18) | bestanden (S) |
 | Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code (ST-01) | bestanden |
 | Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Bestätigung (AT-01, AT-02, AT-06, AT-28) | bestanden (S) |
-| Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage, Dokumentschutz und manuelle Erfassung (AT-06, AT-08, AT-44) | bestanden (S) |
+| Personalabteilung: Aufgabe, Benachrichtigung (Startseite und Glocke in der Kopfzeile, axe), geprüfte Unterlage, Dokumentschutz und manuelle Erfassung (AT-06, AT-08, AT-44) | bestanden (S) |
 | Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41) | bestanden |
 
 ## 5. Während der Phase gefundene und behobene Fehler
@@ -111,8 +111,9 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 |---|---|---|
 | 48394098201 | `cef78a5` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (Test-AD startete nicht, §5) |
 | 48395889867 | `b069d4c` | alle Jobs bestanden: `backend` (129 bestanden, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (11 bestanden, Parallelbetriebstest bestanden) |
+| 48398465819 | `61f5bea` | alle Jobs bestanden (Dokumentationsstand 0.2.0 vor der Design-Anpassung) |
 
-Der Lauf für den abschließenden Dokumentations-Commit ist im Pull Request sichtbar.
+Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request sichtbar.
 
 ## 7. Korrektur zum Testreport 0.1.0
 

@@ -30,6 +30,10 @@ class SystemSettings(BaseModel):
     initiative_enabled: bool = False
     initiative_org_unit_id: uuid.UUID | None = None
     intake_due_business_days: int = Field(default=3, ge=1, le=30)
+    # Verknüpfungen zu anderen VAMIREO-Anwendungen im App-Umschalter (leer = nicht angezeigt)
+    link_doku_url: str = Field(default="", max_length=200)
+    link_erp_url: str = Field(default="", max_length=200)
+    link_project_url: str = Field(default="", max_length=200)
 
     @field_validator("branding_primary_color")
     @classmethod
@@ -38,7 +42,7 @@ class SystemSettings(BaseModel):
             raise ValueError("Farbe im Format #RRGGBB angeben")
         return v.lower()
 
-    @field_validator("app_base_url")
+    @field_validator("app_base_url", "link_doku_url", "link_erp_url", "link_project_url")
     @classmethod
     def _base_url(cls, v: str) -> str:
         v = v.strip().rstrip("/")

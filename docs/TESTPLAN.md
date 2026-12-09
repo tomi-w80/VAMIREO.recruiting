@@ -130,6 +130,7 @@ Das Skript prüft, dass alle Container, Netze und Volumes projektbezogen benannt
 | AT-18 (Browser) | LDAP-Anmeldung im Browser | E2E „LDAP-Anmeldung im Browser …“ | S, R |
 | AT-56 (Ergänzung) | Abgelaufenes Serverzertifikat | `test_expired_server_certificate_is_rejected` (lokaler TLS-Server mit abgelaufenem Zertifikat einer vertrauten CA) | S, R |
 | AT-35 | Parallelbetrieb | `scripts/check-parallel.sh` (CI-Job `e2e`) | S, R |
+| UI-01.2 (Teil) | Kopfzeile und Navigation im VAMIREO-Design, eigenes Profilbild | `test_workspace.py` (Organisationsname, App-Links nur wenn konfiguriert, Profilbild nur eigenes, Dateityp und Größe geprüft, CSRF), E2E „Kopfzeile: Benutzereinstellungen …“, E2E „Administrator: … Bereich „sys““ | – |
 
 ## 5. Ergänzende Tests Phase 1 (Auswahl)
 

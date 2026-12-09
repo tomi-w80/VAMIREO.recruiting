@@ -31,6 +31,20 @@ class MeUser(ORM):
     must_change_password: bool
 
 
+class AppLink(BaseModel):
+    key: str
+    label: str
+    url: str
+
+
+class WorkspaceOut(BaseModel):
+    """Angaben für Kopfzeile und App-Umschalter (nur bei vollständiger Anmeldung)."""
+
+    organization_name: str
+    app_links: list[AppLink]
+    avatar_url: str | None
+
+
 class MeOut(BaseModel):
     user: MeUser
     csrf_token: str
@@ -38,6 +52,7 @@ class MeOut(BaseModel):
     permissions: list[str]
     grants: list[GrantOut]
     has_business_role: bool
+    workspace: WorkspaceOut | None = None
 
 
 class MfaCode(BaseModel):

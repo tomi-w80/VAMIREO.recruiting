@@ -1,6 +1,8 @@
 """Anmeldung, Abmeldung, eigenes Profil, Zwei-Faktor-Anmeldung, Passwortänderung."""
 
-from fastapi import APIRouter, Depends, Request, Response
+import hashlib
+
+from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from app.authn import mfa, sessions
@@ -8,9 +10,12 @@ from app.authn.deps import authenticated, client_ip, public_endpoint
 from app.authz.permissions import OBJECT_PERMISSIONS
 from app.authz.principal import Principal, load_principal
 from app.core.config import get_settings
-from app.core.errors import AppError, bad_request
+from app.core.errors import AppError, bad_request, not_found
+from app.core.time import utcnow
 from app.db.session import get_db
+from app.models import UserAvatar
 from app.schemas.auth import (
+    AppLink,
     GrantOut,
     LoginRequest,
     MeOut,
@@ -19,10 +24,12 @@ from app.schemas.auth import (
     MfaSetupOut,
     PasswordChange,
     RecoveryCodesOut,
+    WorkspaceOut,
 )
 from app.schemas.common import Message
 from app.services import audit, users
 from app.services import auth as auth_service
+from app.services.settings import get_system_settings
 
 router = APIRouter(prefix="/auth", tags=["Anmeldung"])
 
@@ -45,7 +52,24 @@ def _stage(principal: Principal) -> str:
     return "full"
 
 
-def _me(principal: Principal, token: str) -> MeOut:
+_APPS = (("doku", "doku"), ("erp", "erp"), ("project", "project"))
+_AVATAR_TYPES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg", b"RIFF": "image/webp"}
+_MAX_AVATAR = 1_000_000
+AVATAR_PATH = "/api/internal/v1/auth/me/avatar"
+
+
+def _workspace(db: Session, principal: Principal) -> WorkspaceOut:
+    s = get_system_settings(db)
+    links = [AppLink(key=k, label=label, url=u) for k, label in _APPS if (u := getattr(s, f"link_{k}_url"))]
+    avatar = db.get(UserAvatar, principal.user.id)
+    return WorkspaceOut(
+        organization_name=s.organization_name,
+        app_links=links,
+        avatar_url=f"{AVATAR_PATH}?v={avatar.sha256[:12]}" if avatar else None,
+    )
+
+
+def _me(principal: Principal, token: str, db: Session) -> MeOut:
     full = _stage(principal) == "full"
     return MeOut(
         user=MeUser.model_validate(principal.user),
@@ -59,6 +83,7 @@ def _me(principal: Principal, token: str) -> MeOut:
         if full
         else [],
         has_business_role=bool(principal.permissions & OBJECT_PERMISSIONS),
+        workspace=_workspace(db, principal) if full else None,
     )
 
 
@@ -68,12 +93,12 @@ def login(body: LoginRequest, request: Request, response: Response, db: Session 
         db, body.account_type, body.username, body.password, client_ip(request), request.headers.get("user-agent")
     )
     _set_cookie(response, result.token)
-    return _me(load_principal(db, result.user, result.session, client_ip(request)), result.token)
+    return _me(load_principal(db, result.user, result.session, client_ip(request)), result.token, db)
 
 
 @router.get("/me", response_model=MeOut)
-def me(request: Request, principal: Principal = Depends(authenticated("any"))) -> MeOut:
-    return _me(principal, request.state.session_token)
+def me(request: Request, principal: Principal = Depends(authenticated("any")), db: Session = Depends(get_db)) -> MeOut:
+    return _me(principal, request.state.session_token, db)
 
 
 @router.post("/logout", response_model=Message)
@@ -116,7 +141,7 @@ def mfa_verify(
         details={"recovery_code": used_recovery},
     )
     db.commit()
-    return _me(load_principal(db, user, sess, principal.ip), request.state.session_token)
+    return _me(load_principal(db, user, sess, principal.ip), request.state.session_token, db)
 
 
 @router.post("/mfa/setup", response_model=MfaSetupOut)
@@ -186,3 +211,51 @@ def change_password(
     principal.user = db.merge(principal.user)
     users.change_own_password(db, principal, body.current_password, body.new_password)
     return Message(message="Ihr Passwort wurde geändert.")
+
+
+# --------------------------------------------------------------------------- Eigenes Profilbild
+
+
+@router.get("/me/avatar")
+def get_avatar(principal: Principal = Depends(authenticated()), db: Session = Depends(get_db)) -> Response:
+    avatar = db.get(UserAvatar, principal.user.id)
+    if avatar is None:
+        raise not_found()
+    return Response(
+        avatar.data,
+        media_type=avatar.content_type,
+        headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@router.put("/me/avatar", response_model=Message)
+async def upload_avatar(
+    file: UploadFile = File(...), principal: Principal = Depends(authenticated()), db: Session = Depends(get_db)
+) -> Message:
+    data = await file.read(_MAX_AVATAR + 1)
+    if len(data) > _MAX_AVATAR:
+        raise bad_request("Das Profilbild darf höchstens 1 MB groß sein.", {"file": "Zu groß"})
+    content_type = next((t for sig, t in _AVATAR_TYPES.items() if data.startswith(sig)), None)
+    if content_type == "image/webp" and data[8:12] != b"WEBP":
+        content_type = None
+    if content_type is None:
+        raise bad_request("Zulässig sind PNG, JPG oder WEBP.", {"file": "Dateityp nicht zulässig"})
+    digest = hashlib.sha256(data).hexdigest()
+    avatar = db.get(UserAvatar, principal.user.id)
+    if avatar is None:
+        db.add(UserAvatar(user_id=principal.user.id, content_type=content_type, data=data, sha256=digest))
+    else:
+        avatar.content_type, avatar.data, avatar.sha256, avatar.updated_at = content_type, data, digest, utcnow()
+    audit.record(db, "user.avatar.updated", principal.actor, object_type="user", object_id=principal.user.id)
+    db.commit()
+    return Message(message="Das Profilbild wurde gespeichert.")
+
+
+@router.delete("/me/avatar", response_model=Message)
+def delete_avatar(principal: Principal = Depends(authenticated()), db: Session = Depends(get_db)) -> Message:
+    avatar = db.get(UserAvatar, principal.user.id)
+    if avatar is not None:
+        db.delete(avatar)
+        audit.record(db, "user.avatar.deleted", principal.actor, object_type="user", object_id=principal.user.id)
+        db.commit()
+    return Message(message="Das Profilbild wurde entfernt.")

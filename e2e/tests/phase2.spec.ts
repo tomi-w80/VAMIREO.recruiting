@@ -196,7 +196,8 @@ test("LDAP-Anmeldung im Browser: Zugang über die Gruppe, aber ohne Rechte (AT-1
   await login(page, "erika.musterfrau", "Test-Passwort-2026!", "ldap");
   await expect(page.getByRole("heading", { name: "Willkommen, Erika" })).toBeVisible();
   await expect(page.getByText("Ihrem Konto sind noch keine Rollen zugewiesen.", { exact: false })).toBeVisible();
-  await expect(page.getByText("(Verzeichnis)")).toBeVisible();
+  await page.getByRole("banner").getByRole("button", { name: /Erika/ }).click();
+  await expect(page.getByText("Unternehmenskonto")).toBeVisible();
   await page.getByRole("button", { name: "Abmelden" }).click();
 
   await login(page, "ohne.gruppe", "Test-Passwort-2026!", "ldap");
@@ -214,8 +215,8 @@ test("Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code 
   await expect(page.getByRole("heading", { name: /Willkommen, Paula/ })).toBeVisible();
 
   const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
-  await nav.getByRole("link", { name: "Stellen" }).click();
-  await page.getByRole("link", { name: "Neue Stelle" }).click();
+  await nav.getByRole("button", { name: "Stellen" }).click();
+  await nav.getByRole("link", { name: "Neue Stelle" }).click();
   await page.getByLabel("Stellenbezeichnung *").fill(JOB_TITLE);
   await page.getByLabel("Zuständige Organisationseinheit *").selectOption({ label: "Musterträger gGmbH (fiktiv)" });
   await page.getByLabel("Arbeitsort *").fill("Musterstadt");
@@ -299,8 +300,16 @@ test("Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage, Dokumen
   await expect(page.getByRole("link", { name: new RegExp(`Neue Bewerbung ${applicationNumber}`) })).toBeVisible();
   await axe(page, "Startseite Personalabteilung");
 
+  // Glocke in der Kopfzeile zeigt die neue Benachrichtigung
+  const bell = page.getByRole("banner").getByRole("button", { name: "Benachrichtigungen, 1 neu" });
+  await bell.click();
+  await expect(page.getByRole("region", { name: "Benachrichtigungen", exact: true }).getByRole("link", { name: /Neue Bewerbung/ })).toBeVisible();
+  await axe(page, "Benachrichtigungen in der Kopfzeile");
+  await bell.click();
+
   const nav = page.getByRole("navigation", { name: "Hauptnavigation" });
-  await nav.getByRole("link", { name: "Bewerbungen", exact: true }).click();
+  await nav.getByRole("button", { name: "Bewerbungen" }).click();
+  await nav.getByRole("link", { name: "Alle Bewerbungen" }).click();
   await expect(page.getByRole("heading", { name: "Bewerbungen", exact: true })).toBeVisible();
   await page.getByRole("link", { name: applicationNumber, exact: true }).click();
   await expect(page.getByRole("heading", { name: "Frieda Fiktiva" })).toBeVisible();

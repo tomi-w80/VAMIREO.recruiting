@@ -24,6 +24,7 @@ export function SettingsPage() {
 }
 
 function SettingsForm({ s }: { s: SystemSettings }) {
+  const { refresh } = useAuth();
   const [f, setF] = useState(s);
   const [saved, setSaved] = useState(false);
   const save = useAction((body: object) => api.put("/admin/settings", body), [["settings"]]);
@@ -49,6 +50,7 @@ function SettingsForm({ s }: { s: SystemSettings }) {
     ) {
       setSaved(true);
       document.documentElement.style.setProperty("--brand-override", f.branding_primary_color);
+      void refresh(); // Kopfzeile (Unternehmensname) und App-Umschalter aktualisieren
     }
   }
   return (
@@ -130,6 +132,36 @@ function SettingsForm({ s }: { s: SystemSettings }) {
             onChange={text("organization_name")}
             error={err("organization_name")}
             hint="Platzhalter {{unternehmen}} in E-Mails"
+          />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>VAMIREO-Anwendungen</legend>
+        <p className="muted">
+          Adressen der übrigen VAMIREO-Anwendungen für den Umschalter oben in der Seitennavigation. Leere
+          Felder blenden die Anwendung aus. VAMIREO.recruiting funktioniert unabhängig davon.
+        </p>
+        <div className="grid grid-2">
+          <Field
+            label="Adresse von VAMIREO.doku"
+            type="url"
+            value={f.link_doku_url}
+            onChange={text("link_doku_url")}
+            error={err("link_doku_url")}
+          />
+          <Field
+            label="Adresse von VAMIREO.erp"
+            type="url"
+            value={f.link_erp_url}
+            onChange={text("link_erp_url")}
+            error={err("link_erp_url")}
+          />
+          <Field
+            label="Adresse von VAMIREO.project"
+            type="url"
+            value={f.link_project_url}
+            onChange={text("link_project_url")}
+            error={err("link_project_url")}
           />
         </div>
       </fieldset>

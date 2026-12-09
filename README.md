@@ -3,7 +3,7 @@
 Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: eine eigenständige, selbst gehostete Docker-Webanwendung. Sie bildet den Bewerbungsprozess von der Stellenausschreibung bis zur Einstellung, Ablehnung oder sonstigen Beendigung digital ab.
 
 > **Version 0.2.0 – Phase 2 (Bewerbungseingang).**
-> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2). Die interne Bearbeitung von Bewerbungen folgt ab Phase 3.
+> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2) – im Design der VAMIREO-Anwendungen mit Kopfzeile, Seitennavigation und Verwaltungsbereich „sys“. Die interne Bearbeitung von Bewerbungen folgt ab Phase 3.
 > Die Anwendung ist **nicht produktionsbereit** und darf erst nach erfolgreicher Abnahme und Freigabe durch den Auftraggeber produktiv eingesetzt werden.
 
 ## Dokumentation

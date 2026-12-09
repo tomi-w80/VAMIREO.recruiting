@@ -37,13 +37,21 @@ Phase 2: Bewerbungseingang. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachwe
   - E2E-Job in der CI mit vollständigem Compose-Stack, Test-AD und Mailpit; LDAP-Anmeldung im Browser.
   - Test für abgelaufene LDAP-Serverzertifikate (AT-56).
   - Skript `scripts/check-parallel.sh` für den Parallelbetrieb neben anderen Projekten (AT-35).
+- **Oberfläche im VAMIREO-Design** (angelehnt an VAMIREO.erp):
+  - Dunkle Kopfzeile mit Logo, Unternehmensname, Benachrichtigungsglocke mit Zähler, Zahnrad für die Benutzereinstellungen sowie Profilbild und Name mit Benutzermenü (Benutzereinstellungen, Design, Abmelden).
+  - Petrolfarbene Seitennavigation mit Anwendungsumschalter („recruiting“, „sys“), Symbolen und aufklappbaren Gruppen; die Gruppe der aktuellen Seite ist aufgeklappt.
+  - Verwaltung und Konfiguration im eigenen Bereich „sys“ (Benutzer und Rechte, Bewerbungseingang, System).
+  - Optionale Links zu VAMIREO.doku, VAMIREO.erp und VAMIREO.project (Einstellungen; leer = ausgeblendet).
+  - Seite „Benutzereinstellungen“ mit freiwilligem Profilbild (nur eigener Upload, nur in der eigenen Kopfzeile sichtbar) und Wahl des Farbschemas.
+  - Auf Smartphones einklappbare Navigation.
 - **Dokumentation:** `docs/BENUTZERHANDBUCH.md`; Installation, Administration, Architektur, Datenmodell, Testplan und Testreport fortgeschrieben.
 
 ### Geändert
 
 - Stellenbeschreibungen sind reiner Text statt Markdown (keine HTML-Verarbeitung, siehe `docs/ARCHITEKTUR.md` §16.6).
 - `/` leitet auf das Bewerberportal `/karriere/` weiter; die interne Oberfläche bleibt unter `/app/`.
-- Design-Umschalter zeigt seine Funktion als sichtbaren Text („Helles Design“ / „Dunkles Design“).
+- Designwechsel und Abmelden liegen im Benutzermenü der Kopfzeile; der Menüpunkt zeigt seine Funktion als sichtbaren Text („Helles Design“ / „Dunkles Design“).
+- Dunkles Farbschema an das VAMIREO-Anthrazit angeglichen.
 - Sichtbarer Fokus auch in Datumsfeldern; Links in Fehlermeldungen kontrastreicher; Mindestgröße für Listenlinks.
 
 ### Behoben

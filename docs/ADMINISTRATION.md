@@ -8,6 +8,18 @@
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
+## 0. Bereich „sys“
+
+Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungsumschalter oben in der Seitennavigation). Er ist in drei aufklappbare Gruppen gegliedert:
+
+| Gruppe | Seiten |
+|---|---|
+| Benutzer und Rechte | Benutzer, Rollen und Rechte, Organisation, LDAP / Active Directory |
+| Bewerbungseingang | Formularfelder, Datenschutzhinweise, E-Mail-Vorlagen |
+| System | Einstellungen, E-Mail-Versand, Audit-Protokoll, Systeminformationen |
+
+Jede Person sieht nur die Seiten, für die sie das Recht hat. Wer kein Verwaltungs- oder Konfigurationsrecht hat, sieht den Bereich „sys“ nicht. Die Rechte werden zusätzlich bei jedem Aufruf serverseitig geprüft.
+
 ## 1. Grundsätze
 
 - **Administratoren haben keine fachlichen Rechte.** Die Rolle „Administrator“ erlaubt die technische Verwaltung, aber keinen Zugriff auf Bewerbungen. Wer Bewerbungen bearbeiten soll, braucht zusätzlich eine fachliche Rolle.
@@ -121,7 +133,8 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Primärfarbe | `#0069b4` | `#RRGGBB` |
 | Eigenes Logo | Original-Logo | PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. Entfernen stellt das Original-Logo wieder her. |
 | Öffentliche Adresse der Anwendung | leer | z. B. `https://bewerbung.example.invalid`; Grundlage für Links in E-Mails, öffentliche Stellenlinks und QR-Codes. **Vor dem ersten Veröffentlichen eintragen.** |
-| Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | Platzhalter `{{unternehmen}}`, wenn der Stelle keine Gesellschaft zugeordnet ist |
+| Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | erscheint mittig in der Kopfzeile; Platzhalter `{{unternehmen}}`, wenn der Stelle keine Gesellschaft zugeordnet ist |
+| Adressen von VAMIREO.doku, VAMIREO.erp, VAMIREO.project | leer | Einträge im Anwendungsumschalter der Seitennavigation; leer = ausgeblendet. Nur `http(s)://`-Adressen. VAMIREO.recruiting funktioniert ohne die anderen Anwendungen. |
 | Maximale Größe je Datei | 20 MB | 1–50 MB |
 | Maximale Gesamtgröße je Bewerbung | 50 MB | 1–200 MB (der Proxy begrenzt eine einzelne Anfrage auf 52 MB) |
 | Maximale Anzahl Dateien | 10 | 1–30 |

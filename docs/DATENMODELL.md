@@ -5,7 +5,7 @@
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
 | Umgesetzt (0.1.0) | Migration `20261209_0001`: `users`, `permissions`, `roles`, `role_permissions`, `user_role_assignments`, `deputies`, `sessions`, `login_attempts`, `org_units`, `org_unit_members`, `ldap_config`, `settings`, `branding_assets`, `audit_log` sowie die Grundform von `applications` und `assignments` (Prüfobjekt für die Rechteprüfung, Ausbau in Phase 2/3). Neu gegenüber der Planung: `branding_assets` (hochgeladenes eigenes Logo; das Original-Logo bleibt als Datei im Image). |
-| Umgesetzt (0.2.0) | Migration `20261209_0002`: `number_ranges`, `email_templates`, `privacy_notices`, `smtp_config`, `job_postings`, `form_fields`, `application_documents`, `email_messages`, `notifications`, `status_history`, `tasks`; `applications` um Kontakt-, Herkunfts-, Datenschutz- und Fristfelder erweitert. Abweichungen siehe §5. |
+| Umgesetzt (0.2.0) | Migration `20261209_0002`: `number_ranges`, `email_templates`, `privacy_notices`, `smtp_config`, `job_postings`, `form_fields`, `application_documents`, `email_messages`, `notifications`, `status_history`, `tasks`; `applications` um Kontakt-, Herkunfts-, Datenschutz- und Fristfelder erweitert. Abweichungen siehe §5. Migration `20261209_0003`: `user_avatars` (freiwilliges Profilbild, siehe §5). |
 
 ## 1. Grundsätze
 
@@ -372,3 +372,4 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `email_templates` | zusätzlicher Schlüssel `eingang_benachrichtigung` (intern) | interne Benachrichtigung der Personalabteilung bei Eingang (T01) |
 | `email_messages` | Outbox-Spalten `idempotency_key` (UNIQUE), `attempts`, `max_attempts`, `next_attempt_at`, `lease_until`, `last_error`, `handed_over_at`, `message_id_header`; Status `ausstehend`, `wird_gesendet`, `an_smtp_uebergeben`, `fehlgeschlagen` | transaktionale Outbox, AT-06/AT-07 |
 | `holidays`, `escalation_rules`, `retention_rules`, `approval_rules` | noch nicht angelegt | Phasen 3–6; Werktagsfristen (z. B. Eingangsprüfung) zählen bis dahin nur Montag bis Freitag; Feiertage werden noch nicht berücksichtigt |
+| `user_avatars` (neu) | `user_id` (PK, FK `users`, `ON DELETE CASCADE`), `content_type`, `data`, `sha256`, `updated_at` | freiwilliges Profilbild für die Kopfzeile; nur von der Person selbst hochgeladen und abrufbar (OE-32). Wird mit dem Benutzer gelöscht. |

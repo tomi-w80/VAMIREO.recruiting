@@ -15,6 +15,7 @@ from app.models.identity import (
     Role,
     RolePermission,
     User,
+    UserAvatar,
     UserRoleAssignment,
     UserSession,
 )
@@ -47,6 +48,7 @@ __all__ = [
     "Role",
     "RolePermission",
     "User",
+    "UserAvatar",
     "UserRoleAssignment",
     "UserSession",
     "OrgUnit",

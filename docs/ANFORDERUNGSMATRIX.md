@@ -32,12 +32,12 @@
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
 | UI-01.1 | Produktname „VAMIREO.recruiting“ | P1-17 | ZT-UI-01.1 | E | umgesetzt |
-| UI-01.2 | Orientierung an VAMIREO.erp/doku (Navigation, Typografie, Symbolik, Bedienelemente) | P1-17, P6-07 | AT-37 | M | offen |
-| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | umgesetzt (Tokens vorläufig, OE-04) |
+| UI-01.2 | Orientierung an VAMIREO.erp/doku (Navigation, Typografie, Symbolik, Bedienelemente) | P1-17, P6-07 | AT-37 | M | umgesetzt (0.2.0 nach Screenshots von VAMIREO.erp: dunkle Kopfzeile mit Unternehmensname, Benachrichtigungen, Einstellungen und Profilbild; petrolfarbene Seitennavigation mit App-Umschalter und aufklappbaren Gruppen; Verwaltung im Bereich „sys“. Review AT-37 offen) |
+| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | umgesetzt (Farben von Kopfzeile und Navigation aus den VAMIREO.erp-Screenshots übernommen; übrige Tokens vorläufig, OE-04) |
 | UI-01.4 | Bereitgestelltes Original-Logo unverändert verwenden | P1-17 | AT-36 (inkl. Prüfsummenvergleich) | M, U | getestet (bestanden) (Prüfsumme); optische Prüfung offen |
 | UI-01.5 | Konfigurierbares Logo und Farbschema; heller und dunkler Modus | P1-17 | ZT-UI-01.5 | E | getestet (bestanden) |
 | UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | umgesetzt (Portal und interne Oberfläche mit gemeinsamen Gestaltungsregeln; Review AT-37 offen) |
-| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | in Arbeit (Portal auf Smartphone-Viewport per E2E getestet, AT-28; interne Oberfläche Phase 3) |
+| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | in Arbeit (Portal auf Smartphone-Viewport per E2E getestet, AT-28; interne Oberfläche mit einklappbarer Navigation, bisher nur per Screenshot geprüft) |
 | UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | in Arbeit (Portal und Eingang: Fehlerübersicht mit Sprungmarken, E2E) |
 | UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | in Arbeit (Portal: Tastaturbedienung und sichtbarer Fokus per E2E, axe ohne Befund; interne Seiten teilweise axe-geprüft) |
 | UI-01.10 | Fehlende Designreferenzen dokumentieren; kein Ersatzlogo erfinden | P0-06 | OE-04 (Review) | M | umgesetzt (OE-04) |

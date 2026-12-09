@@ -36,15 +36,16 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --sidebar: 248px;
+  --sidebar: 300px;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f1722;
-  --surface: #172231;
-  --surface-2: #1e2c3e;
-  --border: #2d3e54;
+  /* an das VAMIREO-Dunkeldesign angelehnt (neutrales Anthrazit statt Blau) */
+  --bg: #161b20;
+  --surface: #1e252e;
+  --surface-2: #27303a;
+  --border: #36424e;
   --text: #e6ecf3;
   --text-muted: #9fb0c3;
   --focus: #6aa8ff;

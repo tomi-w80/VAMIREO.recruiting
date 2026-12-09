@@ -381,6 +381,7 @@ Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). E
 - Öffentliches Portal unter `/karriere/` (eigener Vite-Einstiegspunkt `portal.html`, keine Anmeldung, eigene CSP). Öffentliche API unter `/api/public/v1/` mit Formular-Token (HMAC, Mindestausfüllzeit), verstecktem Feld und `submission_key` gegen Doppelabsendungen.
 - Nginx: eigene Rate-Limit-Zonen für Uploads (30/min) und Absendungen (6/min) je IP; `client_max_body_size` 52 MB nur für die Upload-Endpunkte, sonst 2 MB.
 - Nummernkreise `number_ranges` (Bewerbungen `BW-JJJJ-NNNNNN`, Stellen `ST-JJJJ-NNNN`, OE-17).
+- Oberfläche im VAMIREO-Design: Kopfzeile (Logo, Unternehmensname, Benachrichtigungen, Benutzereinstellungen, Profilbild) und Seitennavigation mit Anwendungsumschalter („recruiting“, „sys“, optional Links zu VAMIREO.doku/erp/project) und aufklappbaren Gruppen (`frontend/src/components/shell/`). Die Angaben für Kopfzeile und Umschalter liefert `GET /auth/me` im Feld `workspace`; das eigene Profilbild liegt in `user_avatars` und ist nur für die Person selbst abrufbar (`/auth/me/avatar`).
 - Scheduler-Aufgaben: Mail-Versand (15 s), Virenprüfung (30 s), Bereinigung nicht abgesendeter Uploads (1 h), zeitgesteuerte Veröffentlichung und Ablauf von Stellen (5 min).
 
 ### 16.6 Abweichungen vom Plan (0.2.0)
@@ -392,3 +393,6 @@ Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). E
 | Einbettung des Portals in die Website (iframe) | nicht möglich (`frame-ancestors 'none'`) | Schutz vor Clickjacking; Entscheidung offen (OE-14). Verlinkung und QR-Code funktionieren. |
 | Vorschau einer Stelle vor Veröffentlichung im Portal-Layout | nicht umgesetzt | Die Detailansicht im Arbeitsbereich zeigt alle Inhalte; eine echte Portalvorschau folgt. |
 | Einstellungen als einzelne Schlüssel speichern | `PUT /admin/settings` mit `{version, values}` | Optimistische Sperre über die Version; verhindert, dass zwei Administratoren sich gegenseitig überschreiben. |
+| Navigation: Verwaltung als Abschnitt der Hauptnavigation | eigener Bereich „sys“ im Anwendungsumschalter | Angleichung an VAMIREO.erp (Wunsch des Auftraggebers vom 09.12.2026). Rechteprüfung unverändert serverseitig. |
+| Kopfzeile und Seitennavigation folgen dem Farbschema (hell/dunkel) | immer im dunklen VAMIREO-Design; nur der Inhaltsbereich wechselt | wie VAMIREO.erp |
+| Logo in der Kopfzeile | Produktlogo „VAMIREO.recruiting“ (Originaldatei) statt Dachmarke „VAMIREO“ | Das Dachmarkenlogo liegt nicht als Datei vor (OE-04); kein Nachbau aus Screenshots. |

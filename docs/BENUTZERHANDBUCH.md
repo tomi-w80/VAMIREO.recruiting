@@ -13,8 +13,36 @@ Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular
 
 - Die interne Oberfläche ist unter `https://<Adresse>/app/` erreichbar. Auf der Anmeldeseite wählen Sie **Unternehmenskonto** (Ihr Windows-/Active-Directory-Konto) oder **Lokales Konto** (nur für ausdrücklich eingerichtete Konten, z. B. Notfall-Administration).
 - Was Sie sehen, hängt von Ihren Rollen und deren Geltungsbereich ab. Ein neues Konto hat zunächst keine Rechte; die Rollen vergibt die Administration.
-- Die **Startseite** zeigt Ihre offenen Aufgaben und Benachrichtigungen. Sie aktualisiert sich jede Minute. Überfällige Aufgaben sind markiert. „Als erledigt markieren“ schließt eine Aufgabe; „Alle als gelesen markieren“ leert die Benachrichtigungen.
-- Oben rechts schalten Sie zwischen hellem und dunklem Design um und melden sich ab. Nach 30 Minuten ohne Aktivität werden Sie automatisch abgemeldet (Standardwert).
+- Die **Startseite** (Übersicht) zeigt Ihre offenen Aufgaben und Benachrichtigungen. Sie aktualisiert sich jede Minute. Überfällige Aufgaben sind markiert. „Als erledigt markieren“ schließt eine Aufgabe; „Alle als gelesen markieren“ leert die Benachrichtigungen.
+- Nach 30 Minuten ohne Aktivität werden Sie automatisch abgemeldet (Standardwert).
+
+### 1.1 Aufbau der Oberfläche
+
+Die Oberfläche folgt dem Design der übrigen VAMIREO-Anwendungen.
+
+**Kopfzeile**
+
+- links das Logo (führt zur Übersicht), in der Mitte der Name des Unternehmens,
+- **Glocke:** Benachrichtigungen; eine rote Zahl zeigt ungelesene Einträge. Ein Klick öffnet die letzten Benachrichtigungen mit Link zur jeweiligen Bewerbung.
+- **Zahnrad:** Benutzereinstellungen (siehe 1.2),
+- **Profilbild und Name:** Benutzermenü mit Benutzereinstellungen, Wechsel zwischen hellem und dunklem Design und Abmelden.
+
+Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
+
+**Seitennavigation**
+
+- Oben der **Anwendungsumschalter**: „recruiting“ ist der fachliche Bereich, „sys“ die Verwaltung (nur sichtbar, wenn Sie Verwaltungs- oder Konfigurationsrechte haben). Hat die Administration die Adressen von VAMIREO.doku, VAMIREO.erp oder VAMIREO.project hinterlegt, erscheinen diese Anwendungen ebenfalls.
+- Darunter die Menüpunkte. **Bewerbungen** und **Stellen** sind Gruppen, die sich per Klick auf- und zuklappen lassen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
+- Auf schmalen Bildschirmen (Smartphone) ist die Navigation eingeklappt und öffnet sich über die Schaltfläche „Navigation“ links in der Kopfzeile.
+
+### 1.2 Benutzereinstellungen
+
+Über das Zahnrad oder das Benutzermenü erreichbar:
+
+- **Profil:** Name, Benutzername, E-Mail-Adresse und Kontotyp. Bei Unternehmenskonten kommen Name und E-Mail-Adresse aus dem Active Directory.
+- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint nur in Ihrer eigenen Kopfzeile. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
+- **Darstellung:** helles oder dunkles Design. Die Einstellung gilt für diesen Browser. Kopfzeile und Seitennavigation bleiben immer im VAMIREO-Design.
+- **Passwort ändern** (nur lokale Konten) und **Zwei-Faktor-Anmeldung**.
 
 ## 2. Bewerberportal (Sicht der Bewerbenden)
 

@@ -17,6 +17,16 @@ export interface Grant {
   scope_type: string;
   org_unit_id: string | null;
 }
+export interface AppLink {
+  key: "doku" | "erp" | "project";
+  label: string;
+  url: string;
+}
+export interface Workspace {
+  organization_name: string;
+  app_links: AppLink[];
+  avatar_url: string | null;
+}
 export interface Me {
   user: MeUser;
   csrf_token: string;
@@ -24,6 +34,7 @@ export interface Me {
   permissions: string[];
   grants: Grant[];
   has_business_role: boolean;
+  workspace: Workspace | null;
 }
 export interface Branding {
   product_name: string;
@@ -169,6 +180,9 @@ export interface SystemSettings {
   initiative_enabled: boolean;
   initiative_org_unit_id: string | null;
   intake_due_business_days: number;
+  link_doku_url: string;
+  link_erp_url: string;
+  link_project_url: string;
   logo_custom: boolean;
 }
 export interface AuditEntry {
