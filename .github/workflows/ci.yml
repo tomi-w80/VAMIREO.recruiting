@@ -74,14 +74,14 @@ jobs:
           docker build -f backend/Dockerfile -t vamireo-recruiting-backend:ci .
           docker build -f frontend/Dockerfile -t vamireo-recruiting-proxy:ci .
       - name: Trivy-Scan (kritische und hohe Schwachstellen)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: vamireo-recruiting-backend:ci
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
       - name: Trivy-Scan Proxy-Image
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: vamireo-recruiting-proxy:ci
           severity: CRITICAL,HIGH
