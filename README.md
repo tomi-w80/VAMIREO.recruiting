@@ -2,8 +2,8 @@
 
 Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: eine eigenständige, selbst gehostete Docker-Webanwendung. Sie bildet den Bewerbungsprozess von der Stellenausschreibung bis zur Einstellung, Ablehnung oder sonstigen Beendigung digital ab.
 
-> **Version 0.1.0 – Phase 1 (technische Basis, Anmeldung, Rollen).**
-> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll. Bewerberportal und Bewerbungsworkflow folgen ab Phase 2.
+> **Version 0.2.0 – Phase 2 (Bewerbungseingang).**
+> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2) – im Design der VAMIREO-Anwendungen mit Kopfzeile, Seitennavigation und Verwaltungsbereich „sys“. Die interne Bearbeitung von Bewerbungen folgt ab Phase 3.
 > Die Anwendung ist **nicht produktionsbereit** und darf erst nach erfolgreicher Abnahme und Freigabe durch den Auftraggeber produktiv eingesetzt werden.
 
 ## Dokumentation
@@ -19,15 +19,16 @@ Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: e
 | [Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md) | Phasen und Aufgaben |
 | [Offene Entscheidungen](docs/OFFENE_ENTSCHEIDUNGEN.md) | Vor der Produktivfreigabe zu klärende Punkte |
 | [Installation](docs/INSTALLATION.md) | Voraussetzungen, Secrets, Start, erster Administrator, Reverse-Proxy |
-| [Administration](docs/ADMINISTRATION.md) | Benutzer, Rollen, Organisation, LDAP/AD, Einstellungen, Audit |
+| [Administration](docs/ADMINISTRATION.md) | Benutzer, Rollen, Organisation, LDAP/AD, E-Mail, Vorlagen, Formular, Datenschutzhinweise, Einstellungen, Audit |
+| [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md) | Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung |
 | [Testplan](docs/TESTPLAN.md) / [Testreport](docs/TESTREPORT.md) | Teststrategie, Zuordnung der Abnahmetests, Ergebnisse |
 | [Changelog](CHANGELOG.md) | Änderungen je Version |
 
-Benutzerhandbuch sowie Datenschutz-, Sicherheits-, Backup- und Update-Dokumentation entstehen mit den weiteren Phasen (siehe Entwicklungsplan).
+Datenschutz-, Sicherheits-, Backup- und Update-Dokumentation entstehen mit den weiteren Phasen (siehe Entwicklungsplan).
 
 ## Technologie-Stack
 
-React + TypeScript · FastAPI (Python) · PostgreSQL · Celery + Redis · Nginx · Docker Compose · LDAP/Active Directory · Playwright. ClamAV und SMTP folgen mit Phase 2.
+React + TypeScript · FastAPI (Python) · PostgreSQL · Celery + Redis · Nginx · Docker Compose · LDAP/Active Directory · ClamAV · SMTP · Playwright.
 
 ## Schnellstart (Test-/Entwicklungsumgebung)
 
@@ -39,7 +40,7 @@ cp .env.example .env && scripts/generate-secrets.sh && docker compose up -d --bu
 docker compose exec backend recruiting-cli create-admin --username admin --first-name Vorname --last-name Nachname
 ```
 
-Danach unter `http://127.0.0.1:8480/app/` anmelden. Für den Betrieb hinter einem Reverse-Proxy mit HTTPS siehe [Installation](docs/INSTALLATION.md).
+Danach unter `http://127.0.0.1:8480/app/` anmelden; das Bewerberportal liegt unter `http://127.0.0.1:8480/karriere/`. ClamAV braucht beim ersten Start einige Minuten für die Signaturen. Für den Betrieb hinter einem Reverse-Proxy mit HTTPS siehe [Installation](docs/INSTALLATION.md).
 
 ## Versionierung
 

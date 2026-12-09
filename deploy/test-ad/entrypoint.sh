@@ -6,7 +6,12 @@ REALM="${TEST_AD_REALM:-TESTAD.VAMIREO.TEST}"
 DOMAIN="${TEST_AD_DOMAIN:-TESTAD}"
 ADMINPASS="${TEST_AD_ADMIN_PASSWORD:-Admin-Test-2026!}"
 USERPASS="${TEST_AD_USER_PASSWORD:-Test-Passwort-2026!}"
-CERTS=/certs
+# Samba verlangt einen Schlüssel im Besitz von root mit Modus 0600 (CVE-2013-4476). Die eingebundenen
+# Dateien gehören je nach Umgebung einem anderen Benutzer (z. B. CI-Runner) – daher intern kopieren.
+CERTS=/var/lib/samba/test-tls
+install -d -m 700 "$CERTS"
+install -m 600 /certs/server.key "$CERTS/server.key"
+install -m 644 /certs/server.crt /certs/ca.crt "$CERTS/"
 
 if [ ! -f /var/lib/samba/private/sam.ldb ]; then
   samba-tool domain provision \

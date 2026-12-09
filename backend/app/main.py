@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.openapi.utils import get_openapi
 
 from app.api import health
-from app.api.internal import applications, auth
-from app.api.internal.admin import audit, ldap, org, roles, settings, system, users
-from app.api.public import branding
+from app.api.internal import applications, auth, jobs, work
+from app.api.internal.admin import audit, intake_config, ldap, org, roles, settings, smtp, system, users
+from app.api.public import branding, portal
 from app.authn.deps import require_system
 from app.authz.principal import Principal
 from app.core.config import get_settings
@@ -26,10 +26,25 @@ def create_app() -> FastAPI:
 
     public = APIRouter(prefix=PUBLIC_PREFIX)
     public.include_router(branding.router)
+    public.include_router(portal.router)
     app.include_router(public)
 
     internal = APIRouter(prefix=INTERNAL_PREFIX)
-    for module in (auth, applications, users, roles, org, ldap, settings, audit, system):
+    for module in (
+        auth,
+        applications,
+        jobs,
+        work,
+        users,
+        roles,
+        org,
+        ldap,
+        settings,
+        smtp,
+        intake_config,
+        audit,
+        system,
+    ):
         internal.include_router(module.router)
 
     if s.api_docs_enabled:

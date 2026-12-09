@@ -26,3 +26,6 @@ backups/
 .idea/
 .vscode/
 *.swp
+
+# E2E: Zustand zwischen Testdateien (TOTP-Geheimnis des Wegwerf-Admins)
+e2e/.state/

@@ -1,11 +1,12 @@
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.org import MEMBER_FUNCTIONS, ORG_UNIT_TYPES
 from app.schemas.common import ORM
+from app.services.settings import SystemSettings
 
 OrgUnitType = Literal[ORG_UNIT_TYPES]  # type: ignore[valid-type]
 MemberFunction = Literal[MEMBER_FUNCTIONS]  # type: ignore[valid-type]
@@ -255,27 +256,17 @@ class AuditPage(BaseModel):
     total: int
 
 
-class SystemSettingsOut(BaseModel):
+class SystemSettingsOut(SystemSettings):
     version: int
-    session_idle_minutes: int
-    session_absolute_hours: int
-    mfa_required_for_admins: bool
-    local_lockout_threshold: int
-    local_lockout_minutes: int
-    login_rate_limit_per_ip: int
-    branding_primary_color: str
     logo_custom: bool
 
 
 class SystemSettingsIn(BaseModel):
+    """Teilaktualisierung: nicht übermittelte Felder behalten ihren Wert; geprüft wird das Ergebnis."""
+
+    model_config = ConfigDict(extra="forbid")
     version: int
-    session_idle_minutes: int = Field(ge=5, le=480)
-    session_absolute_hours: int = Field(ge=1, le=24)
-    mfa_required_for_admins: bool
-    local_lockout_threshold: int = Field(ge=3, le=20)
-    local_lockout_minutes: int = Field(ge=1, le=1440)
-    login_rate_limit_per_ip: int = Field(ge=5, le=1000)
-    branding_primary_color: str = Field(pattern=r"^#[0-9a-fA-F]{6}$")
+    values: dict[str, Any]
 
 
 UserDetail.model_rebuild()

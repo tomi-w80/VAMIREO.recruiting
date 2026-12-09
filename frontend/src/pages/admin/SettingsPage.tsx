@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { api } from "../../api/client";
-import { useAction } from "../../api/hooks";
+import { useAction, useUnitOptions } from "../../api/hooks";
 import type { SystemSettings } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { Logo } from "../../components/Logo";
-import { Alert, ErrorAlert, Field, Loading, fieldError, useConfirm } from "../../components/ui";
+import { unitLabel } from "../../components/format";
+import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError, useConfirm } from "../../components/ui";
 
 export function SettingsPage() {
   const s = useQuery({ queryKey: ["settings"], queryFn: () => api.get<SystemSettings>("/admin/settings") });
@@ -23,6 +24,7 @@ export function SettingsPage() {
 }
 
 function SettingsForm({ s }: { s: SystemSettings }) {
+  const { refresh } = useAuth();
   const [f, setF] = useState(s);
   const [saved, setSaved] = useState(false);
   const save = useAction((body: object) => api.put("/admin/settings", body), [["settings"]]);
@@ -30,19 +32,25 @@ function SettingsForm({ s }: { s: SystemSettings }) {
     setF({ ...f, [k]: Number(e.target.value) });
     setSaved(false);
   };
+  const units = useUnitOptions();
+  const text = (k: keyof SystemSettings) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setF({ ...f, [k]: e.target.value });
+    setSaved(false);
+  };
   const err = (k: string) => fieldError(save.error, k);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const { logo_custom: _l, ...body } = f;
+    const { logo_custom: _l, version, ...values } = f;
     void _l;
     if (
-      await save.mutateAsync(body).then(
+      await save.mutateAsync({ version, values }).then(
         () => true,
         () => false,
       )
     ) {
       setSaved(true);
       document.documentElement.style.setProperty("--brand-override", f.branding_primary_color);
+      void refresh(); // Kopfzeile (Unternehmensname) und App-Umschalter aktualisieren
     }
   }
   return (
@@ -106,6 +114,121 @@ function SettingsForm({ s }: { s: SystemSettings }) {
             error={err("login_rate_limit_per_ip")}
           />
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>Anwendung</legend>
+        <div className="grid grid-2">
+          <Field
+            label="Öffentliche Adresse der Anwendung"
+            type="url"
+            value={f.app_base_url}
+            onChange={text("app_base_url")}
+            error={err("app_base_url")}
+            hint="z. B. https://bewerbung.example.org – für Links in E-Mails und QR-Codes"
+          />
+          <Field
+            label="Name des Unternehmens"
+            value={f.organization_name}
+            onChange={text("organization_name")}
+            error={err("organization_name")}
+            hint="Platzhalter {{unternehmen}} in E-Mails"
+          />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>VAMIREO-Anwendungen</legend>
+        <p className="muted">
+          Adressen der übrigen VAMIREO-Anwendungen für den Umschalter oben in der Seitennavigation. Leere
+          Felder blenden die Anwendung aus. VAMIREO.recruiting funktioniert unabhängig davon.
+        </p>
+        <div className="grid grid-2">
+          <Field
+            label="Adresse von VAMIREO.doku"
+            type="url"
+            value={f.link_doku_url}
+            onChange={text("link_doku_url")}
+            error={err("link_doku_url")}
+          />
+          <Field
+            label="Adresse von VAMIREO.erp"
+            type="url"
+            value={f.link_erp_url}
+            onChange={text("link_erp_url")}
+            error={err("link_erp_url")}
+          />
+          <Field
+            label="Adresse von VAMIREO.project"
+            type="url"
+            value={f.link_project_url}
+            onChange={text("link_project_url")}
+            error={err("link_project_url")}
+          />
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Bewerbungseingang</legend>
+        <div className="grid grid-2">
+          <Field
+            label="Maximale Größe je Datei (MB)"
+            type="number"
+            value={f.upload_max_file_mb}
+            onChange={num("upload_max_file_mb")}
+            error={err("upload_max_file_mb")}
+          />
+          <Field
+            label="Maximale Gesamtgröße je Bewerbung (MB)"
+            type="number"
+            value={f.upload_max_total_mb}
+            onChange={num("upload_max_total_mb")}
+            error={err("upload_max_total_mb")}
+          />
+          <Field
+            label="Maximale Anzahl Dateien"
+            type="number"
+            value={f.upload_max_files}
+            onChange={num("upload_max_files")}
+            error={err("upload_max_files")}
+          />
+          <Field
+            label="Mindestausfüllzeit des Formulars (Sekunden)"
+            type="number"
+            value={f.form_min_fill_seconds}
+            onChange={num("form_min_fill_seconds")}
+            error={err("form_min_fill_seconds")}
+            hint="Schutz vor automatisierten Einsendungen"
+          />
+          <Field
+            label="Bearbeitungsfrist für neue Bewerbungen (Werktage)"
+            type="number"
+            value={f.intake_due_business_days}
+            onChange={num("intake_due_business_days")}
+            error={err("intake_due_business_days")}
+          />
+        </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={f.initiative_enabled}
+            onChange={(e) => {
+              setF({ ...f, initiative_enabled: e.target.checked });
+              setSaved(false);
+            }}
+          />
+          <span>Initiativbewerbungen im Portal zulassen</span>
+        </label>
+        <SelectField
+          label="Zuständige Organisationseinheit für Initiativbewerbungen"
+          value={f.initiative_org_unit_id ?? ""}
+          onChange={(v) => {
+            setF({ ...f, initiative_org_unit_id: v || null });
+            setSaved(false);
+          }}
+          error={err("initiative_org_unit_id")}
+          options={[
+            { value: "", label: "Nicht festgelegt" },
+            ...(units.data ?? []).map((u) => ({ value: u.id, label: unitLabel(u) })),
+          ]}
+        />
       </fieldset>
       <fieldset>
         <legend>Erscheinungsbild</legend>

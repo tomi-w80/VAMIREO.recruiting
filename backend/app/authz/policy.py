@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.authz.principal import Principal
 from app.core.errors import not_found
-from app.models import Application, Assignment, OrgUnit
+from app.models import Application, Assignment, JobPosting, OrgUnit
 
 _INACTIVE_ASSIGNMENT_STATES = ("entzogen", "beendet")
 
@@ -66,3 +66,40 @@ def can_application(db: Session, principal: Principal, permission: str, applicat
         ).first()
         is not None
     )
+
+
+def job_condition(principal: Principal, permission: str) -> ColumnElement[bool]:
+    """Stellen gehören zum zuständigen Fachbereich (inklusive übergeordneter Einheiten, ROLLEN_RECHTE §3).
+
+    Bei zuweisungsbezogenem Geltungsbereich sieht die Person die Stellen ihrer eigenen Einheiten.
+    """
+    conditions: list[ColumnElement[bool]] = []
+    for grant in principal.grants_for(permission):
+        if grant.scope_type == "global":
+            return true()
+        if grant.scope_type == "org_unit" and grant.org_unit_path:
+            conditions.append(JobPosting.responsible_department_id.in_(_org_subtree(grant.org_unit_path)))
+        elif grant.scope_type == "assigned":
+            units = principal.member_unit_ids | principal.deputized_member_unit_ids
+            if units:
+                conditions.append(JobPosting.responsible_department_id.in_(units))
+    return or_(*conditions) if conditions else false()
+
+
+def get_job(db: Session, principal: Principal, permission: str, job_id: uuid.UUID) -> JobPosting:
+    job = db.execute(
+        select(JobPosting).where(JobPosting.id == job_id, job_condition(principal, permission))
+    ).scalar_one_or_none()
+    if job is None:
+        raise not_found()
+    return job
+
+
+def covers_unit(principal: Principal, permission: str, unit: OrgUnit) -> bool:
+    """Hält die Person das Recht global oder für die Einheit bzw. eine übergeordnete Einheit?"""
+    for grant in principal.grants_for(permission):
+        if grant.scope_type == "global":
+            return True
+        if grant.scope_type == "org_unit" and grant.org_unit_path and unit.path.startswith(grant.org_unit_path):
+            return True
+    return False

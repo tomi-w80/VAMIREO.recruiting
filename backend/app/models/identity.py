@@ -195,3 +195,14 @@ __all__ = [
     "UniqueConstraint",
     "UUID",
 ]
+
+
+class UserAvatar(Base):
+    """Freiwilliges Profilbild, nur von der Person selbst hochgeladen; wird mit dem Benutzer gelöscht."""
+
+    __tablename__ = "user_avatars"
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    updated_at: Mapped[datetime] = updated_at()

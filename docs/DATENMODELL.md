@@ -5,6 +5,7 @@
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
 | Umgesetzt (0.1.0) | Migration `20261209_0001`: `users`, `permissions`, `roles`, `role_permissions`, `user_role_assignments`, `deputies`, `sessions`, `login_attempts`, `org_units`, `org_unit_members`, `ldap_config`, `settings`, `branding_assets`, `audit_log` sowie die Grundform von `applications` und `assignments` (Prüfobjekt für die Rechteprüfung, Ausbau in Phase 2/3). Neu gegenüber der Planung: `branding_assets` (hochgeladenes eigenes Logo; das Original-Logo bleibt als Datei im Image). |
+| Umgesetzt (0.2.0) | Migration `20261209_0002`: `number_ranges`, `email_templates`, `privacy_notices`, `smtp_config`, `job_postings`, `form_fields`, `application_documents`, `email_messages`, `notifications`, `status_history`, `tasks`; `applications` um Kontakt-, Herkunfts-, Datenschutz- und Fristfelder erweitert. Abweichungen siehe §5. Migration `20261209_0003`: `user_avatars` (freiwilliges Profilbild, siehe §5). |
 
 ## 1. Grundsätze
 
@@ -152,7 +153,7 @@ erDiagram
 | company_id, facility_id, department_id | uuid FK org_units | Gesellschaft, Einrichtung, Fachbereich |
 | responsible_department_id | uuid FK | zuständiger Fachbereich |
 | work_location | text | |
-| description_md, requirements_md | text | Markdown, serverseitig bereinigt |
+| description, requirements | text | reiner Text mit Zeilenumbrüchen (0.2.0; Planung war Markdown) |
 | employment_scope | text | z. B. „Teilzeit 30 Std./Woche“ |
 | contract_type | text | `unbefristet`, `befristet`, `minijob`, `ausbildung`, `sonstige` |
 | start_date | date NULL | Eintrittstermin |
@@ -360,3 +361,15 @@ Siehe `ARCHITEKTUR.md` §13. Entscheidend ist das Löschjournal außerhalb des B
 ### 4.6 Statistik
 
 Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berechnet, immer gefiltert nach den Berechtigungen der anfragenden Person (AT-29). Historische Auswertungen über gelöschte Bewerbungen laufen ausschließlich über `application_facts`.
+
+## 5. Abweichungen der Umsetzung 0.2.0 von der Planung
+
+| Tabelle | Abweichung | Grund |
+|---|---|---|
+| `applications` | `email` ist NULL-fähig | Manuell erfasste Bewerbungen (Post) haben nicht immer eine E-Mail-Adresse (AT-08). Für Onlinebewerbungen ist sie Pflicht (Prüfung im Formular-Schema). Ohne Adresse wird keine Eingangsbestätigung erzeugt. |
+| `applications` | neue Spalte `submission_key` (UNIQUE) | Idempotenz bei Doppelabsendung (AT-05). |
+| `job_postings` | `description`, `requirements` statt `*_md`; zusätzlich `start_date_text` (z. B. „nach Vereinbarung“) und `published_at` | kein Markdown, siehe ARCHITEKTUR §16.6 |
+| `email_templates` | zusätzlicher Schlüssel `eingang_benachrichtigung` (intern) | interne Benachrichtigung der Personalabteilung bei Eingang (T01) |
+| `email_messages` | Outbox-Spalten `idempotency_key` (UNIQUE), `attempts`, `max_attempts`, `next_attempt_at`, `lease_until`, `last_error`, `handed_over_at`, `message_id_header`; Status `ausstehend`, `wird_gesendet`, `an_smtp_uebergeben`, `fehlgeschlagen` | transaktionale Outbox, AT-06/AT-07 |
+| `holidays`, `escalation_rules`, `retention_rules`, `approval_rules` | noch nicht angelegt | Phasen 3–6; Werktagsfristen (z. B. Eingangsprüfung) zählen bis dahin nur Montag bis Freitag; Feiertage werden noch nicht berücksichtigt |
+| `user_avatars` (neu) | `user_id` (PK, FK `users`, `ON DELETE CASCADE`), `content_type`, `data`, `sha256`, `updated_at` | freiwilliges Profilbild für die Kopfzeile; nur von der Person selbst hochgeladen; in 0.2.0 nur von ihr selbst abrufbar, ab Phase 3 auch für andere interne Benutzer bei Zuständigkeiten (OE-32). Wird mit dem Benutzer gelöscht. |

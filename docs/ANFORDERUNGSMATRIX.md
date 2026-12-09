@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Implementierungsstand | Version 0.1.0 (Phase 1). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.2.0 (Phasen 1 und 2). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -32,14 +32,14 @@
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
 | UI-01.1 | Produktname „VAMIREO.recruiting“ | P1-17 | ZT-UI-01.1 | E | umgesetzt |
-| UI-01.2 | Orientierung an VAMIREO.erp/doku (Navigation, Typografie, Symbolik, Bedienelemente) | P1-17, P6-07 | AT-37 | M | offen |
-| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | umgesetzt (Tokens vorläufig, OE-04) |
+| UI-01.2 | Orientierung an VAMIREO.erp/doku (Navigation, Typografie, Symbolik, Bedienelemente) | P1-17, P6-07 | AT-37 | M | umgesetzt (0.2.0 nach Screenshots von VAMIREO.erp: dunkle Kopfzeile mit Unternehmensname, Benachrichtigungen, Einstellungen und Profilbild; petrolfarbene Seitennavigation mit App-Umschalter und aufklappbaren Gruppen; Verwaltung im Bereich „sys“. Review AT-37 offen) |
+| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | umgesetzt (Farben von Kopfzeile und Navigation aus den VAMIREO.erp-Screenshots übernommen; übrige Tokens vorläufig, OE-04) |
 | UI-01.4 | Bereitgestelltes Original-Logo unverändert verwenden | P1-17 | AT-36 (inkl. Prüfsummenvergleich) | M, U | getestet (bestanden) (Prüfsumme); optische Prüfung offen |
 | UI-01.5 | Konfigurierbares Logo und Farbschema; heller und dunkler Modus | P1-17 | ZT-UI-01.5 | E | getestet (bestanden) |
-| UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | in Arbeit (interne Oberfläche; Portal Phase 2) |
-| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | in Arbeit |
-| UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | in Arbeit |
-| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | in Arbeit (axe-Prüfung Phase 2) |
+| UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | umgesetzt (Portal und interne Oberfläche mit gemeinsamen Gestaltungsregeln; Review AT-37 offen) |
+| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | in Arbeit (Portal auf Smartphone-Viewport per E2E getestet, AT-28; interne Oberfläche mit einklappbarer Navigation, bisher nur per Screenshot geprüft) |
+| UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | in Arbeit (Portal und Eingang: Fehlerübersicht mit Sprungmarken, E2E) |
+| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | in Arbeit (Portal: Tastaturbedienung und sichtbarer Fokus per E2E, axe ohne Befund; interne Seiten teilweise axe-geprüft) |
 | UI-01.10 | Fehlende Designreferenzen dokumentieren; kein Ersatzlogo erfinden | P0-06 | OE-04 (Review) | M | umgesetzt (OE-04) |
 
 ### TA – Technische Architektur (§4)
@@ -61,12 +61,12 @@
 | AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | getestet (bestanden, Simulation) |
 | AUTH-01.4 | Attributzuordnung: Benutzername, Verzeichnis-ID, Vorname, Nachname, E-Mail | P1-10, P1-11 | AT-49, AT-58 | I | getestet (bestanden, Simulation) |
 | AUTH-01.5 | Verbindungstest, Test Benutzerauthentifizierung, Test Gruppenzugehörigkeit | P1-10 | AT-46, ZT-AUTH-01.5 | I, E | getestet (bestanden, Simulation) |
-| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation); abgelaufenes Zertifikat noch nicht getestet |
+| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation) – fremde CA, falscher Hostname, abgelaufenes Zertifikat |
 | AUTH-01.7 | LDAP-Konfigurationsänderung ohne Neubau/Neustart wirksam | P1-05, P1-10 | AT-54 | I | getestet (bestanden, Simulation) |
 | AUTH-01.8 | Geheimnisse geschützt; nie im Klartext in UI, Logs, Quellcode | P1-05 | ZT-AUTH-01.8 | A, I | getestet (bestanden) |
 | AUTH-01.9 | Gruppenmitgliedschaft ist Voraussetzung, verleiht aber keine fachlichen Rechte | P1-11 | AT-48, AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.10 | Keine weiteren AD-Gruppen bzw. AD-basierte Rollenzuordnung | P1-11 | AT-50 | I | getestet (bestanden, Simulation) |
-| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) (API-Ebene) |
+| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) – API und Browser |
 | AUTH-01.12 | Automatische Profilanlage bei erster Anmeldung über stabile Verzeichnis-ID | P1-11 | AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.13 | Übernahme und Aktualisierung von Vorname, Nachname, Benutzername, E-Mail | P1-11 | AT-58, ZT-AUTH-01.13 | I | getestet (bestanden, Simulation) |
 | AUTH-01.14 | Neue LDAP-Benutzer ohne fachliche Rechte; Freischaltung durch Administrator | P1-11, P1-14 | AT-49 | I | getestet (bestanden, Simulation) |
@@ -108,53 +108,53 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| ST-01.1 | Erstellen, bearbeiten, veröffentlichen, deaktivieren, archivieren | P2-01 | ZT-ST-01.1 | A, E | offen |
-| ST-01.2 | Alle Stammdatenfelder | P2-01 | ZT-ST-01.2 | A | offen |
-| ST-01.3 | Öffentliches Portal, eindeutige URL je Stelle | P2-02 | ZT-ST-01.3 | E | offen |
-| ST-01.4 | Vorschau, Duplizieren, zeitgesteuerte Veröffentlichung, Auto-Deaktivierung bei Fristablauf | P2-01 | ZT-ST-01.4, AT-20 | A, I | offen |
-| ST-01.5 | QR-Code je Stelle, Einbindung/Verlinkung auf Website | P2-02 | ZT-ST-01.5 | A, E | offen |
-| ST-01.6 | Initiativbewerbungen ohne Stellenzuordnung | P2-06 | ZT-ST-01.6 | E | offen |
-| ST-01.7 | Abgelaufene/deaktivierte Stellen nehmen serverseitig keine Bewerbungen an | P2-06 | AT-20 | A | offen |
+| ST-01.1 | Erstellen, bearbeiten, veröffentlichen, deaktivieren, archivieren | P2-01 | ZT-ST-01.1 | A, E | getestet (bestanden) |
+| ST-01.2 | Alle Stammdatenfelder | P2-01 | ZT-ST-01.2 | A | getestet (bestanden) |
+| ST-01.3 | Öffentliches Portal, eindeutige URL je Stelle | P2-02 | ZT-ST-01.3 | E | getestet (bestanden) |
+| ST-01.4 | Vorschau, Duplizieren, zeitgesteuerte Veröffentlichung, Auto-Deaktivierung bei Fristablauf | P2-01 | ZT-ST-01.4, AT-20 | A, I | in Arbeit (Duplizieren, zeitgesteuerte Veröffentlichung, Deaktivierung bei Fristablauf getestet; Vorschau nur als interne Detailansicht, keine Portalvorschau vor Veröffentlichung) |
+| ST-01.5 | QR-Code je Stelle, Einbindung/Verlinkung auf Website | P2-02 | ZT-ST-01.5 | A, E | in Arbeit (QR-Code und öffentlicher Link getestet; Einbettung in die Website offen, OE-14) |
+| ST-01.6 | Initiativbewerbungen ohne Stellenzuordnung | P2-06 | ZT-ST-01.6 | E | getestet (bestanden) |
+| ST-01.7 | Abgelaufene/deaktivierte Stellen nehmen serverseitig keine Bewerbungen an | P2-06 | AT-20 | A | getestet (bestanden) |
 
 ### BW-01 bis BW-04 – Bewerbungsformular und Eingang (§8, §10)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| BW-01.1 | Nutzung ohne Konto und Registrierung | P2-06 | AT-01 | E | offen |
-| BW-01.2 | Formularfelder und Pflichtfelder laut Tabelle §8.1 | P2-06 | AT-01, AT-02 | A, E | offen |
-| BW-01.3 | Lebenslauf-Pflicht je Stelle konfigurierbar | P2-03 | ZT-BW-01.3 | A | offen |
-| BW-01.4 | Zusätzliche Formular- und Pflichtfelder konfigurierbar | P2-03 | ZT-BW-01.4 | A, E | offen |
-| BW-01.5 | Geburtsdatum, Geschlecht, Familienstand, Foto standardmäßig keine Pflichtfelder | P2-03 | ZT-BW-01.5 | A | offen |
-| BW-01.6 | Client- und serverseitige Validierung | P2-06 | AT-02 | A, E | offen |
-| BW-02.1 | Mehrere Dokumente; PDF, DOCX, JPG, PNG | P2-05 | AT-01, AT-03 | A | offen |
-| BW-02.2 | Grenzwerte 20 MB/Datei, 50 MB/Bewerbung, konfigurierbar | P2-05 | AT-03, ZT-BW-02.2 | A | offen |
-| BW-02.3 | Serverseitige Prüfung von Größe, Typ und tatsächlichem Inhalt | P2-05 | AT-03 | A, U | offen |
-| BW-02.4 | Schadsoftwareprüfung, Quarantäne; ungeprüfte Dateien nicht abrufbar | P2-05 | AT-04 | I | offen |
-| BW-02.5 | Geschützte Speicherung außerhalb öffentlicher Verzeichnisse; Zugriff nur nach Prüfung | P2-05, P2-10 | AT-44 | A | offen |
-| BW-02.6 | Unvollständige Uploads und verwaiste Dateien zeitnah bereinigen | P2-05 | ZT-BW-02.6 | I | offen |
-| BW-03.1 | Datenschutzhinweise vor dem Absenden | P2-04 | ZT-BW-03.1 | E | offen |
-| BW-03.2 | Bestätigungsseite mit eindeutiger Bewerbungsnummer | P2-06 | AT-01 | E | offen |
-| BW-03.3 | Idempotenz bei Mehrfachklick/Wiederholung | P2-06 | AT-05 | A, E | offen |
-| BW-03.4 | Unterschiedliche legitime Bewerbungen derselben Person möglich | P2-06 | ZT-BW-03.4 | A | offen |
-| BW-04.1 | Manuelle Erfassung aus E-Mail, Post, persönlich, Vermittlung, Jobportal | P2-09 | AT-08 | E | offen |
-| BW-04.2 | Upload, Herkunft und Eingangsdatum speichern | P2-09 | AT-08 | A | offen |
-| BW-04.3 | Datenschutzhinweise auch bei manueller Erfassung bereitstellbar | P2-04, P2-09 | ZT-BW-04.3 | A | offen |
-| BW-04.4 | Eingangsbestätigung bei manueller Erfassung wählbar | P2-09 | ZT-BW-04.4 | A | offen |
+| BW-01.1 | Nutzung ohne Konto und Registrierung | P2-06 | AT-01 | E | getestet (bestanden) |
+| BW-01.2 | Formularfelder und Pflichtfelder laut Tabelle §8.1 | P2-06 | AT-01, AT-02 | A, E | getestet (bestanden) |
+| BW-01.3 | Lebenslauf-Pflicht je Stelle konfigurierbar | P2-03 | ZT-BW-01.3 | A | getestet (bestanden) |
+| BW-01.4 | Zusätzliche Formular- und Pflichtfelder konfigurierbar | P2-03 | ZT-BW-01.4 | A, E | getestet (bestanden) |
+| BW-01.5 | Geburtsdatum, Geschlecht, Familienstand, Foto standardmäßig keine Pflichtfelder | P2-03 | ZT-BW-01.5 | A | umgesetzt (keine dieser Angaben im Standardformular) |
+| BW-01.6 | Client- und serverseitige Validierung | P2-06 | AT-02 | A, E | getestet (bestanden) |
+| BW-02.1 | Mehrere Dokumente; PDF, DOCX, JPG, PNG | P2-05 | AT-01, AT-03 | A | getestet (bestanden) |
+| BW-02.2 | Grenzwerte 20 MB/Datei, 50 MB/Bewerbung, konfigurierbar | P2-05 | AT-03, ZT-BW-02.2 | A | getestet (bestanden) |
+| BW-02.3 | Serverseitige Prüfung von Größe, Typ und tatsächlichem Inhalt | P2-05 | AT-03 | A, U | getestet (bestanden) |
+| BW-02.4 | Schadsoftwareprüfung, Quarantäne; ungeprüfte Dateien nicht abrufbar | P2-05 | AT-04 | I | getestet (bestanden) – ClamAV 1.4 real, EICAR |
+| BW-02.5 | Geschützte Speicherung außerhalb öffentlicher Verzeichnisse; Zugriff nur nach Prüfung | P2-05, P2-10 | AT-44 | A | getestet (bestanden) |
+| BW-02.6 | Unvollständige Uploads und verwaiste Dateien zeitnah bereinigen | P2-05 | ZT-BW-02.6 | I | getestet (bestanden) |
+| BW-03.1 | Datenschutzhinweise vor dem Absenden | P2-04 | ZT-BW-03.1 | E | getestet (bestanden) – Text der Hinweise ist ein Entwurf (OE-09) |
+| BW-03.2 | Bestätigungsseite mit eindeutiger Bewerbungsnummer | P2-06 | AT-01 | E | getestet (bestanden) |
+| BW-03.3 | Idempotenz bei Mehrfachklick/Wiederholung | P2-06 | AT-05 | A, E | getestet (bestanden) |
+| BW-03.4 | Unterschiedliche legitime Bewerbungen derselben Person möglich | P2-06 | ZT-BW-03.4 | A | umgesetzt |
+| BW-04.1 | Manuelle Erfassung aus E-Mail, Post, persönlich, Vermittlung, Jobportal | P2-09 | AT-08 | E | getestet (bestanden) |
+| BW-04.2 | Upload, Herkunft und Eingangsdatum speichern | P2-09 | AT-08 | A | getestet (bestanden) |
+| BW-04.3 | Datenschutzhinweise auch bei manueller Erfassung bereitstellbar | P2-04, P2-09 | ZT-BW-04.3 | A | getestet (bestanden) |
+| BW-04.4 | Eingangsbestätigung bei manueller Erfassung wählbar | P2-09 | ZT-BW-04.4 | A | getestet (bestanden) |
 
 ### WF-01 – Automatisierter Eingang (§9)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| WF-01.1 | Daten und Dokumente dauerhaft speichern | P2-06 | AT-01 | A | offen |
-| WF-01.2 | Bewerbungsnummer `BW-JJJJ-NNNNNN` (Eingangsjahr) | P2-06 | AT-01, ZT-WF-01.2 (Jahreswechsel, Parallelität) | U, I | offen |
-| WF-01.3 | Eingangszeitpunkt, Status „Neu eingegangen“ | P2-08 | AT-06 | A | offen |
-| WF-01.4 | Versandauftrag Eingangsbestätigung | P2-07 | AT-06 | I | offen |
-| WF-01.5 | Benachrichtigung zuständige Personalabteilung | P2-08 | AT-06 | I | offen |
-| WF-01.6 | Bearbeitungsaufgabe im Dashboard | P2-08 | AT-06 | A | offen |
-| WF-01.7 | Vorgang protokollieren | P2-08 | ZT-WF-01.7 | A | offen |
-| WF-01.8 | Konsistente Speicherung (Outbox); SMTP-Ausfall verliert keine Bewerbung | P2-07 | AT-07 | I | offen |
-| WF-01.9 | Automatische Wiederholung, Sichtbarkeit, keine Dauerschleifen | P2-07 | AT-07, ZT-WF-01.9 | I | offen |
-| WF-01.10 | Editierbare Eingangsbestätigung inkl. Initiativvariante | P2-07, P4-01 | ZT-WF-01.10 | A | offen |
+| WF-01.1 | Daten und Dokumente dauerhaft speichern | P2-06 | AT-01 | A | getestet (bestanden) |
+| WF-01.2 | Bewerbungsnummer `BW-JJJJ-NNNNNN` (Eingangsjahr) | P2-06 | AT-01, ZT-WF-01.2 (Jahreswechsel, Parallelität) | U, I | getestet (bestanden) – Format und Vergabe; Jahreswechsel und Parallelität ohne eigenen Test |
+| WF-01.3 | Eingangszeitpunkt, Status „Neu eingegangen“ | P2-08 | AT-06 | A | getestet (bestanden) |
+| WF-01.4 | Versandauftrag Eingangsbestätigung | P2-07 | AT-06 | I | getestet (bestanden, Simulation: lokaler SMTP-Testserver bzw. Mailpit) |
+| WF-01.5 | Benachrichtigung zuständige Personalabteilung | P2-08 | AT-06 | I | getestet (bestanden, Simulation: Mailpit) |
+| WF-01.6 | Bearbeitungsaufgabe im Dashboard | P2-08 | AT-06 | A | getestet (bestanden) |
+| WF-01.7 | Vorgang protokollieren | P2-08 | ZT-WF-01.7 | A | getestet (bestanden) |
+| WF-01.8 | Konsistente Speicherung (Outbox); SMTP-Ausfall verliert keine Bewerbung | P2-07 | AT-07 | I | getestet (bestanden, Simulation) |
+| WF-01.9 | Automatische Wiederholung, Sichtbarkeit, keine Dauerschleifen | P2-07 | AT-07, ZT-WF-01.9 | I | getestet (bestanden, Simulation) |
+| WF-01.10 | Editierbare Eingangsbestätigung inkl. Initiativvariante | P2-07, P4-01 | ZT-WF-01.10 | A | getestet (bestanden) – Vorlagen für Stellen- und Initiativbewerbung bearbeitbar |
 
 ### WF-02 bis WF-06 – Bearbeitung und Workflow (§11–15)
 
@@ -195,14 +195,14 @@
 | VG-01.1 | Termine mit Datum, Uhrzeit, Dauer, Ort, Teilnehmern, Ansprechpartner, Videolink, Notizen, Ergebnis | P4-02 | ZT-VG-01.1 | A, E | offen |
 | VG-01.2 | Einladung, Verschiebung, Absage per E-Mail; optionale ICS-Datei | P4-02 | ZT-VG-01.2 | I | offen |
 | VG-01.3 | Abschlussentscheidung erfassen | P4-04 | ZT-VG-01.3 | A | offen |
-| EM-01.1 | SMTP konfigurierbar inkl. Testversand und Versandprotokoll | P2-07 | AT-43 | I, R | offen |
-| EM-01.2 | SMTP-Zugangsdaten geschützt | P2-07 | AT-43 | A | offen |
-| EM-01.3 | Zuverlässiger Versand mit begrenzten Wiederholungen | P2-07 | AT-07, ZT-EM-01.3 | I | offen |
+| EM-01.1 | SMTP konfigurierbar inkl. Testversand und Versandprotokoll | P2-07 | AT-43 | I, R | getestet (bestanden, Simulation) – Testversand; Versandprotokoll je Bewerbung |
+| EM-01.2 | SMTP-Zugangsdaten geschützt | P2-07 | AT-43 | A | getestet (bestanden) |
+| EM-01.3 | Zuverlässiger Versand mit begrenzten Wiederholungen | P2-07 | AT-07, ZT-EM-01.3 | I | getestet (bestanden, Simulation) |
 | EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | offen |
-| EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | offen |
+| EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | in Arbeit (für die Eingangsvorlagen umgesetzt und getestet; übrige Vorlagen Phase 4) |
 | EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | offen |
 | EM-01.7 | Historie: Empfänger, Betreff, Inhalt, Zeitpunkt, Mitarbeiter, Versandstatus | P4-03 | AT-16, ZT-EM-01.7 | A | offen |
-| EM-01.8 | Zustände ausstehend/übergeben/fehlgeschlagen; kein Zustellversprechen; Dublettenvermeidung | P2-07 | ZT-EM-01.8 | I | offen |
+| EM-01.8 | Zustände ausstehend/übergeben/fehlgeschlagen; kein Zustellversprechen; Dublettenvermeidung | P2-07 | ZT-EM-01.8 | I | getestet (bestanden, Simulation) |
 
 ### AK-01, DB-01, DB-02 – Akte, Dashboard, Eskalation (§18–20)
 
@@ -256,7 +256,7 @@
 | DS-01.6 | Keine unbeabsichtigte Rückkehr gelöschter Bewerbungen | P6-04 | AT-31 | I | offen |
 | DS-02.1 | Auskunft, Export, Berichtigung, Löschung, Einschränkung, Widerruf | P5-05 | ZT-DS-02.1 | A, E | offen |
 | DS-02.2 | Exporte besonders geschützt | P5-05 | ZT-DS-02.2 | A | offen |
-| DS-02.3 | Versionierte Datenschutzhinweise im Portal | P2-04 | ZT-DS-02.3 | A | offen |
+| DS-02.3 | Versionierte Datenschutzhinweise im Portal | P2-04 | ZT-DS-02.3 | A | getestet (bestanden) – Text ist ein Entwurf (OE-09) |
 | DS-02.4 | Keine Übermittlung an externe KI; keine automatisierte Bewertung/Auswahl/Ablehnung | alle | ZT-DS-02.4 (Code-Review, Netzwerkisolation) | M | umgesetzt (keine externen Dienste) |
 | DS-02.5 | Nur fiktive Daten in Entwicklung und Test | alle | ZT-DS-02.5 (Review der Fixtures) | M | getestet (bestanden) |
 
@@ -264,12 +264,12 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| SI-01.1 | HTTPS, verschlüsselte LDAP-Verbindung mit Zertifikatsprüfung, sichere SMTP-Konfiguration | P1-02, P1-10, P2-07 | AT-46, AT-56, ZT-SI-01.1 | I | in Arbeit (LDAP getestet; HTTPS am externen Proxy; SMTP Phase 2) |
+| SI-01.1 | HTTPS, verschlüsselte LDAP-Verbindung mit Zertifikatsprüfung, sichere SMTP-Konfiguration | P1-02, P1-10, P2-07 | AT-46, AT-56, ZT-SI-01.1 | I | in Arbeit (LDAP und SMTP mit Zertifikats- und Hostnamenprüfung getestet; HTTPS am externen Proxy) |
 | SI-01.2 | Mehr-Faktor-Authentifizierung | P1-09 | ZT-SI-01.2 | A, E | getestet (bestanden) |
 | SI-01.3 | Serverseitige Zugriffskontrolle auf alle Objekte und Dokumente; standardmäßig keine Rechte | P1-13 | AT-10, AT-60 | A | getestet (bestanden) |
-| SI-01.4 | Schutz gegen SQL-Injection, XSS, CSRF; Rate-Limiting; Spam-Schutz ohne externen Dienst | P1-03, P1-08, P2-06 | ZT-SI-01.4, P6-02 (ZAP) | A, I | in Arbeit (CSRF, Rate-Limits, Sperre umgesetzt; Spam-Schutz Phase 2, ZAP Phase 6) |
+| SI-01.4 | Schutz gegen SQL-Injection, XSS, CSRF; Rate-Limiting; Spam-Schutz ohne externen Dienst | P1-03, P1-08, P2-06 | ZT-SI-01.4, P6-02 (ZAP) | A, I | in Arbeit (CSRF, Rate-Limits, Sperre, Spam-Schutz ohne externen Dienst getestet; ZAP Phase 6) |
 | SI-01.5 | Argon2id, sichere Sitzungen, automatischer Sitzungsablauf | P1-07, P1-08 | ZT-SI-01.5 | U, A | getestet (bestanden) |
-| SI-01.6 | Automatische Schadsoftwareprüfung; keine öffentlich zugänglichen Unterlagen | P2-05 | AT-04, AT-44 | I | offen |
+| SI-01.6 | Automatische Schadsoftwareprüfung; keine öffentlich zugänglichen Unterlagen | P2-05 | AT-04, AT-44 | I | getestet (bestanden) |
 | SI-01.7 | Verschlüsselte Backups; keine Secrets im Code; keine Bewerberdaten in Fehlerprotokollen | P1-01, P1-03, P6-04 | ZT-SI-01.7 (Secret-Scan, Log-Prüfung) | I | in Arbeit (keine Secrets im Code, keine Bewerberdaten in Logs; Backups Phase 6) |
 | SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | getestet (bestanden): pip-audit, npm audit und Trivy in der CI ohne kritische/hohe Befunde |
 | SI-01.9 | API-Doku und Verwaltungsendpunkte nicht ungeschützt | P1-03 | ZT-SI-01.9 | A | getestet (bestanden) |
@@ -293,14 +293,14 @@
 | NF-01 | 95 % typischer Seitenaufrufe < 2 s | P6-03 | AT-32 | L, R | offen |
 | NF-02 | Mindestens 50 gleichzeitige Benutzer | P6-03 | AT-32 | L, R | offen |
 | NF-03 | Mindestens 10.000 Bewerbungen | P6-03 | AT-32 | L, R | offen |
-| NF-04 | Erster Versandversuch der Eingangsbestätigung binnen 60 s | P2-07 | AT-06 | I | offen |
+| NF-04 | Erster Versandversuch der Eingangsbestätigung binnen 60 s | P2-07 | AT-06 | I | getestet (bestanden, Simulation) |
 | NF-05 | Datensicherung mindestens täglich | P6-04 | AT-25, ZT-NF-05 | I | offen |
 | NF-06 | RPO 24 h | P6-04 | AT-25 | R | offen |
 | NF-07 | RTO max. 4 h | P6-04 | AT-25 | R | offen |
 | NF-08 | Löschroutine mindestens täglich | P5-04 | AT-23, ZT-NF-08 | I | offen |
 | NF-09 | Wiedervorlagenprüfung mindestens stündlich | P3-07 | AT-14 | I | offen |
-| NF-10 | WCAG 2.2 AA für das öffentliche Portal | P2-02 | AT-41, ZT-NF-10 (axe + manuelle Prüfung) | E, M | offen |
-| NF-11 | Keine Abhängigkeit von anderen VAMIREO-Projekten | P1-02 | AT-33, AT-34, AT-35 | R | offen |
+| NF-10 | WCAG 2.2 AA für das öffentliche Portal | P2-02 | AT-41, ZT-NF-10 (axe + manuelle Prüfung) | E, M | in Arbeit (axe ohne Befund, Tastaturbedienung per E2E; manuelle Prüfung mit Screenreader offen) |
+| NF-11 | Keine Abhängigkeit von anderen VAMIREO-Projekten | P1-02 | AT-33, AT-34, AT-35 | R | in Arbeit (Parallelbetrieb und Neustart ohne Beeinträchtigung getestet, AT-35 Simulation) |
 | NF-12 | Zeitzone Europe/Berlin; eindeutige interne Zeitspeicherung (§28 Text) | P1-04 | ZT-NF-12 (Sommer-/Winterzeit, Jahreswechsel) | U | getestet (bestanden) |
 | NF-13 | Referenzumgebung, Testdatenumfang, typische Seitenaufrufe vor Leistungsabnahme dokumentiert (§28 Text) | P6-03 | Review | M | offen |
 
@@ -308,8 +308,8 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| DEP-01.1 | Compose mit Frontend, Backend, PostgreSQL, Redis, Worker, Scheduler, ClamAV | P1-02 | AT-33 | I | in Arbeit (ohne ClamAV, Phase 2) |
-| DEP-01.2 | Projektspezifische Netzwerke und Volumes; keine Namens-/Portkonflikte | P1-02 | AT-35, ZT-DEP-01.2 | I | umgesetzt (AT-35 offen) |
+| DEP-01.1 | Compose mit Frontend, Backend, PostgreSQL, Redis, Worker, Scheduler, ClamAV | P1-02 | AT-33 | I | umgesetzt (inkl. ClamAV) |
+| DEP-01.2 | Projektspezifische Netzwerke und Volumes; keine Namens-/Portkonflikte | P1-02 | AT-35, ZT-DEP-01.2 | I | getestet (bestanden) – `scripts/check-parallel.sh` |
 | DEP-01.3 | Persistente Volumes, Healthchecks, Neustartregeln, konfigurierbare Ports und Ressourcenlimits | P1-02 | ZT-DEP-01.3 | I | umgesetzt |
 | DEP-01.4 | Migrationen, zentrale Konfiguration, `.env.example`, getrennte Dev-/Prod-Konfiguration | P1-02, P1-04 | AT-30, ZT-DEP-01.4 | I | umgesetzt |
 | DEP-01.5 | Backup-/Restore-Skripte, dokumentierter Updateprozess | P6-04, P6-05 | AT-25, AT-30 | I, R | offen |
@@ -323,9 +323,9 @@
 |---|---|---|---|---|
 | LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | in Arbeit |
 | LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | umgesetzt |
-| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md) |
+| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md und BENUTZERHANDBUCH.md auf Stand 0.2.0; weitere Phasen folgen) |
 | LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | offen |
-| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand Phase 1) |
+| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand Phase 2) |
 | LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | umgesetzt |
 | LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | in Arbeit |
 
@@ -369,13 +369,13 @@
 | AT-32 | NF-01–03 | 6 | L (Locust) | ja | R |
 | AT-33 | ARCH-01.1/2/5, DEP-01.1, NF-11 | 1, 6 | I (leere Umgebung) | teilweise | S, R |
 | AT-34 | ARCH-01.6, NF-11 | 6 | M | nein | R |
-| AT-35 | ARCH-01.5, DEP-01.2, NF-11 | 1, 6 | I (Skript, Fremdprojekt parallel) | teilweise | S, R |
+| AT-35 | ARCH-01.5, DEP-01.2, NF-11 | 1, 6 | I (Skript, Fremdprojekt parallel) | ja (`scripts/check-parallel.sh`) | S, R |
 | AT-36 | UI-01.4 | 1, 6 | U (Prüfsumme) + M | teilweise | – |
 | AT-37 | UI-01.2/3/6 | 6 | M | nein | – |
 | AT-38 | AUTH-01.21/23 | 1 | I, E | ja | S |
 | AT-39 | WF-04.4 | 3/4 | A | ja | S |
 | AT-40 | WF-03.4 | 3 | A | ja | S |
-| AT-41 | UI-01.9, NF-10 | 2 | E (Tastatur, axe) + M (Screenreader) | teilweise | S |
+| AT-41 | UI-01.9, NF-10 | 2 | E (Tastatur, axe) + M (Screenreader) | teilweise (Tastatur und axe automatisiert; Screenreader manuell offen) | S |
 | AT-42 | AUTH-02.7 | 1 | A | ja | S |
 | AT-43 | EM-01.1/2, AD-01.3 | 2 | I, E | ja | S, R |
 | AT-44 | BW-02.5, SI-01.6 | 2 | A | ja | S |

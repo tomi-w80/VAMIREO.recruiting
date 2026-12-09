@@ -5,14 +5,13 @@ import { BrowserRouter } from "react-router-dom";
 import { ApiError } from "./api/client";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthContext";
+import { applyTheme } from "./components/shell/theme";
 import "./styles/app.css";
 
-// Die interne Anwendung liegt unter /app (das öffentliche Portal folgt unter /karriere, Phase 2).
+// Die interne Anwendung liegt unter /app, das öffentliche Portal unter /karriere (eigener Einstieg portal.html).
 if (!window.location.pathname.startsWith("/app")) window.history.replaceState(null, "", "/app/");
 
-const stored = localStorage.getItem("vr-theme");
-document.documentElement.dataset.theme =
-  stored ?? (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+applyTheme();
 
 const queryClient = new QueryClient({
   defaultOptions: {

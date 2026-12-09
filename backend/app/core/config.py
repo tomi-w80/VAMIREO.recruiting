@@ -49,6 +49,14 @@ class Settings(BaseSettings):
     # Maximale Dauer einer LDAP-Anfrage während einer Benutzeranfrage (Sekunden)
     ldap_request_timeout: int = Field(default=5, ge=1, le=30)
 
+    # Ablage der Bewerbungsunterlagen (Docker-Volume, nicht öffentlich erreichbar)
+    documents_dir: Path = Path("/data/documents")
+
+    # Virenscanner (clamd, INSTREAM-Protokoll) im internen Netz
+    clamav_host: str = "clamav"
+    clamav_port: int = 3310
+    clamav_timeout: int = Field(default=120, ge=5, le=600)
+
     @model_validator(mode="after")
     def _check(self) -> "Settings":
         if self.environment == "production" and not self.session_cookie_secure:

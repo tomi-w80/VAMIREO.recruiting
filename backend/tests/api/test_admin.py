@@ -168,9 +168,12 @@ def test_settings_and_custom_logo(db, admin, client):
     s = admin.client.get(f"{API}/settings").json()
     r = admin.client.put(
         f"{API}/settings",
-        json={**{k: v for k, v in s.items() if k != "logo_custom"}, "branding_primary_color": "#123456"},
+        json={"version": s["version"], "values": {"branding_primary_color": "#123456"}},
     )
     assert r.status_code == 200, r.text
+    assert r.json()["session_idle_minutes"] == s["session_idle_minutes"]  # Teilaktualisierung
+    bad = admin.client.put(f"{API}/settings", json={"version": r.json()["version"], "values": {"unbekannt": 1}})
+    assert bad.status_code == 400
     assert client.get("/api/public/v1/branding").json()["primary_color"] == "#123456"
     png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
     r = admin.client.put(f"{API}/settings/logo", files={"file": ("logo.png", png, "image/png")})

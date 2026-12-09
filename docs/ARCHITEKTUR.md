@@ -253,7 +253,7 @@ sequenceDiagram
 |---|---|
 | Transport | HTTPS am externen Proxy; HSTS; LDAP nur mit TLS und Zertifikatsprüfung; SMTP mit STARTTLS/TLS (Klartext nur mit ausdrücklicher Admin-Bestätigung für interne Relays, OE-03) |
 | Injection | Ausschließlich parametrisierte Abfragen (SQLAlchemy); LDAP-Filter-Escaping; Jinja2-Sandbox |
-| XSS | React-Escaping; Rich-Text in Stellenbeschreibungen als Markdown, serverseitig mit Allowlist bereinigt; strikte CSP ohne `unsafe-inline` |
+| XSS | React-Escaping; Stellenbeschreibungen ab 0.2.0 als reiner Text mit Zeilenumbrüchen (kein HTML, kein Markdown, siehe §16.5); strikte CSP ohne `unsafe-inline` |
 | CSRF | SameSite=Strict + Synchronizer-Token |
 | Clickjacking | `frame-ancestors 'none'` für `/app`; für `/karriere` konfigurierbare Allowlist zur Einbettung in die Unternehmenswebsite (OE-14) |
 | Brute Force / Spam | Rate-Limits (Nginx `limit_req` + Redis), Kontosperre auf Zeit für lokale Konten, Honeypot und Mindestausfüllzeit im Portal; optional selbst gehostetes Proof-of-Work (OE-12) |
@@ -343,16 +343,16 @@ VAMIREO.recruiting/
 
 `scripts/uninstall.sh` stoppt das Compose-Projekt und entfernt Container und Netzwerke ausschließlich über den Projektnamen. Volumes werden nur nach ausdrücklicher Bestätigung gelöscht (`--purge-data`). Andere Compose-Projekte bleiben unberührt (ARCH-01, AT-35).
 
-## 16. Umsetzungsstand 0.1.0 (Phase 1)
+## 16. Umsetzungsstand
 
-### 16.1 Umgesetzt
+### 16.1 Umgesetzt in 0.1.0 (Phase 1)
 
 - Compose-Stack mit `proxy`, `migrate`, `backend`, `worker`, `scheduler`, `db`, `redis`. Alle Container sind schreibgeschützt, ohne zusätzliche Capabilities und mit `no-new-privileges`.
 - Lokale und LDAP-Anmeldung, Sitzungen, CSRF, MFA, Rollen mit Geltungsbereichen, Stellvertretungen, Organisationsbaum, Audit-Hash-Kette.
 - Hintergrundjobs: LDAP-Revalidierung (jede Minute für fällige Sitzungen), Sitzungsbereinigung (15 min), Bereinigung der Anmeldeversuche (6 h).
 - Minimales Bewerbungsmodell mit Lese-Endpunkten als Prüfobjekt für die Rechteprüfung.
 
-### 16.2 Abweichungen vom Plan
+### 16.2 Abweichungen vom Plan (0.1.0)
 
 | Plan | Umsetzung | Begründung |
 |---|---|---|
@@ -367,9 +367,32 @@ VAMIREO.recruiting/
 
 ### 16.3 Noch nicht umgesetzt (laut Entwicklungsplan später)
 
-ClamAV, SMTP/Mailpit, öffentliches Portal und alle fachlichen Workflows (Phasen 2–5); Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). `app/workflow` wird mit dem Statusmodell in Phase 3 angelegt.
+Stand 0.2.0: Statusübergänge ab T02 und Kanban (Phase 3), Fachbereichsbeteiligung, Termine, Zusagen/Absagen (Phasen 3–5), Löschfristen und Löschjournal, Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). `app/workflow` enthält seit 0.2.0 den Übergang T01 (Eingang → `neu_eingegangen`, `workflow/intake.py`).
 
 ### 16.4 Build hinter TLS-prüfenden Proxys
 
 Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). Es wird nur während `pip`/`npm` verwendet und landet nicht im Image (siehe `INSTALLATION.md` §3.3).
 
+### 16.5 Umgesetzt in 0.2.0 (Phase 2 – Bewerbungseingang)
+
+- Neuer Container `clamav` (clamd, INSTREAM über das interne Netz). Signaturaktualisierung über ein eigenes Netz `clamav_update`; abschaltbar mit `RECRUITING_CLAMAV_NO_FRESHCLAMD` (OE-13).
+- Volume `documents` für Bewerbungsunterlagen, nur in `backend` und `worker` eingebunden. Ablage `incoming/` → `clean/` oder `quarantine/`; nur Dateien mit Status `clean` sind abrufbar (`services/documents.py`).
+- Transaktionale Outbox für E-Mails (`email_messages`): Versandauftrag in derselben Transaktion wie die Bewerbung, Versand durch den Worker mit gestaffelten Wiederholungen, nach dem letzten Versuch Status `fehlgeschlagen` und eine Aufgabe für die Personalabteilung.
+- Öffentliches Portal unter `/karriere/` (eigener Vite-Einstiegspunkt `portal.html`, keine Anmeldung, eigene CSP). Öffentliche API unter `/api/public/v1/` mit Formular-Token (HMAC, Mindestausfüllzeit), verstecktem Feld und `submission_key` gegen Doppelabsendungen.
+- Nginx: eigene Rate-Limit-Zonen für Uploads (30/min) und Absendungen (6/min) je IP; `client_max_body_size` 52 MB nur für die Upload-Endpunkte, sonst 2 MB.
+- Nummernkreise `number_ranges` (Bewerbungen `BW-JJJJ-NNNNNN`, Stellen `ST-JJJJ-NNNN`, OE-17).
+- Oberfläche im VAMIREO-Design: Kopfzeile (Logo, Unternehmensname, Benachrichtigungen, Benutzereinstellungen, Profilbild) und Seitennavigation mit Anwendungsumschalter („recruiting“, „sys“, optional Links zu VAMIREO.doku/erp/project) und aufklappbaren Gruppen (`frontend/src/components/shell/`). Die Angaben für Kopfzeile und Umschalter liefert `GET /auth/me` im Feld `workspace`; das eigene Profilbild liegt in `user_avatars` und ist nur für die Person selbst abrufbar (`/auth/me/avatar`).
+- Scheduler-Aufgaben: Mail-Versand (15 s), Virenprüfung (30 s), Bereinigung nicht abgesendeter Uploads (1 h), zeitgesteuerte Veröffentlichung und Ablauf von Stellen (5 min).
+
+### 16.6 Abweichungen vom Plan (0.2.0)
+
+| Plan | Umsetzung | Begründung |
+|---|---|---|
+| Stellenbeschreibung als Markdown mit Allowlist-Bereinigung | reiner Text, Zeilenumbrüche bleiben erhalten | Kein HTML-Pfad, damit keine XSS-Fläche. Formatierung (Listen, Hervorhebungen) bei Bedarf in einer späteren Version. |
+| Hintergrundaufgaben nur über den Scheduler | zusätzlich Sofortanstoß nach dem Commit in einem eigenen Thread (`workers/trigger.py`) | Eingangsbestätigung innerhalb von 60 s (AT-06), ohne dass die Anfrage auf den Broker wartet. Fällt Redis aus, übernimmt der Zeitplan. |
+| Einbettung des Portals in die Website (iframe) | nicht möglich (`frame-ancestors 'none'`) | Schutz vor Clickjacking; Entscheidung offen (OE-14). Verlinkung und QR-Code funktionieren. |
+| Vorschau einer Stelle vor Veröffentlichung im Portal-Layout | nicht umgesetzt | Die Detailansicht im Arbeitsbereich zeigt alle Inhalte; eine echte Portalvorschau folgt. |
+| Einstellungen als einzelne Schlüssel speichern | `PUT /admin/settings` mit `{version, values}` | Optimistische Sperre über die Version; verhindert, dass zwei Administratoren sich gegenseitig überschreiben. |
+| Navigation: Verwaltung als Abschnitt der Hauptnavigation | eigener Bereich „sys“ im Anwendungsumschalter | Angleichung an VAMIREO.erp (Wunsch des Auftraggebers vom 09.12.2026). Rechteprüfung unverändert serverseitig. |
+| Kopfzeile und Seitennavigation folgen dem Farbschema (hell/dunkel) | immer im dunklen VAMIREO-Design; nur der Inhaltsbereich wechselt | wie VAMIREO.erp |
+| Logo in der Kopfzeile | Produktlogo „VAMIREO.recruiting“ (Originaldatei) statt Dachmarke „VAMIREO“ | Entscheidung des Auftraggebers vom 09.12.2026 (OE-04): Das aktuelle Produktlogo bleibt. |

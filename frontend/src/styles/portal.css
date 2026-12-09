@@ -1,0 +1,174 @@
+/* Öffentliches Karriereportal: mobil zuerst, gut lesbar, ohne externe Ressourcen (WCAG 2.2 AA). */
+.portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.portal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.portal-brand .logo-frame {
+  width: 210px;
+  height: 48px;
+}
+.portal-title {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.portal-main {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  flex: 1;
+  font-size: 1rem;
+}
+.portal-main:focus {
+  outline: none;
+}
+.portal-main h1 {
+  font-size: 1.75rem;
+}
+.portal-foot {
+  padding: var(--space-4);
+  text-align: center;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+.lead {
+  font-size: 1.08rem;
+}
+.portal-filter {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-3);
+}
+.job-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.job-card h2 {
+  font-size: 1.2rem;
+}
+.job-card h2 a {
+  color: var(--text);
+  text-decoration-thickness: 1px;
+}
+.job-card h2 a:hover {
+  color: var(--focus);
+}
+dl.facts.wide {
+  margin-bottom: var(--space-5);
+}
+.pre-line {
+  white-space: pre-line;
+}
+.btn.large {
+  padding: 12px 22px;
+  font-size: 1.05rem;
+}
+.grid-3 {
+  grid-template-columns: 1fr 2fr 1.4fr;
+}
+textarea.prose {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+}
+.apply-form input,
+.apply-form select,
+.apply-form textarea {
+  min-height: 44px; /* Zielgröße für Touch (WCAG 2.5.8) */
+}
+.apply-form .check input {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  flex: none;
+}
+.upload-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+.upload-row .btn {
+  min-height: 44px;
+}
+.file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+.file-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.field-error {
+  color: var(--err-fg);
+  font-size: 0.9rem;
+}
+details.privacy {
+  margin-bottom: var(--space-3);
+}
+details.privacy summary {
+  cursor: pointer;
+  color: var(--focus);
+  text-decoration: underline;
+  padding: var(--space-2) 0;
+}
+.privacy-text {
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+}
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.success .number {
+  font-size: 1.2rem;
+}
+.success h1:focus {
+  outline: none;
+}
+.initiative {
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .portal-filter,
+  .grid-3,
+  .upload-row {
+    grid-template-columns: 1fr;
+  }
+  .portal-brand .logo-frame {
+    width: 160px;
+    height: 37px;
+  }
+  .portal-main h1 {
+    font-size: 1.45rem;
+  }
+  dl.facts {
+    grid-template-columns: 1fr;
+    gap: 0 var(--space-3);
+  }
+  dl.facts dd {
+    margin-bottom: var(--space-2);
+  }
+}

@@ -1,0 +1,78 @@
+// Öffentliche Portal-Schnittstelle (ohne Anmeldung).
+import { request } from "../api/client";
+
+export const PORTAL = "/api/public/v1/portal";
+
+export interface JobSummary {
+  slug: string;
+  title: string;
+  company: string | null;
+  facility: string | null;
+  work_location: string;
+  employment_scope: string;
+  contract_type: string;
+  contract_type_label: string;
+  start_date: string | null;
+  start_date_text: string | null;
+  application_deadline: string | null;
+  published_at: string | null;
+}
+export interface JobDetail extends JobSummary {
+  description: string;
+  requirements: string;
+  contact_display: string | null;
+  cv_required: boolean;
+}
+export interface FormFieldDef {
+  key: string;
+  label: string;
+  help_text: string | null;
+  type: "text" | "textarea" | "date" | "number" | "select" | "checkbox";
+  options: string[];
+  required: boolean;
+}
+export interface FormConfig {
+  job: JobDetail | null;
+  initiative: boolean;
+  fields: FormFieldDef[];
+  privacy: { id: string; version: number; title: string; text: string; is_draft_text: boolean };
+  form_token: string;
+  max_file_mb: number;
+  max_total_mb: number;
+  max_files: number;
+  categories: Record<string, string>;
+}
+export interface Uploaded {
+  token: string;
+  filename: string;
+  size_bytes: number;
+  category: string;
+}
+export interface PublicBranding {
+  product_name: string;
+  primary_color: string;
+  logo_url: string;
+  logo_custom: boolean;
+}
+
+export const portalApi = {
+  branding: () => request<PublicBranding>("GET", "/api/public/v1/branding"),
+  info: () => request<{ initiative_enabled: boolean }>("GET", `${PORTAL}/info`),
+  jobs: () => request<JobSummary[]>("GET", `${PORTAL}/jobs`),
+  job: (slug: string) => request<JobDetail>("GET", `${PORTAL}/jobs/${encodeURIComponent(slug)}`),
+  form: (slug: string | null) =>
+    request<FormConfig>(
+      "GET",
+      slug ? `${PORTAL}/form?job=${encodeURIComponent(slug)}` : `${PORTAL}/form?initiative=true`,
+    ),
+  upload: (file: File, category: string, submissionKey: string) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("category", category);
+    fd.append("submission_key", submissionKey);
+    return request<Uploaded>("POST", `${PORTAL}/uploads`, fd);
+  },
+  discard: (token: string, submissionKey: string) =>
+    request<null>("POST", `${PORTAL}/uploads/discard`, { token, submission_key: submissionKey }),
+  submit: (body: unknown) => request<{ number: string }>("POST", `${PORTAL}/applications`, body),
+};
