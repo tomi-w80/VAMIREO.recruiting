@@ -13,6 +13,10 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+# Sicherheitsupdates der Systempakete des Basis-Images (Trivy-Prüfung in der CI)
+RUN apt-get update --error-on=any \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 recruiting \
  && useradd --system --uid 10001 --gid recruiting --home-dir /app --shell /usr/sbin/nologin recruiting
 COPY --from=build /wheels /wheels

@@ -90,6 +90,8 @@ docker compose build
 docker compose up -d
 ```
 
+Beim Bauen werden die Systempakete der Basis-Images aktualisiert (Debian-Spiegel `deb.debian.org`, Alpine-Spiegel). Ist der Spiegel nicht erreichbar, bricht der Build ab, damit kein veraltetes Image entsteht. Ein HTTP-Proxy wird über die Umgebungsvariablen `http_proxy`/`https_proxy` an den Build weitergegeben.
+
 Hinter einem TLS-prüfenden Proxy kann beim Bauen eine zusätzliche CA übergeben werden. Sie wird nur während des Builds verwendet und gelangt nicht ins Image:
 
 ```bash

@@ -57,3 +57,4 @@ Phase 1: technische Basis, Authentifizierung, Rollen. **Nicht produktionsbereit.
 
 - Gefunden und behoben: Ein TOTP-Code war innerhalb seines Zeitfensters mehrfach verwendbar.
 - Gefunden und behoben: Der Revalidierungsjob für LDAP-Sitzungen brach wegen einer ungültigen Zeilensperre ab.
+- Container-Images aktualisieren beim Build die Systempakete des Basis-Images (Trivy fand 9 hohe Schwachstellen in Debian-Paketen).

@@ -11,6 +11,8 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM nginx:1.28-alpine
+# Sicherheitsupdates der Systempakete des Basis-Images (Trivy-Prüfung in der CI)
+RUN apk upgrade --no-cache
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY deploy/nginx/recruiting.conf.template /etc/nginx/templates/recruiting.conf.template
 RUN mkdir -p /etc/nginx/snippets

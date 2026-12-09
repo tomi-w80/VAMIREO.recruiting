@@ -35,8 +35,8 @@
 | Frontend: Unit | `vitest run` | **3 bestanden** |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
 | End-to-End | `npx playwright test` gegen den Compose-Stack | **5 bestanden** |
-| Image-Scan (Trivy) | CI-Job `images` | **nicht ausgeführt** (CI-Lauf auf GitHub steht aus) |
-| CI-Workflow | `.github/workflows/ci.yml` | **nicht ausgeführt**; die enthaltenen Schritte wurden lokal einzeln ausgeführt (außer Trivy) |
+| Image-Scan (Trivy) | CI-Job `images` | Erster Lauf: **9 hohe Schwachstellen** im Backend-Image, alle in Debian-Paketen des Basis-Images (OpenSSL, glibc, zstd), alle mit verfügbarem Update. Behoben durch Paketupdate im Dockerfile; Bestätigung durch den nächsten CI-Lauf ausstehend (siehe Commit-Historie). Das Proxy-Image wurde noch nicht gescannt. |
+| CI-Workflow auf GitHub | `.github/workflows/ci.yml` | Jobs `backend` (Lint, mypy, pytest mit Test-AD, pip-audit) und `frontend` **bestanden**; Job `images` siehe Image-Scan |
 
 ## 3. Abnahmetests Phase 1
 
@@ -91,11 +91,13 @@ Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung d
 | Weiterleitung `/` → `/app/` enthielt den internen Port | `absolute_redirect off` |
 | Test-CA von Python 3.13 abgelehnt (fehlende Key-Usage) | Test-Zertifikate RFC-konform erzeugt |
 | 21 Befunde der Typprüfung (u. a. fehlende `None`-Prüfungen) | behoben, mypy in CI aufgenommen |
+| CI: Trivy-Action-Version nicht auflösbar | auf Commit von v0.36.0 gepinnt |
+| Trivy: veraltete Systempakete im Basis-Image | Paketupdate beim Build; Build bricht ab, wenn der Paketspiegel nicht erreichbar ist |
 
 ## 6. Offene Punkte für die Abnahme Phase 1
 
 1. Reale Tests (Spalte „R ausstehend“) in der Testumgebung des Auftraggebers – Voraussetzung OE-24 und OE-01.
 2. AT-56 um abgelaufenes Zertifikat ergänzen.
 3. AT-35 (Parallelbetrieb) skriptgestützt nachweisen.
-4. Erster vollständiger CI-Lauf inklusive Trivy.
+4. Grüner CI-Lauf inklusive Trivy für beide Images.
 5. Fachliche Durchsicht von Oberfläche und Logo-Darstellung (AT-36/AT-37, OE-04).
