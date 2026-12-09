@@ -33,10 +33,10 @@ function SettingsForm({ s }: { s: SystemSettings }) {
   const err = (k: string) => fieldError(save.error, k);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const { logo_custom: _l, ...body } = f;
+    const { logo_custom: _l, version, ...values } = f;
     void _l;
     if (
-      await save.mutateAsync(body).then(
+      await save.mutateAsync({ version, values }).then(
         () => true,
         () => false,
       )

@@ -3,6 +3,7 @@
 import hashlib
 
 from fastapi import APIRouter, Depends, File, UploadFile
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.authn.deps import require_system
@@ -10,7 +11,7 @@ from app.authz.principal import Principal
 from app.core.errors import bad_request, conflict
 from app.core.time import utcnow
 from app.db.session import get_db
-from app.models import BrandingAsset
+from app.models import BrandingAsset, OrgUnit
 from app.schemas.admin import SystemSettingsIn, SystemSettingsOut
 from app.schemas.common import Message
 from app.services import audit
@@ -41,8 +42,17 @@ def write(
 ) -> SystemSettingsOut:
     if get_system_settings_version(db) != body.version:
         raise conflict()
-    old = get_system_settings(db).model_dump()
-    new = SystemSettings.model_validate(body.model_dump(exclude={"version"}))
+    old = get_system_settings(db).model_dump(mode="json")
+    unknown = set(body.values) - set(SystemSettings.model_fields)
+    if unknown:
+        raise bad_request("Unbekannte Einstellungen: " + ", ".join(sorted(unknown)))
+    try:
+        new = SystemSettings.model_validate({**old, **body.values})
+    except ValidationError as exc:
+        fields = {".".join(str(p) for p in e["loc"]): "Ungültiger Wert" for e in exc.errors()}
+        raise bad_request("Bitte prüfen Sie die markierten Eingaben.", fields) from exc
+    if new.initiative_org_unit_id and db.get(OrgUnit, new.initiative_org_unit_id) is None:
+        raise bad_request("Die Organisationseinheit existiert nicht.", {"initiative_org_unit_id": "Unbekannt"})
     save_system_settings(db, new, actor.user.id)
     audit.record(
         db,
@@ -50,7 +60,7 @@ def write(
         actor.actor,
         object_type="config",
         object_id="system",
-        details={k: {"old": old[k], "new": v} for k, v in new.model_dump().items() if old.get(k) != v},
+        details={k: {"old": old[k], "new": v} for k, v in new.model_dump(mode="json").items() if old.get(k) != v},
     )
     db.commit()
     return _out(db)

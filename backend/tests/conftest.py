@@ -41,6 +41,8 @@ os.environ.update(
         "RECRUITING_MASTER_KEY": base64.b64encode(secrets.token_bytes(32)).decode(),
         "RECRUITING_REDIS_URL": os.environ.get("RECRUITING_TEST_REDIS_URL", "redis://127.0.0.1:1/0"),
         "RECRUITING_LDAP_REQUEST_TIMEOUT": "3",
+        "RECRUITING_CLAMAV_HOST": os.environ.get("RECRUITING_TEST_CLAMAV_HOST", "127.0.0.1"),
+        "RECRUITING_CLAMAV_PORT": os.environ.get("RECRUITING_TEST_CLAMAV_PORT", "13310"),
     }
 )
 
@@ -179,6 +181,7 @@ def make_application(db, unit, *, status: str = "neu_eingegangen", first_name: s
         status=status,
         owning_org_unit_id=unit.id,
         job_title="Fiktive Stelle (m/w/d)",
+        is_initiative=True,
         first_name=first_name,
         last_name=f"Fiktiv{n}",
         email=f"bewerbung{n}@example.invalid",
@@ -249,3 +252,50 @@ def admin(db, client_factory):  # noqa: ANN001, ANN201
     assert s.me["session_stage"] == "full"
     s.user = user
     return s
+
+
+# --------------------------------------------------------------------------- Phase 2: Bewerbungseingang
+
+
+@pytest.fixture(autouse=True)
+def documents_dir(tmp_path, monkeypatch):  # noqa: ANN001, ANN201
+    """Jede Prüfung erhält eine eigene, leere Dokumentablage."""
+    from app.core.config import get_settings
+
+    target = tmp_path / "documents"
+    monkeypatch.setattr(get_settings(), "documents_dir", target)
+    return target
+
+
+def set_settings(db, **values):  # noqa: ANN001, ANN003, ANN201
+    from app.services.settings import get_system_settings, save_system_settings
+
+    current = get_system_settings(db).model_dump()
+    from app.services.settings import SystemSettings
+
+    save_system_settings(db, SystemSettings.model_validate({**current, **values}), None)
+    db.commit()
+
+
+PDF_BYTES = b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n"
+EICAR = rb"X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+
+
+def docx_bytes(extra: dict[str, bytes] | None = None) -> bytes:
+    """Minimales, gültiges Word-Dokument (fiktiver Inhalt)."""
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", '<?xml version="1.0"?><Types xmlns="x"/>')
+        zf.writestr("word/document.xml", '<?xml version="1.0"?><w:document xmlns:w="x"><w:body/></w:document>')
+        for name, data in (extra or {}).items():
+            zf.writestr(name, data)
+    return buf.getvalue()
+
+
+def clamav_available() -> bool:
+    from app.services import clamav
+
+    return clamav.ping()

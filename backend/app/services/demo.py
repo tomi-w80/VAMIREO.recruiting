@@ -4,14 +4,14 @@ Alle Namen, Adressen und Organisationseinheiten sind erfunden. E-Mail-Adressen v
 reservierte Domain example.invalid und können nicht zugestellt werden.
 """
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.authn import passwords
 from app.core.time import utcnow
-from app.models import Application, Assignment, OrgUnit, Role, User, UserRoleAssignment
+from app.models import Application, Assignment, JobPosting, OrgUnit, Role, User, UserRoleAssignment
 from app.services import audit
 
 DEMO_PASSWORD = "Demo-Passwort-2026!"  # noqa: S105 – nur Demodaten; Produktionsstart verweigert seed-demo
@@ -40,6 +40,33 @@ def _user(db: Session, username: str, first: str, last: str) -> User:
     db.add(user)
     db.flush()
     return user
+
+
+def _job(
+    db: Session, title: str, company: OrgUnit, facility: OrgUnit, dept: OrgUnit, place: str, now: datetime
+) -> JobPosting:
+    from app.services.jobs import new_slug, next_posting_number
+
+    job = JobPosting(
+        posting_number=next_posting_number(db),
+        public_slug=new_slug(db, title),
+        title=title,
+        company_id=company.id,
+        facility_id=facility.id,
+        responsible_department_id=dept.id,
+        work_location=place,
+        description="Fiktive Demostelle für Vorführung und Test. Es handelt sich um keine echte Ausschreibung.",
+        requirements="Freude an der Arbeit mit Menschen.",
+        employment_scope="Teilzeit, 30 Stunden pro Woche",
+        contract_type="unbefristet",
+        status="veroeffentlicht",
+        publish_at=now,
+        published_at=now,
+        cv_required=True,
+    )
+    db.add(job)
+    db.flush()
+    return job
 
 
 def seed(db: Session) -> list[str]:
@@ -71,18 +98,21 @@ def seed(db: Session) -> list[str]:
     )
 
     now = utcnow()
+    job_care = _job(db, "Heilerziehungspfleger (m/w/d)", company, home, care, "Musterstadt", now)
+    job_workshop = _job(db, "Gruppenleitung Werkstatt (m/w/d)", company, workshop, workshop, "Beispieldorf", now)
     samples = [
-        ("Mara", "Musterbewerberin", "Heilerziehungspfleger (m/w/d)", home, "im_fachbereich"),
-        ("Tom", "Testbewerber", "Heilerziehungspfleger (m/w/d)", home, "in_pruefung"),
-        ("Ida", "Irgendwer", "Gruppenleitung Werkstatt (m/w/d)", workshop, "neu_eingegangen"),
+        ("Mara", "Musterbewerberin", job_care, "im_fachbereich"),
+        ("Tom", "Testbewerber", job_care, "in_pruefung"),
+        ("Ida", "Irgendwer", job_workshop, "neu_eingegangen"),
     ]
     apps = []
-    for i, (first, last, job, unit, status) in enumerate(samples, start=1):
+    for i, (first, last, job, status) in enumerate(samples, start=1):
         app = Application(
             number=f"DEMO-{now:%Y}-{i:05d}",
             status=status,
-            owning_org_unit_id=unit.id,
-            job_title=job,
+            owning_org_unit_id=job.responsible_department_id,
+            job_posting_id=job.id,
+            job_title=job.title,
             first_name=first,
             last_name=last,
             email=f"{first.lower()}.{last.lower()}@example.invalid",

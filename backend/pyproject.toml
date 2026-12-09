@@ -30,6 +30,7 @@ dev = [
   "httpx==0.29.0",
   "ruff==0.17.6",
   "mypy==2.4.1",
+  "aiosmtpd==1.4.6",
 ]
 
 [project.scripts]

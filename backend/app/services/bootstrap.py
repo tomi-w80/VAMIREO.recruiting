@@ -1,4 +1,4 @@
-"""Schritte nach jeder Migration: Rechte der Laufzeitrolle, Katalog- und Standardrollen-Synchronisation."""
+"""Schritte nach jeder Migration: Rechte der Laufzeitrolle, Katalog-, Standardrollen- und Standarddaten."""
 
 import logging
 
@@ -7,6 +7,7 @@ from sqlalchemy import Connection, inspect, text
 from app.authz.permissions import CATALOG, DEFAULT_ROLES
 from app.core.config import get_settings
 from app.core.ids import uuid7
+from app.services.defaults import ensure_defaults
 
 log = logging.getLogger("app.bootstrap")
 
@@ -50,6 +51,8 @@ def sync_catalog(conn: Connection) -> None:
                 text("INSERT INTO role_permissions (role_id, permission_key) VALUES (:r, :p)"),
                 {"r": role_id, "p": perm},
             )
+    if inspect(conn).has_table("email_templates"):
+        ensure_defaults(conn)
 
 
 def post_migration(conn: Connection) -> None:

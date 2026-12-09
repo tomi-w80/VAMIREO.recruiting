@@ -61,3 +61,41 @@ def login_attempts_cleanup() -> int:
         )
         db.commit()
     return removed
+
+
+@celery_app.task(name="recruiting.mail_dispatch")
+def mail_dispatch() -> dict[str, int]:
+    from app.services.outbox import dispatch_due
+
+    with get_sessionmaker()() as db:
+        counts = dispatch_due(db)
+    if counts["retry"] or counts["failed"]:
+        log.warning("E-Mail-Versand mit Fehlern", extra={"counts": counts})
+    return counts
+
+
+@celery_app.task(name="recruiting.document_scan")
+def document_scan() -> dict[str, int]:
+    from app.services.documents import scan_pending
+
+    with get_sessionmaker()() as db:
+        counts = scan_pending(db)
+    if counts["infected"] or counts["error"]:
+        log.warning("Virenprüfung mit Befund oder Fehler", extra={"counts": counts})
+    return counts
+
+
+@celery_app.task(name="recruiting.documents_cleanup")
+def documents_cleanup() -> int:
+    from app.services.documents import cleanup_staging
+
+    with get_sessionmaker()() as db:
+        return cleanup_staging(db)
+
+
+@celery_app.task(name="recruiting.job_postings_schedule")
+def job_postings_schedule() -> dict[str, int]:
+    from app.services.jobs import run_schedule
+
+    with get_sessionmaker()() as db:
+        return run_schedule(db)
