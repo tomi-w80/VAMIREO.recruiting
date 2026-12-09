@@ -50,6 +50,7 @@ def configure(db, server: SmtpTestServer | None, *, port=None, password=PASSWORD
     return cfg
 
 
+@pytest.mark.at("AT-06")
 def test_confirmation_handed_over_within_60_seconds(db, hr, org, client, tmp_path):  # noqa: F811
     """AT-06: erster Versandversuch binnen 60 s bei verfügbarem SMTP (hier: sofortiger Dispatcher-Lauf)."""
     from app.models import EmailMessage
@@ -72,6 +73,7 @@ def test_confirmation_handed_over_within_60_seconds(db, hr, org, client, tmp_pat
         assert msg.message_id_header in raw and "Auto-Submitted: auto-generated" in raw
 
 
+@pytest.mark.at("AT-07")
 def test_smtp_outage_keeps_application_and_retries(db, hr, org, client, tmp_path):  # noqa: F811
     """AT-07: SMTP nicht erreichbar – Bewerbung gespeichert, Nachricht wird begrenzt wiederholt."""
     from app.models import Application, EmailMessage, Task
@@ -148,6 +150,7 @@ def test_unencrypted_relay_forbids_login(db, tmp_path):
             smtp.send(cfg, smtp.OutgoingMail("x@example.org", "Test", "Test", "<a@example.org>"))
 
 
+@pytest.mark.at("AT-43")
 def test_smtp_admin_never_returns_password(db, it_admin, tmp_path):
     """AT-43: Konfiguration ohne Klartextgeheimnis; Testversand mit Ergebnis ohne Zugangsdaten."""
     from app.models import AuditEntry
@@ -225,6 +228,7 @@ def test_template_editing_rules(db, client_factory):
     assert r.status_code == 200 and r.json()["version"] == t["version"] + 1
 
 
+@pytest.mark.at("AT-08")
 def test_manual_intake(db, hr, org, client_factory):  # noqa: F811
     """AT-08: Manuelle Erfassung mit Herkunft und Eingangsdatum, Bestätigung wählbar, Geltungsbereich geprüft."""
     from app.models import Application, ApplicationDocument, EmailMessage, Task

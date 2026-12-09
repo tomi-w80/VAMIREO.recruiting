@@ -70,6 +70,8 @@ def submit(client, slug, *, key=None, docs=None, cfg=None, **over):  # noqa: ANN
     return client.post(f"{PORTAL}/applications", json=body)
 
 
+@pytest.mark.at("AT-01")
+@pytest.mark.at("AT-06")
 def test_full_online_intake(db, hr, org, client):  # noqa: F811
     """AT-01/AT-02/AT-06: Bewerbung, Nummer, Status, Aufgabe, Bestätigungsauftrag, HR-Hinweis, Audit."""
     from app.models import (
@@ -131,6 +133,7 @@ def test_hr_of_other_unit_gets_no_task_or_notification(db, hr, org, client, clie
     assert other.client.get("/api/internal/v1/applications").json() == []
 
 
+@pytest.mark.at("AT-05")
 def test_idempotent_submission(db, hr, org, client):  # noqa: F811
     """AT-05: Mehrfaches Absenden mit demselben Schlüssel erzeugt genau eine Bewerbung."""
     from app.models import Application
@@ -153,6 +156,7 @@ def test_idempotent_submission(db, hr, org, client):  # noqa: F811
     "case",
     ["draft", "scheduled", "deadline", "deactivated"],
 )
+@pytest.mark.at("AT-20")
 def test_job_not_accepting_rejects_application(db, hr, org, client, case):  # noqa: F811
     """AT-20: Bewerbungen auf nicht (mehr) veröffentlichte Stellen werden serverseitig abgewiesen."""
     from app.models import Application, JobPosting
@@ -174,6 +178,7 @@ def test_job_not_accepting_rejects_application(db, hr, org, client, case):  # no
     assert db.execute(select(Application)).first() is None
 
 
+@pytest.mark.at("AT-02")
 def test_required_fields_and_cv(db, hr, org, client):  # noqa: F811
     job = create_published(hr, org["care"].id)
     r = submit(client, job["public_slug"], docs=[], first_name=" ", email="kein-mail")
@@ -186,6 +191,7 @@ def test_required_fields_and_cv(db, hr, org, client):  # noqa: F811
     assert r.status_code == 400 and "privacy" in r.json()["field_errors"]
 
 
+@pytest.mark.at("AT-02")
 def test_custom_form_field_required(db, hr, org, client, admin):  # noqa: F811
     r = admin.client.post(
         "/api/internal/v1/admin/form-fields",
@@ -251,6 +257,7 @@ def test_outdated_privacy_notice_rejected(db, hr, org, client):  # noqa: F811
         ("seite.html", b"<html><script>alert(1)</script></html>", "Zulässig sind"),
     ],
 )
+@pytest.mark.at("AT-03")
 def test_upload_content_validation(client, name, data, message):
     """AT-03: Dateityp wird am Inhalt geprüft, nicht an Endung oder angegebenem MIME-Typ."""
     r = upload(client, uuid.uuid4(), name=name, data=data)
@@ -258,6 +265,7 @@ def test_upload_content_validation(client, name, data, message):
     assert message in r.json()["message"]
 
 
+@pytest.mark.at("AT-03")
 def test_upload_size_limits(db, client):
     set_settings(db, upload_max_file_mb=1, upload_max_total_mb=2)
     key = uuid.uuid4()
@@ -303,6 +311,7 @@ def _app_with_docs(client, slug, files):  # noqa: ANN001, ANN201
     return r.json()["number"]
 
 
+@pytest.mark.at("AT-04")
 def test_virus_scan_quarantine_and_download(db, hr, org, client, documents_dir):  # noqa: F811
     """AT-04, AT-44: Infizierte Datei in Quarantäne, ungeprüfte/gesperrte Dateien nicht abrufbar."""
     needs_clamav()
@@ -347,6 +356,7 @@ def test_virus_scan_quarantine_and_download(db, hr, org, client, documents_dir):
     assert {d["scan_status"] for d in detail["documents"]} == {"clean", "infected"}
 
 
+@pytest.mark.at("AT-44")
 def test_download_requires_scope(db, hr, org, client, client_factory):  # noqa: F811
     from app.models import Application, ApplicationDocument
 

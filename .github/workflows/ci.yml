@@ -50,7 +50,7 @@ jobs:
           for i in $(seq 1 90); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' test-ad)" = healthy ] && break; sleep 2
           done
-          docker inspect -f '{{.State.Health.Status}}' test-ad
+          [ "$(docker inspect -f '{{.State.Health.Status}}' test-ad)" = healthy ] || { docker logs test-ad | tail -30; exit 1; }
       - name: Tests (echte PostgreSQL, Test-AD)
         working-directory: backend
         env:
@@ -58,6 +58,7 @@ jobs:
           RECRUITING_CLAMAV_HOST: 127.0.0.1
           RECRUITING_CLAMAV_PORT: "13310"
           RECRUITING_TEST_REQUIRE_CLAMAV: "1"
+          RECRUITING_TEST_REQUIRE_LDAP: "1"
         run: pytest -q -rs
       - name: Abhängigkeiten auf bekannte Schwachstellen prüfen
         run: pip-audit --skip-editable

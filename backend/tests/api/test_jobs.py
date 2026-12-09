@@ -99,6 +99,7 @@ def test_schedule_deactivate_archive_and_qr(db, hr, org, client):
     assert stale.status_code == 409
 
 
+@pytest.mark.at("AT-20")
 def test_scheduler_publishes_and_expires(db, hr, org, client):
     from app.models import JobPosting
     from app.services.jobs import run_schedule
@@ -131,6 +132,7 @@ def test_deadline_is_end_of_day_berlin(db, hr, org):
     assert not is_accepting(row, tomorrow)
 
 
+@pytest.mark.at("AT-20")
 def test_publish_with_past_deadline_is_rejected(hr, org):
     job = hr.client.post(
         API, json=job_body(org["care"].id, application_deadline=(berlin_today() - timedelta(days=1)).isoformat())

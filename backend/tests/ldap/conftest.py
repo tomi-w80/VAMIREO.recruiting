@@ -44,7 +44,11 @@ def _reachable() -> bool:
 @pytest.fixture(scope="session")
 def ldap_available() -> None:
     if not _reachable():
-        pytest.skip(f"Test-AD unter {HOST}:{PORT} nicht erreichbar oder CA fehlt – LDAP-Tests nicht ausgeführt")
+        message = f"Test-AD unter {HOST}:{PORT} nicht erreichbar oder CA fehlt – LDAP-Tests nicht ausgeführt"
+        # In der CI ist das Test-AD Pflicht: Überspringen würde fehlende Nachweise verdecken.
+        if os.environ.get("RECRUITING_TEST_REQUIRE_LDAP") == "1":
+            pytest.fail(message)
+        pytest.skip(message)
 
 
 @pytest.fixture
