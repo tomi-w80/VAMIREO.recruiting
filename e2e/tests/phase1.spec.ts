@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { totp } from "./totp";
 
@@ -6,6 +6,9 @@ const ADMIN = process.env.E2E_ADMIN_USER ?? "admin";
 const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? "";
 const ORIGIN = new URL(process.env.E2E_BASE_URL ?? "http://127.0.0.1:8480").origin;
 const ORIGINAL_LOGO = new URL("../../assets/branding/vamireo-recruiting-logo-original.webp", import.meta.url);
+
+const STATE_DIR = new URL("../.state/", import.meta.url);
+const STATE_FILE = new URL("admin.json", STATE_DIR);
 
 test.describe.configure({ mode: "serial" });
 let adminSecret = "";
@@ -31,7 +34,7 @@ async function apiStatus(page: Page, path: string): Promise<number> {
 }
 
 async function login(page: Page, user: string, password: string, kind: "local" | "ldap" = "local") {
-  await page.goto("/");
+  await page.goto("/app/");
   if (kind === "local") await page.getByRole("button", { name: "Lokales Konto" }).click();
   await page.getByLabel("Benutzername").fill(user);
   await page.getByLabel("Passwort", { exact: true }).fill(password);
@@ -40,7 +43,7 @@ async function login(page: Page, user: string, password: string, kind: "local" |
 
 test("Anmeldeseite zeigt das Original-Logo unverändert und lädt nichts Externes (UI-01, AT-36)", async ({ page }) => {
   const problems = watchProblems(page);
-  await page.goto("/");
+  await page.goto("/app/");
   await expect(page.getByRole("heading", { name: "Anmelden" })).toBeVisible();
   const logo = page.getByRole("img", { name: "VAMIREO.recruiting" });
   await expect(logo).toBeVisible();
@@ -65,7 +68,11 @@ test("Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration oh
   await page.getByLabel("Code aus der App").fill(totp(adminSecret));
   await page.getByRole("button", { name: "Aktivieren" }).click();
   await expect(page.locator(".codes li")).toHaveCount(8);
-  recoveryCode = (await page.locator(".codes li").first().innerText()).trim();
+  const codes = (await page.locator(".codes li").allInnerTexts()).map((c) => c.trim());
+  recoveryCode = codes[0]!;
+  // Für die folgenden Testdateien (Phase 2): TOTP-Geheimnis und unverbrauchte Wiederherstellungscodes
+  mkdirSync(STATE_DIR, { recursive: true });
+  writeFileSync(STATE_FILE, JSON.stringify({ secret: adminSecret, recovery: codes.slice(1) }));
   await page.getByRole("button", { name: /Codes gesichert/ }).click();
   await expect(page.getByRole("heading", { name: /Willkommen/ })).toBeVisible();
   await expect(page.getByText("Administrationsrechte umfassen keinen Zugriff auf Bewerbungen")).toBeVisible();

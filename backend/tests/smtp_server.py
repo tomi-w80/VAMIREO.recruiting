@@ -35,8 +35,10 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-def make_ca_and_cert(tmp: Path, hostname: str = "localhost") -> tuple[str, Path, Path]:
-    """Erzeugt eine Test-CA und ein Serverzertifikat für hostname. Rückgabe: (CA-PEM, Zertifikat, Schlüssel)."""
+def make_ca_and_cert(tmp: Path, hostname: str = "localhost", *, expired: bool = False) -> tuple[str, Path, Path]:
+    """Erzeugt eine Test-CA und ein Serverzertifikat für hostname. Rückgabe: (CA-PEM, Zertifikat, Schlüssel).
+
+    expired=True: Das Serverzertifikat ist seit einem Tag abgelaufen (die CA bleibt gültig)."""
     now = dt.datetime.now(dt.UTC)
     ca_key = ec.generate_private_key(ec.SECP256R1())
     ca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "VAMIREO Test-CA (nur Tests)")])
@@ -60,8 +62,8 @@ def make_ca_and_cert(tmp: Path, hostname: str = "localhost") -> tuple[str, Path,
         .issuer_name(ca_name)
         .public_key(key.public_key())
         .serial_number(x509.random_serial_number())
-        .not_valid_before(now - dt.timedelta(days=1))
-        .not_valid_after(now + dt.timedelta(days=30))
+        .not_valid_before(now - dt.timedelta(days=31 if expired else 1))
+        .not_valid_after(now - dt.timedelta(days=1) if expired else now + dt.timedelta(days=30))
         .add_extension(
             x509.SubjectAlternativeName([x509.DNSName(hostname), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]),
             critical=False,

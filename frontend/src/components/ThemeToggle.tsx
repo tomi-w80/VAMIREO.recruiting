@@ -21,7 +21,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       aria-label={theme === "dark" ? "Helles Design verwenden" : "Dunkles Design verwenden"}
     >
-      {theme === "dark" ? "Hell" : "Dunkel"}
+      {theme === "dark" ? "Helles Design" : "Dunkles Design"}
     </button>
   );
 }

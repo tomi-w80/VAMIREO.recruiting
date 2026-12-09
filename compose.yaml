@@ -3,7 +3,7 @@
 name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}
 
 x-backend: &backend
-  image: ${RECRUITING_IMAGE_BACKEND:-vamireo-recruiting-backend:${RECRUITING_VERSION:-0.1.0}}
+  image: ${RECRUITING_IMAGE_BACKEND:-vamireo-recruiting-backend:${RECRUITING_VERSION:-0.2.0}}
   build: { context: ., dockerfile: backend/Dockerfile }
   restart: unless-stopped
   environment: &backend-env
@@ -16,6 +16,8 @@ x-backend: &backend
     RECRUITING_REDIS_URL: redis://redis:6379/0
     RECRUITING_SESSION_COOKIE_SECURE: ${RECRUITING_SESSION_COOKIE_SECURE:-true}
     RECRUITING_API_DOCS_ENABLED: ${RECRUITING_API_DOCS_ENABLED:-false}
+    RECRUITING_CLAMAV_HOST: clamav
+    RECRUITING_CLAMAV_PORT: "3310"
     TZ: Europe/Berlin
   secrets:
     - { source: master_key, target: recruiting_master_key }
@@ -23,6 +25,8 @@ x-backend: &backend
     - { source: redis_password, target: recruiting_redis_password }
   read_only: true
   tmpfs: [/tmp]
+  volumes:
+    - documents:/data/documents
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
   logging: &logging
@@ -31,7 +35,7 @@ x-backend: &backend
 
 services:
   proxy:
-    image: ${RECRUITING_IMAGE_PROXY:-vamireo-recruiting-proxy:${RECRUITING_VERSION:-0.1.0}}
+    image: ${RECRUITING_IMAGE_PROXY:-vamireo-recruiting-proxy:${RECRUITING_VERSION:-0.2.0}}
     build: { context: ., dockerfile: frontend/Dockerfile }
     restart: unless-stopped
     environment:
@@ -56,6 +60,7 @@ services:
       - { source: master_key, target: recruiting_master_key }
       - { source: db_app_password, target: recruiting_db_app_password }
       - { source: db_owner_password, target: recruiting_db_owner_password }
+    volumes: []
     networks: [internal]
     depends_on:
       db: { condition: service_healthy }
@@ -76,6 +81,7 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
+      clamav: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "celery", "-A", "app.workers.celery_app", "inspect", "ping", "--timeout", "5"]
       interval: 60s
@@ -86,6 +92,7 @@ services:
 
   scheduler:
     <<: *backend
+    volumes: []
     command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
     networks: [internal]
     depends_on:
@@ -139,6 +146,27 @@ services:
     deploy: { resources: { limits: { cpus: "0.5", memory: "256M" } } }
     logging: *logging
 
+  # Virenprüfung aller Uploads (BW-02.4). Nur intern erreichbar; Signatur-Updates über ein eigenes
+  # Netz (OE-13: alternativ interner Spiegel über RECRUITING_CLAMAV_MIRROR bzw. ohne Updates).
+  clamav:
+    image: ${RECRUITING_IMAGE_CLAMAV:-clamav/clamav:1.4}
+    restart: unless-stopped
+    environment:
+      CLAMAV_NO_FRESHCLAMD: ${RECRUITING_CLAMAV_NO_FRESHCLAMD:-false}
+      CLAMAV_NO_MILTERD: "true"
+      TZ: Europe/Berlin
+    volumes: [clamav_db:/var/lib/clamav]
+    networks: [internal, clamav_update]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 300s
+    security_opt: [no-new-privileges:true]
+    deploy: { resources: { limits: { cpus: "${RECRUITING_CLAMAV_CPUS:-1.0}", memory: "${RECRUITING_CLAMAV_MEMORY:-2G}" } } }
+    logging: *logging
+
 networks:
   edge:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_edge
@@ -147,12 +175,18 @@ networks:
     internal: true
   egress:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_egress
+  clamav_update:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_clamav_update
 
 volumes:
   db_data:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_db_data
   redis_data:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_redis_data
+  documents:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_documents
+  clamav_db:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_clamav_db
 
 secrets:
   master_key:
