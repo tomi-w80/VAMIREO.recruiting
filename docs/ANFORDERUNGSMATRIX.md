@@ -1,0 +1,398 @@
+# Anforderungsmatrix – VAMIREO.recruiting
+
+| Merkmal | Wert |
+|---|---|
+| Dokumentstatus | Entwurf (Planungsphase gemäß Pflichtenheft §33, Punkt 5) |
+| Stand | 09.12.2026 |
+| Implementierungsstand | **Keine Anforderung ist bisher umgesetzt oder getestet.** Alle Einträge haben den Status „offen“. |
+
+## Lesehilfe
+
+- **ID:** Anforderungs-ID aus dem Pflichtenheft, für die Nachverfolgbarkeit in Teilanforderungen zerlegt (`AUTH-01.7` = 7. Teilanforderung von AUTH-01). IDs mit Präfix `TA` (Technische Architektur, §4) und `LF` (Lieferumfang, §32) sind ergänzt, weil das Pflichtenheft für diese Abschnitte keine IDs vergibt.
+- **Aufgabe:** Entwicklungsaufgabe aus `ENTWICKLUNGSPLAN.md`.
+- **Tests:** `AT-xx` = verbindlicher Abnahmetest (§30). `ZT-<ID>` = ergänzender Test zur jeweiligen Teilanforderung (z. B. `ZT-AUTH-01.15`). Er wird in `TESTPLAN.md` ausformuliert und ist bei Testebene A/I/U/E automatisiert.
+- **Ebene:** U = Unit, I = Integration (echte Dienste), A = API, E = End-to-End (Playwright), L = Last, M = manuell / Review, R = reale Infrastruktur des Auftraggebers.
+- **Status:** offen · in Arbeit · umgesetzt · getestet (bestanden) · Abweichung.
+
+## 1. Anforderungen → Aufgaben → Tests
+
+### ARCH-01 – Eigenständigkeit (§2)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| ARCH-01.1 | Eigenständiges Git-Repository und eigene Compose-Umgebung | P1-01, P1-02 | AT-33 | I, M | offen |
+| ARCH-01.2 | Eigene Datenbank, Migrationen, persistente Volumes, projektspezifische Netzwerke | P1-02, P1-04 | AT-33, ZT-ARCH-01.2 | I | offen |
+| ARCH-01.3 | Eigene Benutzerprofile, Rollenverwaltung, Administration, Konfiguration | P1-13, P1-14, P1-17 | AT-50, AT-38 | I | offen |
+| ARCH-01.4 | Eigene Backup-, Restore- und Updateprozesse | P6-04, P6-05 | AT-25, AT-30 | I, R | offen |
+| ARCH-01.5 | Unabhängige Installation, Aktualisierung, Start, Stopp, Deinstallation | P1-02 | AT-33, AT-35, ZT-ARCH-01.5 | I, R | offen |
+| ARCH-01.6 | Keine gemeinsame DB, kein gemeinsames Backend, keine zwingende Schnittstelle zu anderen VAMIREO-Anwendungen | P1-02 | AT-34, AT-55 | M, R | offen |
+
+### UI-01 – Corporate Design (§3)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| UI-01.1 | Produktname „VAMIREO.recruiting“ | P1-17 | ZT-UI-01.1 | E | offen |
+| UI-01.2 | Orientierung an VAMIREO.erp/doku (Navigation, Typografie, Symbolik, Bedienelemente) | P1-17, P6-07 | AT-37 | M | offen |
+| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | offen |
+| UI-01.4 | Bereitgestelltes Original-Logo unverändert verwenden | P1-17 | AT-36 (inkl. Prüfsummenvergleich) | M, U | offen |
+| UI-01.5 | Konfigurierbares Logo und Farbschema; heller und dunkler Modus | P1-17 | ZT-UI-01.5 | E | offen |
+| UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | offen |
+| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | offen |
+| UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | offen |
+| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | offen |
+| UI-01.10 | Fehlende Designreferenzen dokumentieren; kein Ersatzlogo erfinden | P0-06 | OE-04 (Review) | M | offen |
+
+### TA – Technische Architektur (§4)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| TA-01 | Technologie-Stack wie vorgeschlagen, Abweichungen begründet | P1-01 | Review `ARCHITEKTUR.md` §2 | M | offen |
+| TA-02 | Betrieb hinter externem Reverse-Proxy | P1-02 | ZT-TA-02 | I | offen |
+| TA-03 | Keine zwingenden Abhängigkeiten von externen Cloud-Diensten | alle | ZT-TA-03 (Betrieb ohne Internet, Netzwerkisolationstest) | I | offen |
+| TA-04 | Öffentliche und interne Schnittstellen logisch und durch serverseitige Kontrollen getrennt | P1-03 | AT-10, ZT-TA-04 | A | offen |
+| TA-05 | REST/OpenAPI-Dokumentation | P1-03 | ZT-TA-05 | A | offen |
+
+### AUTH-01 – LDAP/AD und lokale Konten (§5.1–5.3, 5.5, 5.6)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | offen |
+| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | offen |
+| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | offen |
+| AUTH-01.4 | Attributzuordnung: Benutzername, Verzeichnis-ID, Vorname, Nachname, E-Mail | P1-10, P1-11 | AT-49, AT-58 | I | offen |
+| AUTH-01.5 | Verbindungstest, Test Benutzerauthentifizierung, Test Gruppenzugehörigkeit | P1-10 | AT-46, ZT-AUTH-01.5 | I, E | offen |
+| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | offen |
+| AUTH-01.7 | LDAP-Konfigurationsänderung ohne Neubau/Neustart wirksam | P1-05, P1-10 | AT-54 | I | offen |
+| AUTH-01.8 | Geheimnisse geschützt; nie im Klartext in UI, Logs, Quellcode | P1-05 | ZT-AUTH-01.8 | A, I | offen |
+| AUTH-01.9 | Gruppenmitgliedschaft ist Voraussetzung, verleiht aber keine fachlichen Rechte | P1-11 | AT-48, AT-49 | I | offen |
+| AUTH-01.10 | Keine weiteren AD-Gruppen bzw. AD-basierte Rollenzuordnung | P1-11 | AT-50 | I | offen |
+| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | offen |
+| AUTH-01.12 | Automatische Profilanlage bei erster Anmeldung über stabile Verzeichnis-ID | P1-11 | AT-49 | I | offen |
+| AUTH-01.13 | Übernahme und Aktualisierung von Vorname, Nachname, Benutzername, E-Mail | P1-11 | AT-58, ZT-AUTH-01.13 | I | offen |
+| AUTH-01.14 | Neue LDAP-Benutzer ohne fachliche Rechte; Freischaltung durch Administrator | P1-11, P1-14 | AT-49 | I | offen |
+| AUTH-01.15 | Keine Speicherung von AD-Passwörtern | P1-11 | ZT-AUTH-01.15 (DB- und Log-Durchsuchung nach Testpasswort) | I | offen |
+| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | offen |
+| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | offen |
+| AUTH-01.18 | AD nicht verifizierbar → keine neue LDAP-Anmeldung; bestehende Sitzungen nach Intervall sperren bis Bestätigung | P1-12 | AT-53, ZT-AUTH-01.18 | I | offen |
+| AUTH-01.19 | Intern entzogene Rechte wirken bei nächster serverseitiger Anfrage | P1-13 | AT-59 | A | offen |
+| AUTH-01.20 | LDAP-Sync überschreibt keine internen Rollen, Org-Einheiten, Rechte | P1-11 | AT-58 | I | offen |
+| AUTH-01.21 | Lokale Konten ausdrücklich anlegbar | P1-07, P1-14 | AT-38 | I, E | offen |
+| AUTH-01.22 | Mindestens ein lokales Administratorkonto unabhängig vom Verzeichnisdienst | P1-07 | AT-53, ZT-AUTH-01.22 (letzter Admin nicht deaktivierbar) | I | offen |
+| AUTH-01.23 | Gleiche Rollen-/Rechteprüfung für lokale Benutzer | P1-13 | AT-38 | A | offen |
+| AUTH-01.24 | Kein automatischer Rückfall auf lokale Authentifizierung; eindeutige Trennung der Kontotypen | P1-08, P1-11 | ZT-AUTH-01.24 | A | offen |
+| AUTH-01.25 | Unabhängig von VAMIREO.erp/doku | P1-02 | AT-55 | R | offen |
+| AUTH-01.26 | Abnahme Phase 1 mit AT-18, 19, 38, 42, 46–61 | P1-18, P1-19 | siehe Spalte | – | offen |
+
+### AUTH-02 – Interne Rollen und Berechtigungen (§5.4)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| AUTH-02.1 | Sieben Standardrollen | P1-13 | AT-50, ZT-AUTH-02.1 | A | offen |
+| AUTH-02.2 | Individuelle Rollen mit konfigurierbaren Einzelrechten | P1-13 | ZT-AUTH-02.2 | A, E | offen |
+| AUTH-02.3 | Mehrere Rollen je Benutzer, mehrere Einrichtungen/Fachbereiche, Stellvertretungen | P1-13 | AT-57, ZT-AUTH-02.3 | A | offen |
+| AUTH-02.4 | Rollenvergabe, Änderung, Entzug protokolliert | P1-06, P1-14 | ZT-AUTH-02.4 | I | offen |
+| AUTH-02.5 | Interne Deaktivierung mit Vorrang vor AD-Gruppe | P1-14 | AT-61 | I | offen |
+| AUTH-02.6 | Serverseitige, objektbezogene Prüfung; kein Zugriff durch URL-/API-Manipulation | P1-13 | AT-10, AT-27, AT-44, AT-60, ZT-AUTH-02.6 (jeder Endpunkt hat Policy) | A | offen |
+| AUTH-02.7 | Technischer Administrator ohne fachliche Rolle sieht keine Bewerberdaten | P1-13 | AT-42 | A | offen |
+
+### ORG-01 – Organisationsstruktur (§6)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| ORG-01.1 | Gesellschaften, Standorte, Einrichtungen, Fachbereiche, Abteilungen, Verantwortliche, Stellvertreter verwaltbar | P1-15 | ZT-ORG-01.1 | A, E | offen |
+| ORG-01.2 | Mitarbeitende mehreren Einheiten zuordenbar | P1-15 | ZT-ORG-01.2 | A | offen |
+| ORG-01.3 | Je Fachbereich mindestens ein zuständiger Mitarbeiter festlegbar | P1-15 | ZT-ORG-01.3 | A | offen |
+| ORG-01.4 | Zuständigkeiten bestimmen den fachlichen Zugriff zusätzlich zu den Rollen | P1-13 | AT-09, AT-57 | A | offen |
+
+### ST-01 – Stellenmanagement (§7)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| ST-01.1 | Erstellen, bearbeiten, veröffentlichen, deaktivieren, archivieren | P2-01 | ZT-ST-01.1 | A, E | offen |
+| ST-01.2 | Alle Stammdatenfelder | P2-01 | ZT-ST-01.2 | A | offen |
+| ST-01.3 | Öffentliches Portal, eindeutige URL je Stelle | P2-02 | ZT-ST-01.3 | E | offen |
+| ST-01.4 | Vorschau, Duplizieren, zeitgesteuerte Veröffentlichung, Auto-Deaktivierung bei Fristablauf | P2-01 | ZT-ST-01.4, AT-20 | A, I | offen |
+| ST-01.5 | QR-Code je Stelle, Einbindung/Verlinkung auf Website | P2-02 | ZT-ST-01.5 | A, E | offen |
+| ST-01.6 | Initiativbewerbungen ohne Stellenzuordnung | P2-06 | ZT-ST-01.6 | E | offen |
+| ST-01.7 | Abgelaufene/deaktivierte Stellen nehmen serverseitig keine Bewerbungen an | P2-06 | AT-20 | A | offen |
+
+### BW-01 bis BW-04 – Bewerbungsformular und Eingang (§8, §10)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| BW-01.1 | Nutzung ohne Konto und Registrierung | P2-06 | AT-01 | E | offen |
+| BW-01.2 | Formularfelder und Pflichtfelder laut Tabelle §8.1 | P2-06 | AT-01, AT-02 | A, E | offen |
+| BW-01.3 | Lebenslauf-Pflicht je Stelle konfigurierbar | P2-03 | ZT-BW-01.3 | A | offen |
+| BW-01.4 | Zusätzliche Formular- und Pflichtfelder konfigurierbar | P2-03 | ZT-BW-01.4 | A, E | offen |
+| BW-01.5 | Geburtsdatum, Geschlecht, Familienstand, Foto standardmäßig keine Pflichtfelder | P2-03 | ZT-BW-01.5 | A | offen |
+| BW-01.6 | Client- und serverseitige Validierung | P2-06 | AT-02 | A, E | offen |
+| BW-02.1 | Mehrere Dokumente; PDF, DOCX, JPG, PNG | P2-05 | AT-01, AT-03 | A | offen |
+| BW-02.2 | Grenzwerte 20 MB/Datei, 50 MB/Bewerbung, konfigurierbar | P2-05 | AT-03, ZT-BW-02.2 | A | offen |
+| BW-02.3 | Serverseitige Prüfung von Größe, Typ und tatsächlichem Inhalt | P2-05 | AT-03 | A, U | offen |
+| BW-02.4 | Schadsoftwareprüfung, Quarantäne; ungeprüfte Dateien nicht abrufbar | P2-05 | AT-04 | I | offen |
+| BW-02.5 | Geschützte Speicherung außerhalb öffentlicher Verzeichnisse; Zugriff nur nach Prüfung | P2-05, P2-10 | AT-44 | A | offen |
+| BW-02.6 | Unvollständige Uploads und verwaiste Dateien zeitnah bereinigen | P2-05 | ZT-BW-02.6 | I | offen |
+| BW-03.1 | Datenschutzhinweise vor dem Absenden | P2-04 | ZT-BW-03.1 | E | offen |
+| BW-03.2 | Bestätigungsseite mit eindeutiger Bewerbungsnummer | P2-06 | AT-01 | E | offen |
+| BW-03.3 | Idempotenz bei Mehrfachklick/Wiederholung | P2-06 | AT-05 | A, E | offen |
+| BW-03.4 | Unterschiedliche legitime Bewerbungen derselben Person möglich | P2-06 | ZT-BW-03.4 | A | offen |
+| BW-04.1 | Manuelle Erfassung aus E-Mail, Post, persönlich, Vermittlung, Jobportal | P2-09 | AT-08 | E | offen |
+| BW-04.2 | Upload, Herkunft und Eingangsdatum speichern | P2-09 | AT-08 | A | offen |
+| BW-04.3 | Datenschutzhinweise auch bei manueller Erfassung bereitstellbar | P2-04, P2-09 | ZT-BW-04.3 | A | offen |
+| BW-04.4 | Eingangsbestätigung bei manueller Erfassung wählbar | P2-09 | ZT-BW-04.4 | A | offen |
+
+### WF-01 – Automatisierter Eingang (§9)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| WF-01.1 | Daten und Dokumente dauerhaft speichern | P2-06 | AT-01 | A | offen |
+| WF-01.2 | Bewerbungsnummer `BW-JJJJ-NNNNNN` (Eingangsjahr) | P2-06 | AT-01, ZT-WF-01.2 (Jahreswechsel, Parallelität) | U, I | offen |
+| WF-01.3 | Eingangszeitpunkt, Status „Neu eingegangen“ | P2-08 | AT-06 | A | offen |
+| WF-01.4 | Versandauftrag Eingangsbestätigung | P2-07 | AT-06 | I | offen |
+| WF-01.5 | Benachrichtigung zuständige Personalabteilung | P2-08 | AT-06 | I | offen |
+| WF-01.6 | Bearbeitungsaufgabe im Dashboard | P2-08 | AT-06 | A | offen |
+| WF-01.7 | Vorgang protokollieren | P2-08 | ZT-WF-01.7 | A | offen |
+| WF-01.8 | Konsistente Speicherung (Outbox); SMTP-Ausfall verliert keine Bewerbung | P2-07 | AT-07 | I | offen |
+| WF-01.9 | Automatische Wiederholung, Sichtbarkeit, keine Dauerschleifen | P2-07 | AT-07, ZT-WF-01.9 | I | offen |
+| WF-01.10 | Editierbare Eingangsbestätigung inkl. Initiativvariante | P2-07, P4-01 | ZT-WF-01.10 | A | offen |
+
+### WF-02 bis WF-06 – Bearbeitung und Workflow (§11–15)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| WF-02.1 | Zentrale Übersicht aller zuständigen neuen Bewerbungen | P3-09 | ZT-WF-02.1 | A, E | offen |
+| WF-02.2 | Daten und Dokumente einsehen, ergänzen, korrigieren | P3-02 | ZT-WF-02.2 | A, E | offen |
+| WF-02.3 | Fehlende Unterlagen anfordern | P3-03 | ZT-WF-02.3 | A | offen |
+| WF-02.4 | Stelle und Fachbereich zuordnen/ändern | P3-03 | ZT-WF-02.4 | A | offen |
+| WF-02.5 | Zuständige und Bearbeitungsfristen festlegen | P3-03 | ZT-WF-02.5 | A | offen |
+| WF-02.6 | Interne Bemerkungen | P3-02 | ZT-WF-02.6 | A | offen |
+| WF-02.7 | Weiterleiten, zurückstellen, ablehnen | P3-03, P3-06 | AT-09, AT-17, ZT-WF-02.7 | A | offen |
+| WF-03.1 | Zuweisung an einen/mehrere Fachbereiche bzw. Personen | P3-04 | AT-09 | A, E | offen |
+| WF-03.2 | Automatische E-Mail mit authentifizierungspflichtigem Link, keine Anhänge | P3-04 | AT-09, ZT-WF-03.2 | I | offen |
+| WF-03.3 | Fachbereiche sehen nur ausdrücklich zugewiesene Bewerbungen | P1-13, P3-04 | AT-10 | A | offen |
+| WF-03.4 | Änderung/Entzug; Zugriff erlischt sofort | P3-04 | AT-40 | A | offen |
+| WF-04.1 | Drei Entscheidungen mit den jeweiligen Angaben | P3-05 | AT-11, AT-12, AT-13 | A, E | offen |
+| WF-04.2 | Personalabteilung wird benachrichtigt | P3-05 | AT-11 | I | offen |
+| WF-04.3 | Ohne Berechtigung keine externe Nachricht | P3-05 | AT-12 | A | offen |
+| WF-04.4 | Direktversand mit ausdrücklicher Berechtigung | P3-05, P3-06 | AT-39 | A | offen |
+| WF-04.5 | Interne Gründe/Notizen nicht in externe Nachrichten | P4-01 | ZT-WF-04.5 | U, A | offen |
+| WF-04.6 | Mehrere Fachbereiche: Einzelentscheidungen gespeichert, keine automatische Ablehnung | P3-05 | ZT-WF-04.6 | A | offen |
+| WF-05.1 | Vertagung nur mit zukünftigem Datum, Grund, Verantwortlichem | P3-07 | AT-13 | A | offen |
+| WF-05.2 | Am Wiedervorlagedatum Aufgabe und Benachrichtigung | P3-07 | AT-14 | I | offen |
+| WF-05.3 | Anzeige im Dashboard; erneute Entscheidung möglich | P3-07, P3-09 | ZT-WF-05.3 | E | offen |
+| WF-05.4 | Keine doppelte Benachrichtigung bei wiederholter Jobausführung | P3-07 | AT-14 | I | offen |
+| WF-05.5 | Aufbewahrungsregeln bleiben trotz Vertagung wirksam | P5-04 | ZT-WF-05.5 | I | offen |
+| WF-06.1 | Statusmodell mit 15 Status | P3-01 | ZT-WF-06.1 | U | offen |
+| WF-06.2 | Übergänge serverseitig per dokumentierter Matrix | P3-01 | AT-27, ZT-WF-06.2 (alle unzulässigen Paare) | U, A | offen |
+| WF-06.3 | Protokoll: vorheriger/neuer Status, Zeitpunkt, Akteur | P3-01 | ZT-WF-06.3 | A | offen |
+| WF-06.4 | Keine unbemerkte Überschreibung (optimistische Sperre) | P3-01 | AT-26 | A | offen |
+| WF-06.5 | Versandstatus getrennt; Fehlschläge nie als versendet | P3-06 | AT-16, AT-07 | I | offen |
+
+### VG-01, EM-01 – Gespräche und E-Mail (§16, §17)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| VG-01.1 | Termine mit Datum, Uhrzeit, Dauer, Ort, Teilnehmern, Ansprechpartner, Videolink, Notizen, Ergebnis | P4-02 | ZT-VG-01.1 | A, E | offen |
+| VG-01.2 | Einladung, Verschiebung, Absage per E-Mail; optionale ICS-Datei | P4-02 | ZT-VG-01.2 | I | offen |
+| VG-01.3 | Abschlussentscheidung erfassen | P4-04 | ZT-VG-01.3 | A | offen |
+| EM-01.1 | SMTP konfigurierbar inkl. Testversand und Versandprotokoll | P2-07 | AT-43 | I, R | offen |
+| EM-01.2 | SMTP-Zugangsdaten geschützt | P2-07 | AT-43 | A | offen |
+| EM-01.3 | Zuverlässiger Versand mit begrenzten Wiederholungen | P2-07 | AT-07, ZT-EM-01.3 | I | offen |
+| EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | offen |
+| EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | offen |
+| EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | offen |
+| EM-01.7 | Historie: Empfänger, Betreff, Inhalt, Zeitpunkt, Mitarbeiter, Versandstatus | P4-03 | AT-16, ZT-EM-01.7 | A | offen |
+| EM-01.8 | Zustände ausstehend/übergeben/fehlgeschlagen; kein Zustellversprechen; Dublettenvermeidung | P2-07 | ZT-EM-01.8 | I | offen |
+
+### AK-01, DB-01, DB-02 – Akte, Dashboard, Eskalation (§18–20)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| AK-01.1 | Zentrale Akte mit allen Bestandteilen und chronologischer Zeitleiste | P3-02 | ZT-AK-01.1 | E | offen |
+| AK-01.2 | Mehrere Bewerbungen derselben Person getrennt; Dublettenhinweis ohne Zusammenführung | P3-02 | ZT-AK-01.2 | A | offen |
+| AK-01.3 | Suche und Filter berechtigungskonform | P3-09 | AT-10, ZT-AK-01.3 | A | offen |
+| DB-01.1 | Rollenbezogene Kennzahlen (alle aus §19) | P3-09 | ZT-DB-01.1 | A | offen |
+| DB-01.2 | Ansichten: Tabelle, Kanban, Aufgaben, Kalender, Suche, individuelle Filter | P3-09 | ZT-DB-01.2 | E | offen |
+| DB-01.3 | Kanban unterliegt denselben Workflow- und Rechteregeln | P3-09 | AT-27, ZT-DB-01.3 | A, E | offen |
+| DB-02.1 | Konfigurierbare Bearbeitungsfristen und Stufen (3/5/10) | P3-08 | AT-15 | I | offen |
+| DB-02.2 | Wochenenden und Feiertage berücksichtigen | P3-08 | AT-15, ZT-DB-02.2 | U | offen |
+| DB-02.3 | Erledigte Aufgaben lösen keine Erinnerungen aus | P3-08 | AT-45 | I | offen |
+| DB-02.4 | Eindeutige Ereignisse verhindern Doppelversand | P3-08 | ZT-DB-02.4 | I | offen |
+
+### BP-01, ST-02 – Pool und Statistik (§21, §22)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| BP-01.1 | Aufnahme nur mit gesonderter, dokumentierter Einwilligung | P5-01 | AT-21 | A | offen |
+| BP-01.2 | Einwilligung anfordern; Textversion, Zeitpunkt, Gültigkeit dokumentieren | P5-01 | ZT-BP-01.2 | A, E | offen |
+| BP-01.3 | Pool durchsuchen, neue Stelle zuordnen | P5-01 | ZT-BP-01.3 | A | offen |
+| BP-01.4 | Widerruf erfassen | P5-01 | AT-22 | A | offen |
+| BP-01.5 | Bei Ablauf/Widerruf Pool-Zuordnung beenden und löschen (soweit keine andere Rechtsgrundlage) | P5-01, P5-04 | AT-22, ZT-BP-01.5 | I | offen |
+| BP-01.6 | Keine automatische Aufnahme | P5-01 | AT-21 | A | offen |
+| ST-02.1 | Auswertungen nach Zeitraum, Stelle, Einrichtung, Fachbereich, Herkunft | P5-02 | AT-29 | A | offen |
+| ST-02.2 | Durchschnittliche Bearbeitungsdauer, Zeit bis zur ersten Entscheidung | P5-02 | ZT-ST-02.2 | U | offen |
+| ST-02.3 | Anzahl Gespräche, Einstellungen, Ablehnungen, überfällige Vorgänge | P5-02 | ZT-ST-02.3 | A | offen |
+| ST-02.4 | Filter nach Zeitraum, Fachbereich, Einrichtung, Stelle; berechtigungskonform | P5-02 | AT-29 | A | offen |
+| ST-02.5 | CSV- und Excel-Export mit Berechtigungsprüfung | P5-02 | ZT-ST-02.5 | A | offen |
+| ST-02.6 | Nach Löschung nur anonymisierte Statistik; Kleingruppenschutz | P5-02, P5-04 | ZT-ST-02.6 | I | offen |
+
+### AD-01 – Administration (§23)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| AD-01.1 | Administration für alle in §23 genannten Bereiche | P1-17, P2-03, P2-07, P3-08, P4-01, P5-04 | ZT-AD-01.1 (Checkliste) | E, M | offen |
+| AD-01.2 | Kritische Einstellungen besonders geschützt, Änderungen protokolliert | P1-05, P1-06 | ZT-AD-01.2 | A | offen |
+| AD-01.3 | Passwörter und Zugangsdaten nie im Klartext | P1-05 | AT-43, ZT-AUTH-01.8 | A | offen |
+
+### DS-01, DS-02 – Datenschutz (§24)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| DS-01.1 | Konfigurierbare Aufbewahrungsfristen, automatische Löschdatumsberechnung, tägliche Löschroutine | P5-04 | AT-23 | I | offen |
+| DS-01.2 | Standard nach Absage sechs Monate (vor Produktivbetrieb bestätigen) | P5-04 | AT-17 | A | offen |
+| DS-01.3 | Begründete, befristete, protokollierte Löschsperren | P5-04 | AT-24 | I | offen |
+| DS-01.4 | Dokumente, Kommunikationsdaten, Suchindizes, temporäre Kopien einbezogen | P5-04 | AT-23, ZT-DS-01.4 | I | offen |
+| DS-01.5 | Backups mit Fristen; nach Restore Löschungen erneut anwenden | P5-04, P6-04 | AT-31 | I | offen |
+| DS-01.6 | Keine unbeabsichtigte Rückkehr gelöschter Bewerbungen | P6-04 | AT-31 | I | offen |
+| DS-02.1 | Auskunft, Export, Berichtigung, Löschung, Einschränkung, Widerruf | P5-05 | ZT-DS-02.1 | A, E | offen |
+| DS-02.2 | Exporte besonders geschützt | P5-05 | ZT-DS-02.2 | A | offen |
+| DS-02.3 | Versionierte Datenschutzhinweise im Portal | P2-04 | ZT-DS-02.3 | A | offen |
+| DS-02.4 | Keine Übermittlung an externe KI; keine automatisierte Bewertung/Auswahl/Ablehnung | alle | ZT-DS-02.4 (Code-Review, Netzwerkisolation) | M | offen |
+| DS-02.5 | Nur fiktive Daten in Entwicklung und Test | alle | ZT-DS-02.5 (Review der Fixtures) | M | offen |
+
+### SI-01, SI-02 – Sicherheit und Protokollierung (§25, §26)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| SI-01.1 | HTTPS, verschlüsselte LDAP-Verbindung mit Zertifikatsprüfung, sichere SMTP-Konfiguration | P1-02, P1-10, P2-07 | AT-46, AT-56, ZT-SI-01.1 | I | offen |
+| SI-01.2 | Mehr-Faktor-Authentifizierung | P1-09 | ZT-SI-01.2 | A, E | offen |
+| SI-01.3 | Serverseitige Zugriffskontrolle auf alle Objekte und Dokumente; standardmäßig keine Rechte | P1-13 | AT-10, AT-60 | A | offen |
+| SI-01.4 | Schutz gegen SQL-Injection, XSS, CSRF; Rate-Limiting; Spam-Schutz ohne externen Dienst | P1-03, P1-08, P2-06 | ZT-SI-01.4, P6-02 (ZAP) | A, I | offen |
+| SI-01.5 | Argon2id, sichere Sitzungen, automatischer Sitzungsablauf | P1-07, P1-08 | ZT-SI-01.5 | U, A | offen |
+| SI-01.6 | Automatische Schadsoftwareprüfung; keine öffentlich zugänglichen Unterlagen | P2-05 | AT-04, AT-44 | I | offen |
+| SI-01.7 | Verschlüsselte Backups; keine Secrets im Code; keine Bewerberdaten in Fehlerprotokollen | P1-01, P1-03, P6-04 | ZT-SI-01.7 (Secret-Scan, Log-Prüfung) | I | offen |
+| SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | offen |
+| SI-01.9 | API-Doku und Verwaltungsendpunkte nicht ungeschützt | P1-03 | ZT-SI-01.9 | A | offen |
+| SI-02.1 | Protokollierung aller in §26 genannten Ereignisse | P1-06 + jeweilige Aufgaben | ZT-SI-02.1 (je Ereignistyp) | A | offen |
+| SI-02.2 | Akteur, Zeitpunkt, Aktion, Referenz; keine unnötigen sensiblen Inhalte | P1-06 | ZT-SI-02.2 | U | offen |
+| SI-02.3 | Schutz gegen unberechtigte Veränderung | P1-06 | ZT-SI-02.3 (Hash-Kette, DB-Rechte) | I | offen |
+| SI-02.4 | Eigenes Berechtigungs- und Löschkonzept für Protokolle | P1-06, P5-06 | ZT-SI-02.4 | A | offen |
+
+### BET-01 – Beteiligung und Freigaben (§27)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| BET-01.1 | Konfigurierbare Beteiligung von Interessenvertretungen und Schwerbehindertenvertretung | P5-03 | ZT-BET-01.1 | A | offen |
+| BET-01.2 | Zusätzliche Freigabeschritte; optionale Freigabe durch Geschäftsführung | P5-03 | ZT-BET-01.2 | A | offen |
+| BET-01.3 | Zugriff auf notwendige Vorgänge beschränkt und protokolliert | P5-03 | ZT-BET-01.3 | A | offen |
+
+### NF – Nichtfunktionale Anforderungen (§28)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| NF-01 | 95 % typischer Seitenaufrufe < 2 s | P6-03 | AT-32 | L, R | offen |
+| NF-02 | Mindestens 50 gleichzeitige Benutzer | P6-03 | AT-32 | L, R | offen |
+| NF-03 | Mindestens 10.000 Bewerbungen | P6-03 | AT-32 | L, R | offen |
+| NF-04 | Erster Versandversuch der Eingangsbestätigung binnen 60 s | P2-07 | AT-06 | I | offen |
+| NF-05 | Datensicherung mindestens täglich | P6-04 | AT-25, ZT-NF-05 | I | offen |
+| NF-06 | RPO 24 h | P6-04 | AT-25 | R | offen |
+| NF-07 | RTO max. 4 h | P6-04 | AT-25 | R | offen |
+| NF-08 | Löschroutine mindestens täglich | P5-04 | AT-23, ZT-NF-08 | I | offen |
+| NF-09 | Wiedervorlagenprüfung mindestens stündlich | P3-07 | AT-14 | I | offen |
+| NF-10 | WCAG 2.2 AA für das öffentliche Portal | P2-02 | AT-41, ZT-NF-10 (axe + manuelle Prüfung) | E, M | offen |
+| NF-11 | Keine Abhängigkeit von anderen VAMIREO-Projekten | P1-02 | AT-33, AT-34, AT-35 | R | offen |
+| NF-12 | Zeitzone Europe/Berlin; eindeutige interne Zeitspeicherung (§28 Text) | P1-04 | ZT-NF-12 (Sommer-/Winterzeit, Jahreswechsel) | U | offen |
+| NF-13 | Referenzumgebung, Testdatenumfang, typische Seitenaufrufe vor Leistungsabnahme dokumentiert (§28 Text) | P6-03 | Review | M | offen |
+
+### DEP-01 – Docker-Bereitstellung (§29)
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| DEP-01.1 | Compose mit Frontend, Backend, PostgreSQL, Redis, Worker, Scheduler, ClamAV | P1-02 | AT-33 | I | offen |
+| DEP-01.2 | Projektspezifische Netzwerke und Volumes; keine Namens-/Portkonflikte | P1-02 | AT-35, ZT-DEP-01.2 | I | offen |
+| DEP-01.3 | Persistente Volumes, Healthchecks, Neustartregeln, konfigurierbare Ports und Ressourcenlimits | P1-02 | ZT-DEP-01.3 | I | offen |
+| DEP-01.4 | Migrationen, zentrale Konfiguration, `.env.example`, getrennte Dev-/Prod-Konfiguration | P1-02, P1-04 | AT-30, ZT-DEP-01.4 | I | offen |
+| DEP-01.5 | Backup-/Restore-Skripte, dokumentierter Updateprozess | P6-04, P6-05 | AT-25, AT-30 | I, R | offen |
+| DEP-01.6 | Datenbank und interne Dienste standardmäßig nicht öffentlich erreichbar | P1-02 | ZT-DEP-01.6 (Portscan) | I | offen |
+| DEP-01.7 | Keine Produktiv-Secrets in Beispieldateien | P1-02 | ZT-DEP-01.7 (Secret-Scan) | I | offen |
+| DEP-01.8 | Dokumente, Datenbank, Konfiguration konsistent sichern | P6-04 | AT-25 | I | offen |
+
+### LF – Lieferumfang (§32)
+
+| ID | Anforderung | Aufgabe | Nachweis | Status |
+|---|---|---|---|---|
+| LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | offen |
+| LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | in Arbeit |
+| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | offen |
+| LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | offen |
+| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit |
+| LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | in Arbeit |
+| LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | offen |
+
+## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
+
+„Umgebung“: S = automatisiert mit simulierter Infrastruktur (Test-AD, Mailpit), R = zusätzlich in realer Testumgebung des Auftraggebers durchzuführen. Gemäß §30.1 werden S-Ergebnisse im Testreport ausdrücklich als Simulation gekennzeichnet.
+
+| AT | Anforderungen | Phase | Testebene | Automatisiert | Umgebung |
+|---|---|---|---|---|---|
+| AT-01 | BW-01.1/2, BW-02.1, BW-03.2, WF-01.1/2 | 2 | E, A | ja | S |
+| AT-02 | BW-01.2/6, UI-01.8 | 2 | A, E | ja | S |
+| AT-03 | BW-02.1–3 | 2 | A | ja | S |
+| AT-04 | BW-02.4, SI-01.6 | 2 | I (ClamAV, EICAR) | ja | S |
+| AT-05 | BW-03.3 | 2 | A, E | ja | S |
+| AT-06 | WF-01.3–6, NF-04 | 2 | I | ja | S, R |
+| AT-07 | WF-01.8/9, EM-01.3, WF-06.5 | 2 | I | ja | S |
+| AT-08 | BW-04.1/2 | 2 | E | ja | S |
+| AT-09 | WF-03.1/2, ORG-01.4 | 3 | A, E | ja | S |
+| AT-10 | AUTH-02.6, WF-03.3, TA-04, SI-01.3 | 1 (Basis), 3 | A | ja | S |
+| AT-11 | WF-04.1/2 | 3 | A | ja | S |
+| AT-12 | WF-04.3 | 3 | A | ja | S |
+| AT-13 | WF-05.1 | 3 | A, E | ja | S |
+| AT-14 | WF-05.2/4, NF-09 | 3 | I (Job zweimal ausführen) | ja | S |
+| AT-15 | DB-02.1/2 | 3 | U, I | ja | S |
+| AT-16 | WF-06.5, EM-01.7 | 3/4 | I | ja | S, R |
+| AT-17 | WF-02.7, DS-01.2 | 3/4 | I | ja | S |
+| AT-18 | AUTH-01.11 | 1 | I, E | ja | S, R |
+| AT-19 | AUTH-01.16 | 1 | I | ja | S, R |
+| AT-20 | ST-01.4/7 | 2 | A | ja | S |
+| AT-21 | BP-01.1/6 | 5 | A | ja | S |
+| AT-22 | BP-01.4/5 | 5 | I | ja | S |
+| AT-23 | DS-01.1/4, NF-08 | 5 | I | ja | S |
+| AT-24 | DS-01.3 | 5 | I | ja | S |
+| AT-25 | ARCH-01.4, NF-05–07, DEP-01.5/8 | 6 | I + Zeitmessung | teilweise | R |
+| AT-26 | WF-06.4 | 3 | A (parallele Anfragen) | ja | S |
+| AT-27 | WF-06.2, DB-01.3, AUTH-02.6 | 3 | A (alle unzulässigen Übergänge) | ja | S |
+| AT-28 | UI-01.7 | 2 | E (Smartphone-Viewports) | ja | S |
+| AT-29 | ST-02.1/4 | 5 | A | ja | S |
+| AT-30 | ARCH-01.4, DEP-01.4/5 | 6 | I (Update über Migrationsstände) | teilweise | R |
+| AT-31 | DS-01.5/6 | 6 | I | ja | S, R |
+| AT-32 | NF-01–03 | 6 | L (Locust) | ja | R |
+| AT-33 | ARCH-01.1/2/5, DEP-01.1, NF-11 | 1, 6 | I (leere Umgebung) | teilweise | S, R |
+| AT-34 | ARCH-01.6, NF-11 | 6 | M | nein | R |
+| AT-35 | ARCH-01.5, DEP-01.2, NF-11 | 1, 6 | I (Skript, Fremdprojekt parallel) | teilweise | S, R |
+| AT-36 | UI-01.4 | 1, 6 | U (Prüfsumme) + M | teilweise | – |
+| AT-37 | UI-01.2/3/6 | 6 | M | nein | – |
+| AT-38 | AUTH-01.21/23 | 1 | I, E | ja | S |
+| AT-39 | WF-04.4 | 3/4 | A | ja | S |
+| AT-40 | WF-03.4 | 3 | A | ja | S |
+| AT-41 | UI-01.9, NF-10 | 2 | E (Tastatur, axe) + M (Screenreader) | teilweise | S |
+| AT-42 | AUTH-02.7 | 1 | A | ja | S |
+| AT-43 | EM-01.1/2, AD-01.3 | 2 | I, E | ja | S, R |
+| AT-44 | BW-02.5, SI-01.6 | 2 | A | ja | S |
+| AT-45 | DB-02.3 | 3 | I | ja | S |
+| AT-46 | AUTH-01.1/2/5, SI-01.1 | 1 | I | ja | S, R |
+| AT-47 | AUTH-01.3/11 | 1 | I | ja | S, R |
+| AT-48 | AUTH-01.9/16 | 1 | I | ja | S, R |
+| AT-49 | AUTH-01.12/14 | 1 | I | ja | S, R |
+| AT-50 | AUTH-01.10, AUTH-02.1 | 1 | I | ja | S |
+| AT-51 | AUTH-01.17 | 1 | I (verkürztes Intervall) | ja | S, R |
+| AT-52 | AUTH-01.16/17 | 1 | I | ja | S, R |
+| AT-53 | AUTH-01.18/22 | 1 | I (Test-AD gestoppt) | ja | S, R |
+| AT-54 | AUTH-01.7 | 1 | I (Container-Startzeit unverändert) | ja | S |
+| AT-55 | AUTH-01.25, ARCH-01.6 | 1, 6 | M | nein | R |
+| AT-56 | AUTH-01.6 | 1 | I (fremde CA, abgelaufen, falscher Hostname) | ja | S, R |
+| AT-57 | AUTH-02.3, ORG-01.4 | 1 | A | ja | S |
+| AT-58 | AUTH-01.13/20 | 1 | I | ja | S |
+| AT-59 | AUTH-01.19 | 1 | A | ja | S |
+| AT-60 | SI-01.3, AUTH-02.6 | 1 | A (alle Endpunkte) | ja | S |
+| AT-61 | AUTH-02.5 | 1 | I | ja | S |
