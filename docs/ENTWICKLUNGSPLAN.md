@@ -48,7 +48,7 @@ flowchart LR
 
 | ID | Aufgabe | Anforderungen | Status |
 |---|---|---|---|
-| P1-01 | Repository-Grundgerüst: Backend-/Frontend-Projekte, Linting (ruff, mypy, eslint, prettier), Pre-Commit, CI (Lint, Tests, Build, `pip-audit`, `npm audit`, Trivy) | ARCH-01, SI-01 | umgesetzt; CI-Lauf auf GitHub ausstehend; Pre-Commit nicht eingerichtet |
+| P1-01 | Repository-Grundgerüst: Backend-/Frontend-Projekte, Linting (ruff, mypy, eslint, prettier), Pre-Commit, CI (Lint, Tests, Build, `pip-audit`, `npm audit`, Trivy) | ARCH-01, SI-01 | umgesetzt; CI auf GitHub grün; Pre-Commit nicht eingerichtet |
 | P1-02 | Docker Compose (prod/dev/test), projektspezifische Netzwerke und Volumes, Healthchecks, Neustartregeln, Ressourcenlimits, konfigurierbare Ports, `.env.example`, Docker-Secrets | DEP-01, ARCH-01 | umgesetzt (ohne ClamAV, Phase 2) |
 | P1-03 | FastAPI-Grundgerüst: Konfiguration, einheitliche Fehler, strukturiertes Logging ohne PII, Health-Endpunkte, geschützte OpenAPI, Trennung Public/Internal-Router | SI-01, §4 | umgesetzt |
 | P1-04 | PostgreSQL + Alembic, Basismodelle, Zeitzonen-Utilities, optimistische Sperre | WF-06, NF | umgesetzt |

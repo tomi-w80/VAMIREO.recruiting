@@ -35,8 +35,8 @@
 | Frontend: Unit | `vitest run` | **3 bestanden** |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
 | End-to-End | `npx playwright test` gegen den Compose-Stack | **5 bestanden** |
-| Image-Scan (Trivy) | CI-Job `images` | Erster Lauf: **9 hohe Schwachstellen** im Backend-Image, alle in Debian-Paketen des Basis-Images (OpenSSL, glibc, zstd), alle mit verfügbarem Update. Behoben durch Paketupdate im Dockerfile; zweiter Lauf: Backend-Image **ohne Befund**. Proxy-Image (nginx 1.28.3): 14 Schwachstellen im nginx-Paket (5 kritisch, 9 hoch), weil die Linie 1.28 keine Korrekturen mehr erhält. Behoben durch Wechsel auf nginx 1.30 (stabile Linie). Die Bestätigung durch den nächsten CI-Lauf steht aus. |
-| CI-Workflow auf GitHub | `.github/workflows/ci.yml` | Jobs `backend` (Lint, mypy, pytest mit Test-AD, pip-audit) und `frontend` **bestanden**; Job `images` siehe Image-Scan |
+| Image-Scan (Trivy) | CI-Job `images` | Erster Lauf: **9 hohe Schwachstellen** im Backend-Image, alle in Debian-Paketen des Basis-Images (OpenSSL, glibc, zstd), alle mit verfügbarem Update. Behoben durch Paketupdate im Dockerfile; zweiter Lauf: Backend-Image **ohne Befund**. Proxy-Image (nginx 1.28.3): 14 Schwachstellen im nginx-Paket (5 kritisch, 9 hoch), weil die Linie 1.28 keine Korrekturen mehr erhält. Behoben durch Wechsel auf nginx 1.30 (stabile Linie). Dritter Lauf: **beide Images ohne kritische und hohe Befunde**. |
+| CI-Workflow auf GitHub | `.github/workflows/ci.yml` | Letzter Lauf vollständig **bestanden**: `backend` (Lint, mypy, pytest mit Test-AD als Simulation, pip-audit), `frontend` (Lint, Typprüfung, Tests, Build, npm audit), `images` (Build, Trivy für beide Images) |
 
 ## 3. Abnahmetests Phase 1
 
@@ -100,5 +100,4 @@ Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung d
 1. Reale Tests (Spalte „R ausstehend“) in der Testumgebung des Auftraggebers – Voraussetzung OE-24 und OE-01.
 2. AT-56 um abgelaufenes Zertifikat ergänzen.
 3. AT-35 (Parallelbetrieb) skriptgestützt nachweisen.
-4. Grüner CI-Lauf inklusive Trivy für beide Images.
-5. Fachliche Durchsicht von Oberfläche und Logo-Darstellung (AT-36/AT-37, OE-04).
+4. Fachliche Durchsicht von Oberfläche und Logo-Darstellung (AT-36/AT-37, OE-04).

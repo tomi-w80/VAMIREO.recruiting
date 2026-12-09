@@ -271,7 +271,7 @@
 | SI-01.5 | Argon2id, sichere Sitzungen, automatischer Sitzungsablauf | P1-07, P1-08 | ZT-SI-01.5 | U, A | getestet (bestanden) |
 | SI-01.6 | Automatische Schadsoftwareprüfung; keine öffentlich zugänglichen Unterlagen | P2-05 | AT-04, AT-44 | I | offen |
 | SI-01.7 | Verschlüsselte Backups; keine Secrets im Code; keine Bewerberdaten in Fehlerprotokollen | P1-01, P1-03, P6-04 | ZT-SI-01.7 (Secret-Scan, Log-Prüfung) | I | in Arbeit (keine Secrets im Code, keine Bewerberdaten in Logs; Backups Phase 6) |
-| SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | umgesetzt (pip-audit, npm audit ausgeführt; Trivy-Lauf ausstehend) |
+| SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | getestet (bestanden): pip-audit, npm audit und Trivy in der CI ohne kritische/hohe Befunde |
 | SI-01.9 | API-Doku und Verwaltungsendpunkte nicht ungeschützt | P1-03 | ZT-SI-01.9 | A | getestet (bestanden) |
 | SI-02.1 | Protokollierung aller in §26 genannten Ereignisse | P1-06 + jeweilige Aufgaben | ZT-SI-02.1 (je Ereignistyp) | A | in Arbeit (Ereignisse aus Phase 1) |
 | SI-02.2 | Akteur, Zeitpunkt, Aktion, Referenz; keine unnötigen sensiblen Inhalte | P1-06 | ZT-SI-02.2 | U | umgesetzt |

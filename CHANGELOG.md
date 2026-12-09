@@ -50,7 +50,7 @@ Phase 1: technische Basis, Authentifizierung, Rollen. **Nicht produktionsbereit.
   - 84 Backend-Tests (Unit, API, LDAP-Integration gegen Samba-Test-AD als Simulation), Policy-Abdeckungstest für alle Endpunkte.
   - 3 Frontend-Unit-Tests, 5 Playwright-E2E-Tests.
   - Generator für fiktive Demodaten (`recruiting-cli seed-demo`).
-- **CI-Workflow:** Lint, Typprüfung, Tests, Build, `pip-audit`, `npm audit` und Trivy. Ein Lauf auf GitHub steht noch aus.
+- **CI-Workflow:** Lint, Typprüfung, Tests, Build, `pip-audit`, `npm audit` und Trivy; auf GitHub vollständig bestanden.
 - **Dokumentation:** `INSTALLATION.md`, `ADMINISTRATION.md`, `TESTPLAN.md`, `TESTREPORT.md`.
 
 ### Sicherheit
