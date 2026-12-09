@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.2.0 (Phasen 1 und 2) |
 | Stand | 09.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation. Weitere Bereiche (SMTP, Vorlagen, Formulare, Löschregeln) folgen mit den jeweiligen Phasen. |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise. Löschregeln, Feiertage und Eskalationen folgen mit den jeweiligen Phasen. |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
@@ -120,6 +120,14 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Fehlgeschlagene Anmeldungen je IP-Adresse in 15 Minuten | 20 | 5–1000 |
 | Primärfarbe | `#0069b4` | `#RRGGBB` |
 | Eigenes Logo | Original-Logo | PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. Entfernen stellt das Original-Logo wieder her. |
+| Öffentliche Adresse der Anwendung | leer | z. B. `https://bewerbung.example.invalid`; Grundlage für Links in E-Mails, öffentliche Stellenlinks und QR-Codes. **Vor dem ersten Veröffentlichen eintragen.** |
+| Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | Platzhalter `{{unternehmen}}`, wenn der Stelle keine Gesellschaft zugeordnet ist |
+| Maximale Größe je Datei | 20 MB | 1–50 MB |
+| Maximale Gesamtgröße je Bewerbung | 50 MB | 1–200 MB (der Proxy begrenzt eine einzelne Anfrage auf 52 MB) |
+| Maximale Anzahl Dateien | 10 | 1–30 |
+| Mindestausfüllzeit des Formulars | 5 s | 0–120 s; schneller abgesendete Formulare gelten als automatisiert und werden abgewiesen |
+| Initiativbewerbungen | aus | Nur möglich, wenn eine zuständige Organisationseinheit gewählt ist (OE-31) |
+| Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Feiertage werden erst ab Phase 3 berücksichtigt |
 
 Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das bereitgestellte Original-Logo.
 
@@ -134,3 +142,46 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 ## 8. Systeminformation
 
 **Administration → System** zeigt Version, Umgebung, Datenbankversion, Migrationsstand und die Erreichbarkeit von Redis, aber keine Zugangsdaten.
+
+## 9. E-Mail-Versand (SMTP)
+
+**Administration → E-Mail** (Recht `system.smtp.manage`, nur Administration)
+
+| Feld | Hinweis |
+|---|---|
+| Server, Port | Mailserver des Auftraggebers (OE-03) |
+| Verbindungssicherheit | `STARTTLS` (Standard, meist Port 587), `TLS` (Port 465) oder „ohne Verschlüsselung – nur internes Relay“. Die letzte Option muss ausdrücklich bestätigt werden und erlaubt keine Anmeldung mit Benutzername und Passwort. |
+| CA-Zertifikat (PEM) | optional; nötig, wenn das Serverzertifikat von einer internen CA stammt. Die Zertifikatsprüfung ist nicht abschaltbar. |
+| Benutzername, Passwort | Das Passwort wird verschlüsselt gespeichert und nie angezeigt. Leer lassen = unverändert; „Passwort löschen“ entfernt es. |
+| Absenderadresse, Absendername, Antwortadresse | Absenderadresse ist Pflicht, sobald der Versand aktiv ist |
+| Zustellversuche, Zeitlimit | Standard 6 Versuche; Abstände 1 min, 5 min, 15 min, 1 h, 4 h |
+
+**Testversand:** Schickt eine Testnachricht an eine frei wählbare Adresse und meldet Erfolg oder den Fehler des Servers. Der Test wird protokolliert.
+
+**Verhalten im Betrieb:** E-Mails werden zusammen mit dem fachlichen Vorgang gespeichert und anschließend vom Hintergrunddienst versendet. Fällt der Mailserver aus, bleibt die Bewerbung gespeichert und der Versand wird wiederholt. Nach dem letzten Versuch erscheint die Nachricht in der Bewerbung als „fehlgeschlagen“, und die zuständige Personalabteilung erhält eine Aufgabe. Dort kann sie die Nachricht erneut einreihen.
+
+## 10. E-Mail-Vorlagen
+
+**Administration → Vorlagen** (Recht `config.templates.manage`; Standardrolle Personalabteilung)
+
+- Vorlagen in 0.2.0: Eingangsbestätigung, Eingangsbestätigung Initiativbewerbung (beide an Bewerbende) und interne Eingangsbenachrichtigung (an die Personalabteilung).
+- Platzhalter in doppelten geschweiften Klammern, z. B. `{{vorname}}`. Verfügbar: `vorname`, `nachname`, `stellenbezeichnung`, `bewerbungsnummer`, `unternehmen`, `eingangsdatum`, `ansprechpartner`, `link` (nur interne Nachrichten). Unbekannte Platzhalter und `{{link}}` in Vorlagen an Bewerbende werden beim Speichern abgewiesen. Pflichtplatzhalter einer Vorlage (z. B. `{{bewerbungsnummer}}` in der Eingangsbestätigung) dürfen nicht entfernt werden.
+- Jede Änderung erhöht die Version. Versendete Nachrichten merken sich die verwendete Version.
+- Nachrichten an Bewerbende enthalten nie interne Links und nie Anhänge.
+
+## 11. Bewerbungsformular
+
+**Administration → Formularfelder** (Recht `config.form.manage`; Standardrolle Personalabteilung)
+
+- Fest vorgegeben sind Name, E-Mail-Adresse, Telefon, Anschrift, frühester Eintritt, gewünschte Wochenstunden, Anschreiben und Unterlagen.
+- Zusätzliche Felder: Typ Text, mehrzeiliger Text, Datum, Zahl, Auswahl oder Kontrollkästchen; wahlweise Pflichtfeld, mit Hilfetext und Reihenfolge. Der technische Schlüssel ist nach dem Anlegen nicht mehr änderbar. Felder werden deaktiviert statt gelöscht, damit vorhandene Angaben lesbar bleiben.
+- Ob ein Lebenslauf Pflicht ist, wird je Stelle festgelegt.
+- Zulässige Dateitypen: PDF, DOCX, JPEG und PNG. Der Typ wird am Dateiinhalt geprüft, nicht an der Endung. Jede Datei wird von ClamAV geprüft; befallene Dateien landen in Quarantäne und sind nicht abrufbar. Nicht abgesendete Uploads werden nach 6 Stunden gelöscht.
+
+## 12. Datenschutzhinweise
+
+**Administration → Datenschutzhinweise** (Recht `config.privacy_notices.manage`; Standardrolle Datenschutzbeauftragter)
+
+- Getrennte Texte für das Bewerberportal und für die manuelle Erfassung.
+- Jede Veröffentlichung ist eine neue, unveränderliche Version. Jede Bewerbung speichert, welche Version angezeigt wurde.
+- Ein Text kann als „Entwurf – nicht freigegeben“ gekennzeichnet werden. Das Portal zeigt den Hinweis dann sichtbar an. Bis der Auftraggeber den endgültigen Text liefert (OE-09), ist nur ein solcher Entwurf hinterlegt.

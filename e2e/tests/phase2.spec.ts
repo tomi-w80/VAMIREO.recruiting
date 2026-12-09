@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type FileChooser, type Page } from "@playwright/test";
 
 // Phase 2: Bewerbungseingang. Läuft nach phase1.spec.ts gegen denselben frischen Stack
 // (compose.yaml + compose.test.yaml mit Test-AD und Mailpit – beide Simulationen).
@@ -369,6 +369,10 @@ async function tabTo(page: Page, matches: (el: { tag: string; text: string; labe
 }
 
 test("Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41)", async ({ page }) => {
+  // Dateidialog-Abfang vorab aktivieren: Sonst kann der Tastendruck den Dialog öffnen, bevor
+  // Playwright ihn abfängt, und das Ereignis geht verloren (zeitabhängiger Fehlschlag).
+  const choosers: FileChooser[] = [];
+  page.on("filechooser", (c) => choosers.push(c));
   await page.goto("/karriere/");
   await expect(page.getByRole("link", { name: "Initiativ bewerben" })).toBeVisible();
   await tabTo(page, (e) => e.tag === "a" && e.text === "Initiativ bewerben");
@@ -383,8 +387,9 @@ test("Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41)"
   await type("Nachname *", "Klaviatur");
   await type("E-Mail-Adresse *", "kira.klaviatur@example.org");
   await tabTo(page, (e) => e.tag === "button" && e.text.startsWith("Datei auswählen"));
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.keyboard.press("Enter")]);
-  await chooser.setFiles({ name: "Lebenslauf_Klaviatur.pdf", mimeType: "application/pdf", buffer: PDF });
+  await page.keyboard.press("Enter");
+  await expect.poll(() => choosers.length).toBe(1);
+  await choosers[0].setFiles({ name: "Lebenslauf_Klaviatur.pdf", mimeType: "application/pdf", buffer: PDF });
   await expect(page.getByText("Lebenslauf_Klaviatur.pdf")).toBeVisible();
   await tabTo(page, (e) => e.label.startsWith("Ich habe die Datenschutzhinweise"));
   await page.keyboard.press("Space");

@@ -2,73 +2,78 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.2.0 (Phasen 1 und 2) |
 | Testdatum | 09.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden. LDAP-Ergebnisse sind **Simulation** (Samba-Testcontainer). Reale Tests gegen das AD des Auftraggebers stehen aus (OE-24). **Die Anwendung ist nicht produktionsbereit.** |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
 
 ## 1. Testumgebung
 
 | Komponente | Version / Beschreibung |
 |---|---|
 | Ausführung | Entwicklungs-Container (Linux), Docker 29.9, Compose v5.7 |
-| Backend-Tests | Python 3.13.18 (lokal); CI und Image verwenden Python 3.12 (Image: 3.12.16) |
-| Datenbank (Tests) | PostgreSQL 17.12, Container `vr-test-db`; eigene Datenbank je Testlauf, Anwendungsrolle `recruiting_app` |
+| Backend-Tests | Python 3.13.18 (lokal); CI und Image verwenden Python 3.12 |
+| Datenbank (Tests) | PostgreSQL 17.12; eigene Datenbank je Testlauf, Anwendungsrolle `recruiting_app` |
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
-| E2E-Stack | `compose.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.1.0` und `vamireo-recruiting-proxy:0.1.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4.12. Lokal wurde das Proxy-Image ohne den Paketupdate-Schritt gebaut, weil der Alpine-Spiegel aus der Testumgebung nicht erreichbar war. |
-| Browser | Playwright 1.63.0, Chromium (headless) |
+| Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
+| E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.2.0` und `vamireo-recruiting-proxy:0.2.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
+| Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
 
 ## 2. Ergebnisse je Testart
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, LDAP-Integration | `pytest -q` in `backend/` | **84 bestanden**, 0 fehlgeschlagen, 0 übersprungen |
-| – davon Unit | `tests/unit` | 17 bestanden |
-| – davon API | `tests/api` | 48 bestanden |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **129 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal und CI) |
+| – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 91 bestanden |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (65 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (88 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **3 bestanden** |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End | `npx playwright test` gegen den Compose-Stack | **5 bestanden** |
-| Image-Scan (Trivy) | CI-Job `images` | Erster Lauf: **9 hohe Schwachstellen** im Backend-Image, alle in Debian-Paketen des Basis-Images (OpenSSL, glibc, zstd), alle mit verfügbarem Update. Behoben durch Paketupdate im Dockerfile; zweiter Lauf: Backend-Image **ohne Befund**. Proxy-Image (nginx 1.28.3): 14 Schwachstellen im nginx-Paket (5 kritisch, 9 hoch), weil die Linie 1.28 keine Korrekturen mehr erhält. Behoben durch Wechsel auf nginx 1.30 (stabile Linie). Dritter Lauf: **beide Images ohne kritische und hohe Befunde**. |
-| CI-Workflow auf GitHub | `.github/workflows/ci.yml` | Letzter Lauf vollständig **bestanden**: `backend` (Lint, mypy, pytest mit Test-AD als Simulation, pip-audit), `frontend` (Lint, Typprüfung, Tests, Build, npm audit), `images` (Build, Trivy für beide Images) |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **11 bestanden** (5 aus Phase 1, 6 aus Phase 2), lokal und CI; ein zeitabhängiger Fehlschlag gefunden und behoben (§5) |
+| Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
+| Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
+| Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
 
-## 3. Abnahmetests Phase 1
+## 3. Abnahmetests
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
 
+### 3.1 Phase 2 (neu in 0.2.0)
+
 | AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
 |---|---|---|---|---|
-| AT-18 | Anmeldung mit Domänen-Zugangsdaten | LDAP-Anmeldung über LDAPS gegen Test-AD erfolgreich; Profil angelegt. Nur API-Ebene, nicht im Browser. | bestanden (S) | ja |
-| AT-19 | Deaktiviertes AD-Konto | Anmeldung abgewiesen (401), kein Profil angelegt | bestanden (S) | ja |
-| AT-38 | Lokale Konten | Anlage durch Admin, Erstanmeldung mit Pflicht-Passwortwechsel, gleiche Rechteprüfung wie LDAP (API und Browser) | bestanden | – |
-| AT-42 | Admin ohne fachliche Rolle | Bewerbungsliste und -detail 403; Navigation ohne Bewerbungen; direkter API-Aufruf im Browser 403 | bestanden | – |
-| AT-46 | Verbindung, Benutzer- und Gruppentest | Verbindungstest meldet TLS und erfolgreichen Bind; Benutzertest meldet Gruppenmitgliedschaft korrekt | bestanden (S) | ja |
-| AT-47 | Gruppenmitglied meldet sich an | erfolgreich | bestanden (S) | ja |
-| AT-48 | Kein Gruppenmitglied | abgewiesen (401), kein Profil angelegt | bestanden (S) | ja |
-| AT-49 | Erstanmeldung | Profil mit Verzeichnis-ID angelegt, keine Rollen, keine fachlichen Rechte | bestanden (S) | ja |
-| AT-50 | Rollen nur intern | Rolle intern vergeben und entzogen; AD-Gruppen vergeben keine Rollen | bestanden (S) | – |
-| AT-51 | Entfernung aus Gruppe | Sitzung innerhalb des Intervalls gültig, nach (simuliertem) Ablauf beendet; Hintergrundjob beendet Sitzungen | bestanden (S) | ja |
-| AT-52 | Deaktivierung im AD | keine neue Anmeldung; bestehende Sitzung nach Prüfung beendet | bestanden (S) | ja |
-| AT-53 | AD nicht erreichbar | LDAP-Anmeldung 503; bestehende LDAP-Sitzung gesperrt (423); lokaler Admin funktioniert; nach Wiederherstellung freigegeben. Nichterreichbarkeit über falschen Port simuliert, Container nicht gestoppt. | bestanden (S) | ja |
-| AT-54 | Konfiguration ohne Neustart | Änderung der Zugangsgruppe wirkt bei der nächsten Anmeldung im selben Prozess | bestanden (S) | – |
-| AT-55 | Unabhängigkeit von ERP/Doku | Anmeldung ohne laufende andere VAMIREO-Anwendung erfolgreich (Teilnachweis) | teilweise | ja |
-| AT-56 | Ungültige Zertifikate | fremde CA und falscher Hostname abgewiesen; keine Option zum Abschalten. **Abgelaufenes Zertifikat nicht getestet.** | teilweise (S) | ja |
-| AT-57 | Mehrere Rollen, Einheiten, Vertretung | Rechte je Geltungsbereich kombiniert; Vertretung nur im Zeitraum; Zugriff über Mitgliedschaft | bestanden | – |
-| AT-58 | Attributsync | Name und E-Mail aktualisiert, Rollen und Zuordnungen unverändert | bestanden (S) | – |
-| AT-59 | Entzug sofort wirksam | nächste Anfrage 403 (API und Browser) | bestanden | – |
-| AT-60 | Kein Zugriff ohne Recht | Konto ohne Rolle: Bewerbungsliste, Bewerbungsdetail und Verwaltungsendpunkte 403, keine Daten in der Antwort; jeder interne Endpunkt hat eine Policy (Abdeckungstest) | bestanden | – |
-| AT-61 | Interne Deaktivierung | Sitzung sofort beendet; LDAP-Konto trotz Gruppe abgewiesen | bestanden (S) | – |
-| AT-10 (Basis) | Fremde Bewerbung per URL | 404 ohne Hinweis auf Existenz; nur aktive Zuweisungen sichtbar | bestanden | – |
-| AT-33 (vorab) | Installation in leerer Umgebung | Images gebaut, Stack aus leerem Zustand gestartet, Migrationen ausgeführt, alle Dienste `healthy`, Bereitschaftsprüfung `ok`. Manuell, noch nicht skriptgestützt. | teilweise | ja |
-| AT-35 (vorab) | Parallelbetrieb | nicht ausgeführt | offen | ja |
-| AT-36 (Teil) | Original-Logo unverändert | Ausgeliefertes Logo byte-identisch mit `assets/branding/…original.webp` (API und Browser). Optische Prüfung durch den Auftraggeber steht aus. | teilweise | – |
+| AT-01 | Onlinebewerbung vollständig | Bewerbung auf veröffentlichte Stelle mit Lebenslauf über API und im Browser (mobile Ansicht) eingegangen; Eingangsnummer `BW-2026-…` angezeigt | bestanden (S) | ja |
+| AT-02 | Pflichtfelder und Fehlerübersicht | fehlende Pflichtfelder, fehlender Lebenslauf und Pflicht-Zusatzfeld abgewiesen; Fehlerübersicht mit Sprungmarken im Browser | bestanden | – |
+| AT-03 | Dateiprüfung | Typ wird am Inhalt geprüft (umbenannte Datei abgewiesen), Einzel- und Gesamtgröße begrenzt; Nginx weist übergroße Anfragen mit 413 ab | bestanden | – |
+| AT-04 | Virenprüfung | EICAR-Datei von ClamAV erkannt, in Quarantäne, nicht abrufbar; saubere Datei nach Prüfung abrufbar | bestanden | ja (Signaturaktualisierung) |
+| AT-05 | Doppelabsendung | gleicher `submission_key` liefert dieselbe Bewerbung, keine zweite Nummer, keine zweite Bestätigung | bestanden | – |
+| AT-06 | Eingangsbestätigung und interne Benachrichtigung | Bestätigung innerhalb von 60 s an SMTP übergeben (im Test gemessen); Aufgabe „Eingang prüfen“ und Benachrichtigung der Personalabteilung angelegt; im E2E-Test in Mailpit empfangen | bestanden (S) | ja |
+| AT-07 | SMTP-Ausfall | Bewerbung bleibt gespeichert; Versand wird gestaffelt wiederholt und nach Wiederherstellung zugestellt; nach dem letzten Versuch Status `fehlgeschlagen` und Aufgabe | bestanden (S) | ja |
+| AT-08 | Manuelle Erfassung | Bewerbung mit Herkunft und Eingangsdatum erfasst (API und Browser); Bestätigung wählbar; auch ohne E-Mail-Adresse möglich | bestanden | – |
+| AT-20 | Stellenzeitsteuerung | geplante Stelle wird veröffentlicht und läuft ab; Veröffentlichung mit vergangener Frist abgewiesen; keine Bewerbung auf nicht annahmefähige Stellen | bestanden | – |
+| AT-28 | Mobile Nutzung | Bewerbung in 390 × 844 px vollständig bedienbar, ohne axe-Befund | bestanden | – |
+| AT-41 | Barrierefreiheit | axe (WCAG 2.0/2.1/2.2 A und AA) ohne Befund auf allen Portalseiten und den getesteten internen Seiten; Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus. **Kein Screenreader-Test.** | teilweise | ja |
+| AT-43 | SMTP-Konfiguration | Testversand aus der Oberfläche an Mailpit; Passwort erscheint in keiner Antwort; Änderung ohne Neustart wirksam | bestanden (S) | ja |
+| AT-44 | Schutz der Unterlagen | Abruf nur mit Recht im Geltungsbereich (sonst 404), anonymer Abruf 401, Dateien in Quarantäne nie abrufbar | bestanden | – |
+
+### 3.2 Phase 1 – in 0.2.0 ergänzt
+
+| AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|---|
+| AT-18 | Anmeldung mit Domänen-Zugangsdaten | jetzt auch im Browser: Gruppenmitglied meldet sich an und sieht keine fachlichen Inhalte; Nichtmitglied abgewiesen | bestanden (S) | ja |
+| AT-35 | Parallelbetrieb | `check-parallel.sh`: projektbezogene Namen, kein `container_name`; Fremdprojekt mit eigener Datenbank und eigenem Redis bleibt beim Neustart unberührt, Daten erhalten | bestanden (S) | ja |
+| AT-56 | Ungültige Zertifikate | zusätzlich abgelaufenes Serverzertifikat einer vertrauten CA abgewiesen (lokaler TLS-Server, nicht das Test-AD); Gegenprobe mit gültigem Zertifikat | bestanden (S) | ja |
+
+Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT-57 bis AT-61, AT-10 Basis, AT-33 vorab, AT-36 Teil) liefen mit der Testsuite 0.2.0 erneut und haben denselben Status wie im Report 0.1.0.
 
 ## 4. End-to-End-Tests (Playwright)
 
@@ -79,25 +84,44 @@ Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung d
 | Administrator: Pflicht zur Zwei-Faktor-Anmeldung, danach Administration ohne Bewerberzugriff (AT-42) | bestanden |
 | Benutzer anlegen, Rolle mit Begründung zuweisen, Erstanmeldung mit Passwortwechsel (AT-38, AT-50) | bestanden |
 | Abmelden beendet die Sitzung; dunkles Design umschaltbar | bestanden |
+| Einrichtung durch die Administration: Organisation, Personalabteilung, E-Mail mit Testversand (AT-43), LDAP | bestanden (S) |
+| LDAP-Anmeldung im Browser: Zugang über die Gruppe, aber ohne Rechte (AT-18) | bestanden (S) |
+| Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code (ST-01) | bestanden |
+| Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Bestätigung (AT-01, AT-02, AT-06, AT-28) | bestanden (S) |
+| Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage, Dokumentschutz und manuelle Erfassung (AT-06, AT-08, AT-44) | bestanden (S) |
+| Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41) | bestanden |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
-| Hintergrundjob zur LDAP-Revalidierung brach mit „FOR UPDATE cannot be applied to the nullable side of an outer join“ ab | Sperre auf `user_sessions` beschränkt (`of=UserSession`) |
-| TOTP-Code innerhalb des Zeitfensters mehrfach verwendbar | letzter verwendeter Zeitschritt wird gespeichert; Wiederverwendung abgewiesen |
-| Redis im Stack verweigerte Verbindungen (Protected Mode) | Redis mit Passwort aus Docker-Secret |
-| Logo im Image nicht lesbar (Dateirechte) | Rechte im Dockerfile gesetzt |
-| Weiterleitung `/` → `/app/` enthielt den internen Port | `absolute_redirect off` |
-| Test-CA von Python 3.13 abgelehnt (fehlende Key-Usage) | Test-Zertifikate RFC-konform erzeugt |
-| 21 Befunde der Typprüfung (u. a. fehlende `None`-Prüfungen) | behoben, mypy in CI aufgenommen |
-| CI: Trivy-Action-Version nicht auflösbar | auf Commit von v0.36.0 gepinnt |
-| Trivy: veraltete Systempakete im Basis-Image | Paketupdate beim Build; Build bricht ab, wenn der Paketspiegel nicht erreichbar ist |
-| Trivy: nginx 1.28 mit kritischen Schwachstellen | Wechsel auf nginx 1.30; E2E-Tests und Rate-Limit danach erneut geprüft |
+| **CI: Test-AD startete nicht** (der private TLS-Schlüssel gehörte nach dem Checkout einem fremden Benutzer; Samba startet dann nicht). Die LDAP-Integrationstests wurden in der CI deshalb **übersprungen statt ausgeführt**. Betrifft auch 0.1.0, siehe §7. | Entrypoint kopiert die Zertifikate mit korrekten Rechten; in der CI sind LDAP und ClamAV Pflicht (fehlender Dienst = Fehlschlag statt Überspringen); der CI-Schritt bricht ab, wenn das Test-AD nicht `healthy` wird |
+| axe: sichtbarer Text des Design-Umschalters passte nicht zum zugänglichen Namen | sichtbarer Text „Helles Design“ / „Dunkles Design“ |
+| axe: Links in der Fehlerübersicht mit zu geringem Kontrast | Links erben die Textfarbe der Meldung, unterstrichen |
+| axe: Zielgröße von Links in Listen unter 24 × 24 px | Mindesthöhe für Listenlinks |
+| Tastaturtest: Fokus im Datumsfeld nicht sichtbar (Fokus liegt im Datumswähler des Browsers) | Fokusrahmen auch bei `:focus-within` |
+| Nginx startete nicht: `proxy_read_timeout` doppelt gesetzt | Standardwert auf Server-Ebene, Upload-Locations überschreiben ihn |
+| Volume für Unterlagen im Container nicht beschreibbar | Verzeichnis im Image mit Eigentümer `recruiting` und Rechten 0700 |
+| Vorlagen an Bewerbende konnten den internen Platzhalter `{{link}}` enthalten; er wurde beim Versand leer ersetzt, ein interner Link wäre nie versendet worden (Fund bei der Dokumentationsdurchsicht) | Platzhalter wird beim Speichern abgewiesen; Test `test_template_editing_rules` erweitert |
+| E2E-Tastaturtest scheiterte gelegentlich: Der Dateidialog öffnete sich, bevor Playwright ihn abfing (Fehler im Test, nicht in der Anwendung) | Abfang des Dateidialogs vor Testbeginn aktiviert; danach drei Läufe auf frischem Stack ohne Fehlschlag |
 
-## 6. Offene Punkte für die Abnahme Phase 1
+## 6. CI
 
-1. Reale Tests (Spalte „R ausstehend“) in der Testumgebung des Auftraggebers – Voraussetzung OE-24 und OE-01.
-2. AT-56 um abgelaufenes Zertifikat ergänzen.
-3. AT-35 (Parallelbetrieb) skriptgestützt nachweisen.
-4. Fachliche Durchsicht von Oberfläche und Logo-Darstellung (AT-36/AT-37, OE-04).
+| Lauf | Commit | Ergebnis |
+|---|---|---|
+| 48394098201 | `cef78a5` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (Test-AD startete nicht, §5) |
+| 48395889867 | `b069d4c` | alle Jobs bestanden: `backend` (129 bestanden, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (11 bestanden, Parallelbetriebstest bestanden) |
+
+Der Lauf für den abschließenden Dokumentations-Commit ist im Pull Request sichtbar.
+
+## 7. Korrektur zum Testreport 0.1.0
+
+Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Das war unzutreffend. Das Test-AD startete in der CI nicht (§5), die 19 LDAP-Integrationstests wurden dort übersprungen, und der Job war trotzdem grün. Die lokal ausgeführten Läufe für 0.1.0 (84 bestanden, davon 19 LDAP) sind davon nicht betroffen; sie liefen gegen ein funktionierendes Test-AD. Seit 0.2.0 führt die CI die LDAP-Tests verpflichtend aus.
+
+## 8. Offene Punkte für die Abnahme
+
+1. Reale Tests (Spalte „R ausstehend“) in der Testumgebung des Auftraggebers – Voraussetzung OE-24, OE-01 und OE-03.
+2. AT-41: Test mit Screenreader (NVDA oder VoiceOver).
+3. ClamAV: Signaturaktualisierung in der Zielumgebung (OE-13).
+4. Datenschutzhinweise für das Portal: Der Text des Auftraggebers fehlt; das System zeigt bis dahin einen als „nicht freigegeben“ gekennzeichneten Entwurf (OE-09).
+5. Fachliche Durchsicht von Oberfläche, Portal und Logo-Darstellung (AT-36/AT-37, OE-04).

@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Aktueller Projektstatus | **Phase 1 – Technische Basis, Authentifizierung, Rollen: umgesetzt als Version 0.1.0.** Automatisierte Tests bestanden; LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 2 – Bewerbungseingang. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 2 – Bewerbungseingang: umgesetzt als Version 0.2.0** (Phase 1 als 0.1.0). Automatisierte Tests lokal und in der CI bestanden; LDAP- und E-Mail-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 3 – Interne Bearbeitung. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -49,7 +49,7 @@ flowchart LR
 | ID | Aufgabe | Anforderungen | Status |
 |---|---|---|---|
 | P1-01 | Repository-Grundgerüst: Backend-/Frontend-Projekte, Linting (ruff, mypy, eslint, prettier), Pre-Commit, CI (Lint, Tests, Build, `pip-audit`, `npm audit`, Trivy) | ARCH-01, SI-01 | umgesetzt; CI auf GitHub grün; Pre-Commit nicht eingerichtet |
-| P1-02 | Docker Compose (prod/dev/test), projektspezifische Netzwerke und Volumes, Healthchecks, Neustartregeln, Ressourcenlimits, konfigurierbare Ports, `.env.example`, Docker-Secrets | DEP-01, ARCH-01 | umgesetzt (ohne ClamAV, Phase 2) |
+| P1-02 | Docker Compose (prod/dev/test), projektspezifische Netzwerke und Volumes, Healthchecks, Neustartregeln, Ressourcenlimits, konfigurierbare Ports, `.env.example`, Docker-Secrets | DEP-01, ARCH-01 | umgesetzt (ClamAV seit 0.2.0) |
 | P1-03 | FastAPI-Grundgerüst: Konfiguration, einheitliche Fehler, strukturiertes Logging ohne PII, Health-Endpunkte, geschützte OpenAPI, Trennung Public/Internal-Router | SI-01, §4 | umgesetzt |
 | P1-04 | PostgreSQL + Alembic, Basismodelle, Zeitzonen-Utilities, optimistische Sperre | WF-06, NF | umgesetzt |
 | P1-05 | Verschlüsselung von Geheimnissen (Master-Key, AES-GCM), Einstellungsspeicher mit Versionierung und Hot-Reload | AUTH-01, AD-01 | umgesetzt |
@@ -72,22 +72,22 @@ flowchart LR
 
 **Stand 0.1.0:** Alle Abnahmetests der Phase 1 sind automatisiert und bestanden. Die LDAP-Fälle wurden als Simulation gegen den Samba-Testcontainer geprüft. Teilweise nachgewiesen sind AT-56 (abgelaufenes Zertifikat fehlt), AT-55 und AT-33. AT-35 ist offen. Die realen Tests (OE-24) und die Abnahme durch den Auftraggeber stehen aus. Einzelheiten: `TESTREPORT.md`.
 
-## 5. Phase 2 – Bewerbungseingang
+## 5. Phase 2 – Bewerbungseingang (Version 0.2.0)
 
-| ID | Aufgabe | Anforderungen |
-|---|---|---|
-| P2-01 | Stellenmanagement: CRUD, Duplizieren, Vorschau, Status, zeitgesteuerte Veröffentlichung, Deaktivierung bei Fristablauf, Archiv | ST-01 |
-| P2-02 | Öffentliches Portal: Stellenliste, Stellendetail mit eindeutiger URL, QR-Code, Einbettungs-/Linkhilfe, Initiativbewerbung, responsiv, WCAG 2.2 AA | ST-01, UI-01, NF-10 |
-| P2-03 | Formularkonfiguration: Zusatzfelder, Pflichtfelder, Lebenslauf-Pflicht je Stelle | BW-01 |
-| P2-04 | Versionierte Datenschutzhinweise (Portal, manuelle Erfassung) | DS-02, BW-03 |
-| P2-05 | Upload-Pipeline: Staging, Größen-/Typ-/Inhaltsprüfung, ClamAV-Scan, Quarantäne, Bereinigung verwaister Dateien | BW-02 |
-| P2-06 | Bewerbung absenden: client- und serverseitige Validierung, Idempotenz, Spam-Schutz, Rate-Limits, Nummernkreis, Bestätigungsseite | BW-01, BW-03, WF-01 |
-| P2-07 | Transaktionale Outbox, Mail-Dispatcher mit begrenzten Wiederholungen, SMTP-Konfiguration mit Testversand, Vorlagen-Engine (Eingangsbestätigung inkl. Initiativvariante, interne Benachrichtigung) | WF-01, EM-01 |
-| P2-08 | Eingangsworkflow: Status, Aufgabe, HR-Benachrichtigung, Audit | WF-01 |
-| P2-09 | Manuelle Erfassung mit Herkunft, Eingangsdatum, Uploads, wählbarer Eingangsbestätigung | BW-04 |
-| P2-10 | Geschützter Dokumentenabruf mit Audit | BW-02, SI-01 |
-| P2-11 | Dokumentation: Benutzerhandbuch (Portal, Eingang), Administration (SMTP, Formular, Uploads) | §32 |
-| P2-12 | Restpunkte aus Phase 1: abgelaufenes Zertifikat im Test-AD (AT-56), LDAP-Anmeldung im Browser (AT-18), E2E-Job mit Compose-Stack in der CI, Parallelbetriebs-Skript (AT-35) | AUTH-01, ARCH-01 |
+| ID | Aufgabe | Anforderungen | Status |
+|---|---|---|---|
+| P2-01 | Stellenmanagement: CRUD, Duplizieren, Vorschau, Status, zeitgesteuerte Veröffentlichung, Deaktivierung bei Fristablauf, Archiv | ST-01 | umgesetzt; Vorschau im Portal-Layout fehlt (Detailansicht im Arbeitsbereich zeigt alle Inhalte) |
+| P2-02 | Öffentliches Portal: Stellenliste, Stellendetail mit eindeutiger URL, QR-Code, Einbettungs-/Linkhilfe, Initiativbewerbung, responsiv, WCAG 2.2 AA | ST-01, UI-01, NF-10 | umgesetzt; Einbettung per iframe gesperrt (OE-14), Linkhilfe über öffentlichen Link und QR-Code; Screenreader-Test offen |
+| P2-03 | Formularkonfiguration: Zusatzfelder, Pflichtfelder, Lebenslauf-Pflicht je Stelle | BW-01 | umgesetzt |
+| P2-04 | Versionierte Datenschutzhinweise (Portal, manuelle Erfassung) | DS-02, BW-03 | umgesetzt; Text des Auftraggebers fehlt (OE-09) |
+| P2-05 | Upload-Pipeline: Staging, Größen-/Typ-/Inhaltsprüfung, ClamAV-Scan, Quarantäne, Bereinigung verwaister Dateien | BW-02 | umgesetzt |
+| P2-06 | Bewerbung absenden: client- und serverseitige Validierung, Idempotenz, Spam-Schutz, Rate-Limits, Nummernkreis, Bestätigungsseite | BW-01, BW-03, WF-01 | umgesetzt |
+| P2-07 | Transaktionale Outbox, Mail-Dispatcher mit begrenzten Wiederholungen, SMTP-Konfiguration mit Testversand, Vorlagen-Engine (Eingangsbestätigung inkl. Initiativvariante, interne Benachrichtigung) | WF-01, EM-01 | umgesetzt |
+| P2-08 | Eingangsworkflow: Status, Aufgabe, HR-Benachrichtigung, Audit | WF-01 | umgesetzt (Übergang T01 in `app/workflow`) |
+| P2-09 | Manuelle Erfassung mit Herkunft, Eingangsdatum, Uploads, wählbarer Eingangsbestätigung | BW-04 | umgesetzt |
+| P2-10 | Geschützter Dokumentenabruf mit Audit | BW-02, SI-01 | umgesetzt |
+| P2-11 | Dokumentation: Benutzerhandbuch (Portal, Eingang), Administration (SMTP, Formular, Uploads) | §32 | umgesetzt (`BENUTZERHANDBUCH.md`, `ADMINISTRATION.md`) |
+| P2-12 | Restpunkte aus Phase 1: abgelaufenes Zertifikat im Test-AD (AT-56), LDAP-Anmeldung im Browser (AT-18), E2E-Job mit Compose-Stack in der CI, Parallelbetriebs-Skript (AT-35) | AUTH-01, ARCH-01 | umgesetzt; abgelaufenes Zertifikat mit lokalem TLS-Server statt Test-AD geprüft |
 
 **Abnahme Phase 2:** AT-01 bis AT-08, AT-20, AT-28, AT-41, AT-43, AT-44.
 

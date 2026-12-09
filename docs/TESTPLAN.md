@@ -2,17 +2,17 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.1.0 (Phase 1) |
+| Version | 0.2.0 (Phasen 1 und 2) |
 | Stand | 09.12.2026 |
 | Bezug | Pflichtenheft §30, `ANFORDERUNGSMATRIX.md` |
 | Ergebnisse | `TESTREPORT.md` |
 
 ## 1. Grundsätze
 
-- **Nur fiktive Daten.** Fixtures, Demodaten und Test-AD enthalten ausschließlich erfundene Personen. E-Mail-Adressen liegen unter `example.invalid`. Es gibt keinen Import realer Daten.
-- **Echte Dienste statt Mocks.** Integrations- und API-Tests laufen gegen PostgreSQL 17 und ein Samba-AD mit TLS. Datenbank, Rechteprüfung und LDAP-Protokoll werden nicht durch Attrappen ersetzt.
-- **Simulation kennzeichnen.** Tests gegen den Samba-Testcontainer und (ab Phase 2) Mailpit gelten als **Simulation** (§30.1). Für die Abnahme sind die mit „R“ markierten Fälle zusätzlich in der Testumgebung des Auftraggebers auszuführen (OE-24).
-- **Kein Test gilt als bestanden, der nicht ausgeführt wurde.** Übersprungene Tests (z. B. Test-AD nicht erreichbar) erscheinen im Report als *nicht ausgeführt*.
+- **Nur fiktive Daten.** Fixtures, Demodaten und Test-AD enthalten ausschließlich erfundene Personen. E-Mail-Adressen liegen unter `example.invalid` (interne Konten) bzw. `example.org` (Bewerberadressen; die E-Mail-Prüfung lehnt die reservierte Endung `.invalid` als nicht zustellbar ab). Mails verlassen die Testumgebung nicht: Mailpit bzw. ein lokaler SMTP-Testserver nimmt sie an. Es gibt keinen Import realer Daten.
+- **Echte Dienste statt Mocks.** Integrations- und API-Tests laufen gegen PostgreSQL 17, ein Samba-AD mit TLS und ab 0.2.0 gegen einen echten ClamAV (`clamd`) mit EICAR-Testdatei. Datenbank, Rechteprüfung und LDAP-Protokoll werden nicht durch Attrappen ersetzt.
+- **Simulation kennzeichnen.** Tests gegen den Samba-Testcontainer, Mailpit und den lokalen SMTP-Testserver (`tests/smtp_server.py`, aiosmtpd) gelten als **Simulation** (§30.1). ClamAV ist keine Simulation, läuft in den Tests aber ohne Signaturaktualisierung. Für die Abnahme sind die mit „R“ markierten Fälle zusätzlich in der Testumgebung des Auftraggebers auszuführen (OE-24).
+- **Kein Test gilt als bestanden, der nicht ausgeführt wurde.** Übersprungene Tests (z. B. Test-AD nicht erreichbar) erscheinen im Report als *nicht ausgeführt*. In der CI sind Test-AD und ClamAV Pflicht (`RECRUITING_TEST_REQUIRE_LDAP=1`, `RECRUITING_TEST_REQUIRE_CLAMAV=1`): Fehlt einer der Dienste, schlagen die Tests fehl statt übersprungen zu werden.
 - **Abnahmetests sind markiert.** Backend-Tests tragen `@pytest.mark.at("AT-xx")`, Playwright-Tests nennen die AT-Nummer im Titel.
 
 ## 2. Testebenen und Werkzeuge
@@ -22,8 +22,11 @@
 | Unit (U) | pytest | `backend/tests/unit` | ohne Dienste bzw. mit Test-DB |
 | API (A) | pytest + FastAPI-TestClient | `backend/tests/api` | PostgreSQL (eigene Datenbank je Testlauf) |
 | Integration LDAP (I) | pytest + ldap3 | `backend/tests/ldap` | Samba-AD-Testcontainer mit Test-CA (Simulation) |
+| Integration ClamAV, SMTP | pytest | `backend/tests/api/test_intake.py`, `test_mail.py` | `clamd` auf Port 13310; SMTP-Testserver mit eigener Test-CA (Simulation) |
 | Frontend-Unit | Vitest | `frontend/src/**/*.test.ts` | Node |
-| End-to-End (E) | Playwright (Chromium) | `e2e/tests` | vollständiger Compose-Stack über den Proxy |
+| End-to-End (E) | Playwright (Chromium) | `e2e/tests` | vollständiger Compose-Stack mit `compose.test.yaml` (Test-AD, Mailpit) über den Proxy |
+| Barrierefreiheit | @axe-core/playwright 4.14.1 (WCAG 2.0/2.1/2.2 A und AA) und Tastaturtest | `e2e/tests/phase2.spec.ts` | E2E-Stack |
+| Parallelbetrieb | `scripts/check-parallel.sh` | CI-Job `e2e` | E2E-Stack plus Fremdprojekt `scripts/parallel/fremdprojekt.compose.yaml` |
 | Statische Prüfung | ruff, mypy, ESLint, Prettier, tsc | – | – |
 | Abhängigkeiten / Images | pip-audit, npm audit, Trivy | CI | – |
 | Policy-Abdeckung | pytest | `backend/tests/api/test_policy_coverage.py` | – |
@@ -39,23 +42,44 @@ docker compose -f compose.dev.yaml up -d db test-ad
 ```
 
 ```bash
+docker run -d --name vr-clamav -e CLAMAV_NO_FRESHCLAMD=true -p 127.0.0.1:13310:3310 clamav/clamav:1.4
+```
+
+```bash
 cd backend && pip install -e ".[dev]" && pytest -q -rs
 ```
 
 - `RECRUITING_TEST_DB_ADMIN_URL` zeigt auf einen PostgreSQL-Superuser (Standard `postgresql+psycopg://postgres:postgres@127.0.0.1:15432/postgres`). Jeder Lauf legt eine eigene Datenbank an, führt alle Migrationen aus und verwendet die eingeschränkte Anwendungsrolle `recruiting_app` wie in Produktion.
 - Das Test-AD (`deploy/test-ad`) erzeugt beim Start eine Test-CA, ein Serverzertifikat für `test-ad`/`localhost` und eine fremde CA für Negativtests. Fiktive Konten: `erika.musterfrau`, `lena.beispiel` (Gruppe), `ohne.gruppe`, `gesperrt.konto` (deaktiviert), `verschachtelt.konto` (über Untergruppe).
 
+- ClamAV braucht nach dem Start ein bis zwei Minuten, bis `clamd` bereit ist. Ohne erreichbaren ClamAV werden die Virenprüfungstests übersprungen, in der CI schlagen sie fehl.
+
 ### 3.2 End-to-End
 
 ```bash
-docker compose up -d && docker compose exec backend recruiting-cli create-admin --username admin --first-name Test --last-name Administrator
+docker compose -f compose.yaml -f compose.test.yaml up -d --wait
+```
+
+```bash
+docker compose -f compose.yaml -f compose.test.yaml exec -T backend recruiting-cli create-admin --username admin --first-name Test --last-name Administrator --password-stdin
 ```
 
 ```bash
 cd e2e && npm ci && E2E_ADMIN_PASSWORD='<Passwort>' npx playwright test --trace off
 ```
 
-Die Suite erwartet einen Administrator **ohne** eingerichtete Zwei-Faktor-Anmeldung. Sie richtet diese selbst ein. `E2E_BASE_URL` (Standard `http://127.0.0.1:8480`) zeigt auf den Proxy.
+- Die Suite braucht einen **leeren** Stack (frische Volumes) und einen Administrator **ohne** eingerichtete Zwei-Faktor-Anmeldung. Sie richtet diese selbst ein.
+- Die Dateien laufen in fester Reihenfolge: `phase1.spec.ts` richtet die Zwei-Faktor-Anmeldung ein und speichert das TOTP-Geheimnis und die unbenutzten Wiederherstellungscodes in `e2e/.state/admin.json` (nicht versioniert); `phase2.spec.ts` meldet sich damit an.
+- `compose.test.yaml` ergänzt Test-AD und Mailpit (Simulation) und schaltet die Signaturaktualisierung von ClamAV ab. Die Mailpit-API ist unter `127.0.0.1:18025` erreichbar.
+- `E2E_BASE_URL` (Standard `http://127.0.0.1:8480`) zeigt auf den Proxy.
+
+### 3.3 Parallelbetrieb (AT-35)
+
+```bash
+scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml
+```
+
+Das Skript prüft, dass alle Container, Netze und Volumes projektbezogen benannt sind und kein `container_name` gesetzt ist. Danach startet es ein Fremdprojekt mit eigener Datenbank und eigenem Redis, startet VAMIREO.recruiting neu und prüft, dass die Fremdcontainer nicht neu gestartet wurden und ihre Daten erhalten sind.
 
 ## 4. Abnahmetests Phase 1
 
@@ -75,7 +99,7 @@ Die Suite erwartet einen Administrator **ohne** eingerichtete Zwei-Faktor-Anmeld
 | AT-53 | AD nicht erreichbar: lokaler Admin weiter möglich, LDAP gesperrt | `test_ldap_unreachable` (Nichterreichbarkeit über falschen Port simuliert) | S, R |
 | AT-54 | LDAP-Konfiguration ohne Neustart wirksam | `test_config_change_takes_effect_without_restart` | S |
 | AT-55 | Unabhängig von VAMIREO.erp/doku | `test_ldap_login_needs_no_other_vamireo_application` (Teilnachweis) | R |
-| AT-56 | Ungültige Zertifikate abgewiesen | `test_untrusted_certificate_is_rejected`, `test_hostname_mismatch_is_rejected`, `test_ldap_has_no_option_to_disable_certificate_check` | S, R |
+| AT-56 | Ungültige Zertifikate abgewiesen | `test_untrusted_certificate_is_rejected`, `test_hostname_mismatch_is_rejected`, `test_ldap_has_no_option_to_disable_certificate_check`, ab 0.2.0 `test_expired_server_certificate_is_rejected` | S, R |
 | AT-57 | Mehrere Rollen, Einheiten, Stellvertretungen | `test_multiple_roles_combine_per_scope`, `test_deputy_sees_assignments_of_represented_person`, `test_assigned_scope_via_org_unit_membership` | S |
 | AT-58 | Attributsync überschreibt keine internen Daten | `test_attribute_sync_keeps_internal_roles` | S |
 | AT-59 | Entzug wirkt bei der nächsten Anfrage | `test_role_grant_and_revoke_effective_on_next_request`, E2E „Benutzer anlegen …“ | S |
@@ -83,8 +107,29 @@ Die Suite erwartet einen Administrator **ohne** eingerichtete Zwei-Faktor-Anmeld
 | AT-61 | Interne Deaktivierung hat Vorrang | `test_internal_deactivation_ends_session`, `test_internal_deactivation_beats_ad_group` | S |
 | AT-10 (Basis) | Fremde Bewerbung per URL nicht abrufbar | `test_foreign_application_by_url_is_not_disclosed`, `test_assigned_scope_only_sees_active_assignments` | S |
 | AT-33 (vorab) | Installation in leerer Umgebung | Manuell: Stack aus leerem Zustand gebaut und gestartet, alle Dienste `healthy` | S |
-| AT-35 (vorab) | Parallelbetrieb ohne Konflikte | noch nicht ausgeführt (Skript folgt in Phase 6) | S, R |
+| AT-35 (vorab) | Parallelbetrieb ohne Konflikte | ab 0.2.0 `scripts/check-parallel.sh`, siehe §4a | S, R |
 | AT-36 (Teil) | Original-Logo unverändert | `test_branding_returns_original_logo`, E2E „Anmeldeseite zeigt das Original-Logo …“ (Bytevergleich) | – |
+
+## 4a. Abnahmetests Phase 2
+
+| AT | Inhalt | Automatisierte Tests | Umgebung |
+|---|---|---|---|
+| AT-01 | Onlinebewerbung vollständig | `test_full_online_intake`, E2E „Online-Bewerbung mobil …“ | S (Mailpit) |
+| AT-02 | Pflichtfelder, Lebenslauf, Fehlerübersicht | `test_required_fields_and_cv`, `test_custom_form_field_required`, E2E „Online-Bewerbung mobil …“ | – |
+| AT-03 | Dateityp am Inhalt, Größenlimits | `test_upload_content_validation`, `test_upload_size_limits` | – |
+| AT-04 | Virenprüfung und Quarantäne | `test_virus_scan_quarantine_and_download` (EICAR, echter ClamAV) | – |
+| AT-05 | Doppelabsendung erzeugt keine zweite Bewerbung | `test_idempotent_submission` | – |
+| AT-06 | Eingangsbestätigung innerhalb von 60 s, Aufgabe und Benachrichtigung HR | `test_full_online_intake`, `test_confirmation_handed_over_within_60_seconds`, E2E „Online-Bewerbung mobil …“, E2E „Personalabteilung: Aufgabe …“ | S, R |
+| AT-07 | SMTP-Ausfall: Bewerbung bleibt, Versand wird wiederholt | `test_smtp_outage_keeps_application_and_retries` | S, R |
+| AT-08 | Manuelle Erfassung | `test_manual_intake`, E2E „Personalabteilung: Aufgabe …“ | – |
+| AT-20 | Stellen: zeitgesteuert, Frist, keine Bewerbung auf inaktive Stellen | `test_scheduler_publishes_and_expires`, `test_publish_with_past_deadline_is_rejected`, `test_job_not_accepting_rejects_application` | – |
+| AT-28 | Mobile Nutzung des Portals | E2E „Online-Bewerbung mobil …“ (Ansicht 390 × 844 px, axe) | – |
+| AT-41 | Barrierefreiheit (WCAG 2.2 AA) | axe in allen Portal-E2E-Tests, E2E „Initiativbewerbung vollständig per Tastatur …“ | Screenreader-Test manuell, R |
+| AT-43 | SMTP-Konfiguration, Testversand, Passwort nie in Antworten | `test_smtp_admin_never_returns_password`, E2E „Einrichtung durch die Administration …“ | S, R |
+| AT-44 | Unterlagen nur mit Recht abrufbar | `test_download_requires_scope`, `test_virus_scan_quarantine_and_download`, E2E „Personalabteilung: Aufgabe …“ (anonymer Abruf 401) | – |
+| AT-18 (Browser) | LDAP-Anmeldung im Browser | E2E „LDAP-Anmeldung im Browser …“ | S, R |
+| AT-56 (Ergänzung) | Abgelaufenes Serverzertifikat | `test_expired_server_certificate_is_rejected` (lokaler TLS-Server mit abgelaufenem Zertifikat einer vertrauten CA) | S, R |
+| AT-35 | Parallelbetrieb | `scripts/check-parallel.sh` (CI-Job `e2e`) | S, R |
 
 ## 5. Ergänzende Tests Phase 1 (Auswahl)
 
@@ -107,13 +152,13 @@ Die Suite erwartet einen Administrator **ohne** eingerichtete Zwei-Faktor-Anmeld
 | ZT-UI-01.5 | Logo konfigurierbar, dunkles Design | `test_settings_and_custom_logo`, E2E „Abmelden … dunkles Design“ |
 | ZT-DS-02.5 | Demodaten fiktiv, in Produktion gesperrt | `test_seed_demo_only_fictitious_and_idempotent`, `test_seed_demo_refused_in_production` |
 
-## 6. Bekannte Lücken in Phase 1
+## 6. Bekannte Lücken (Stand 0.2.0)
 
 | Lücke | Geplant |
 |---|---|
-| AT-56: abgelaufenes Serverzertifikat nicht automatisiert geprüft (fremde CA und falscher Hostname sind abgedeckt) | Test-AD um ein abgelaufenes Zertifikat erweitern (Phase 2) |
 | AT-53: Nichterreichbarkeit über falschen Port statt gestopptem Container simuliert | zusätzlich mit gestopptem Test-AD in CI (Phase 6) |
-| AT-18: LDAP-Anmeldung nur auf API-Ebene, nicht im Browser | E2E mit Test-AD (Phase 2) |
-| E2E läuft noch nicht in der CI | Compose-Stack-Job in CI (Phase 2) |
-| Barrierefreiheit (axe) noch nicht automatisiert | mit dem Portal (Phase 2, AT-41) |
-| Reale Tests (R) gegen das AD des Auftraggebers | abhängig von OE-24 |
+| AT-41: kein Test mit Screenreader (NVDA/VoiceOver); axe findet nur einen Teil der WCAG-Verstöße | manueller Test vor der Abnahme, mit dem Auftraggeber abzustimmen |
+| AT-07: Wiederholung nach Ausfall nur mit lokalem SMTP-Testserver geprüft | reale Prüfung mit dem Mailserver des Auftraggebers (OE-03) |
+| ClamAV in Tests ohne aktuelle Signaturen; Signaturaktualisierung (freshclam) nicht getestet | Prüfung in der Zielumgebung (OE-13) |
+| Portal-Lasttest (NF-01) | Phase 6 |
+| Reale Tests (R) gegen AD und Mailserver des Auftraggebers | abhängig von OE-24 und OE-03 |

@@ -69,7 +69,7 @@ def update_template(
         raise not_found()
     if t.version != body.version:
         raise conflict()
-    templates.validate_template(body.subject, body.body_text, t.required_placeholders)
+    templates.validate_template(body.subject, body.body_text, t.required_placeholders, t.audience)
     t.subject, t.body_text, t.updated_by = body.subject.strip(), body.body_text, actor.user.id
     db.flush()
     audit.record(

@@ -42,13 +42,23 @@ def placeholders_in(text: str) -> set[str]:
     return {m.group(1) for m in _PATTERN.finditer(text)}
 
 
-def validate_template(subject: str, body: str, required: list[str]) -> None:
+# Platzhalter, die nur in internen Nachrichten zulässig sind (keine internen Links an Bewerbende).
+INTERNAL_ONLY = frozenset({"link"})
+
+
+def validate_template(subject: str, body: str, required: list[str], audience: str) -> None:
     used = placeholders_in(subject) | placeholders_in(body)
     unknown = sorted(p for p in used if p not in PLACEHOLDERS)
     if unknown:
         raise bad_request(
             "Unbekannte Platzhalter: " + ", ".join("{{" + p + "}}" for p in unknown),
             {"body_text": "Unbekannte Platzhalter"},
+        )
+    internal = sorted(used & INTERNAL_ONLY) if audience != "intern" else []
+    if internal:
+        raise bad_request(
+            "Nur in internen Nachrichten zulässig: " + ", ".join("{{" + p + "}}" for p in internal),
+            {"body_text": "Platzhalter nur intern zulässig"},
         )
     missing = sorted(set(required) - used)
     if missing:

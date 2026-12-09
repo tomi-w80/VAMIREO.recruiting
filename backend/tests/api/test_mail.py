@@ -223,6 +223,13 @@ def test_template_editing_rules(db, client_factory):
         url, json={"version": t["version"], "subject": t["subject"], "body_text": "Hallo {{vorname}}, danke."}
     )
     assert r.status_code == 400 and "Pflichtplatzhalter" in r.json()["message"]
+    # Interne Links gehören nie in Nachrichten an Bewerbende.
+    r = s.client.put(
+        url, json={"version": t["version"], "subject": t["subject"], "body_text": t["body_text"] + "\n{{link}}"}
+    )
+    assert r.status_code == 400 and "Nur in internen Nachrichten" in r.json()["message"]
+    internal = next(t for t in catalog["templates"] if t["audience"] == "intern")
+    assert "{{link}}" in internal["body_text"] or "{{ link }}" in internal["body_text"]
     body = t["body_text"].replace("vielen Dank", "herzlichen Dank")
     r = s.client.put(url, json={"version": t["version"], "subject": t["subject"], "body_text": body})
     assert r.status_code == 200 and r.json()["version"] == t["version"] + 1

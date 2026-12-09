@@ -5,6 +5,53 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.2.0] – 2026-12-09
+
+Phase 2: Bewerbungseingang. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachweise wurden als Simulation erbracht (Mailpit, SMTP-Testserver, Samba-Testcontainer); die realen Tests und die Abnahme durch den Auftraggeber stehen aus (siehe `docs/TESTREPORT.md`).
+
+### Hinzugefügt
+
+- **Stellen:**
+  - Anlegen, Bearbeiten, Duplizieren; Status Entwurf, Geplant, Veröffentlicht, Deaktiviert, Abgelaufen, Archiviert.
+  - Zeitgesteuerte Veröffentlichung, automatischer Ablauf nach der Bewerbungsfrist und Deaktivierung zum Veröffentlichungsende.
+  - Öffentlicher Link und QR-Code (SVG) je Stelle; Stellennummern `ST-JJJJ-NNNN`.
+- **Bewerberportal** unter `/karriere/`:
+  - Stellenliste mit Suche und Ortsfilter, Stellenseite, Bewerbungsformular, Initiativbewerbung (abschaltbar, standardmäßig aus).
+  - Mobil bedienbar; Barrierefreiheit nach WCAG 2.2 AA automatisiert mit axe geprüft, Bedienung vollständig per Tastatur.
+  - Fehlerübersicht mit Sprungmarken; Bestätigungsseite mit Bewerbungsnummer `BW-JJJJ-NNNNNN`.
+  - Spam-Schutz ohne externe Dienste: verstecktes Feld, signiertes Formular-Token mit Mindestausfüllzeit, Anfragebegrenzung im Proxy.
+  - Schutz vor Doppelabsendung über einen Absendeschlüssel.
+- **Unterlagen:**
+  - Upload mit Prüfung des Dateityps am Inhalt (PDF, DOCX, JPEG, PNG), Grenzen für Dateigröße, Gesamtgröße und Anzahl.
+  - Virenprüfung mit ClamAV (neuer Container), Quarantäne, Abruf nur geprüfter Dateien mit Recht und Audit-Eintrag.
+  - Automatische Bereinigung nicht abgesendeter Uploads.
+- **E-Mail:**
+  - SMTP-Konfiguration in der Oberfläche mit STARTTLS, TLS oder ausdrücklich bestätigtem internem Relay, eigener CA, verschlüsselt gespeichertem Passwort und Testversand.
+  - Transaktionale Outbox mit gestaffelten Wiederholungen; fehlgeschlagene Nachrichten sichtbar und erneut einreihbar.
+  - Bearbeitbare, versionierte Vorlagen: Eingangsbestätigung, Eingangsbestätigung Initiativbewerbung, interne Eingangsbenachrichtigung.
+- **Eingang (Übergang T01 in `app/workflow`):** Nummer, Status „Neu eingegangen“, Statushistorie, Aufgabe „Eingang prüfen“ mit Frist in Werktagen, Benachrichtigung der zuständigen Personalabteilung, Audit-Eintrag – alles in einer Transaktion.
+- **Manuelle Erfassung** mit Herkunft, Eingangsdatum, Uploads und wählbarer Eingangsbestätigung; E-Mail-Adresse optional.
+- **Arbeitsbereich:** Bewerbungsliste mit Suche und Fristmarkierung, Bewerbungsdetail mit Unterlagen, E-Mails und Statusverlauf; Aufgaben und Benachrichtigungen auf der Startseite.
+- **Konfiguration:** Zusatzfelder des Bewerbungsformulars, versionierte Datenschutzhinweise für Portal und manuelle Erfassung (mit Kennzeichnung als nicht freigegebener Entwurf), neue Einstellungen für öffentliche Adresse, Uploads, Initiativbewerbungen und Bearbeitungsfrist.
+- **Tests und Betrieb:**
+  - E2E-Job in der CI mit vollständigem Compose-Stack, Test-AD und Mailpit; LDAP-Anmeldung im Browser.
+  - Test für abgelaufene LDAP-Serverzertifikate (AT-56).
+  - Skript `scripts/check-parallel.sh` für den Parallelbetrieb neben anderen Projekten (AT-35).
+- **Dokumentation:** `docs/BENUTZERHANDBUCH.md`; Installation, Administration, Architektur, Datenmodell, Testplan und Testreport fortgeschrieben.
+
+### Geändert
+
+- Stellenbeschreibungen sind reiner Text statt Markdown (keine HTML-Verarbeitung, siehe `docs/ARCHITEKTUR.md` §16.6).
+- `/` leitet auf das Bewerberportal `/karriere/` weiter; die interne Oberfläche bleibt unter `/app/`.
+- Design-Umschalter zeigt seine Funktion als sichtbaren Text („Helles Design“ / „Dunkles Design“).
+- Sichtbarer Fokus auch in Datumsfeldern; Links in Fehlermeldungen kontrastreicher; Mindestgröße für Listenlinks.
+
+### Behoben
+
+- CI: Das Test-AD startete wegen fremder Dateirechte am TLS-Schlüssel nicht, die LDAP-Integrationstests wurden dadurch übersprungen. LDAP- und ClamAV-Tests sind in der CI jetzt Pflicht. Der Testreport 0.1.0 wird dazu in `docs/TESTREPORT.md` §7 korrigiert.
+- Volume für Unterlagen war für den Anwendungsbenutzer nicht beschreibbar.
+- Vorlagen an Bewerbende konnten den internen Platzhalter `{{link}}` enthalten (wurde leer ersetzt); er wird jetzt beim Speichern abgewiesen.
+
 ## [0.1.0] – 2026-12-09
 
 Phase 1: technische Basis, Authentifizierung, Rollen. **Nicht produktionsbereit.** LDAP-Nachweise wurden als Simulation gegen einen Samba-Testcontainer erbracht; die realen Tests und die Abnahme durch den Auftraggeber stehen aus (siehe `docs/TESTREPORT.md`).
