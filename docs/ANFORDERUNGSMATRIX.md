@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Dokumentstatus | Entwurf (Planungsphase gemäß Pflichtenheft §33, Punkt 5) |
+| Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Implementierungsstand | **Keine Anforderung ist bisher umgesetzt oder getestet.** Alle Einträge haben den Status „offen“. |
+| Implementierungsstand | Version 0.1.0 (Phase 1). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -12,7 +12,7 @@
 - **Aufgabe:** Entwicklungsaufgabe aus `ENTWICKLUNGSPLAN.md`.
 - **Tests:** `AT-xx` = verbindlicher Abnahmetest (§30). `ZT-<ID>` = ergänzender Test zur jeweiligen Teilanforderung (z. B. `ZT-AUTH-01.15`). Er wird in `TESTPLAN.md` ausformuliert und ist bei Testebene A/I/U/E automatisiert.
 - **Ebene:** U = Unit, I = Integration (echte Dienste), A = API, E = End-to-End (Playwright), L = Last, M = manuell / Review, R = reale Infrastruktur des Auftraggebers.
-- **Status:** offen · in Arbeit · umgesetzt · getestet (bestanden) · Abweichung.
+- **Status:** offen · in Arbeit · umgesetzt (ohne vollständigen automatisierten Nachweis) · getestet (bestanden) · getestet (bestanden, Simulation) · Abweichung.
 
 ## 1. Anforderungen → Aufgaben → Tests
 
@@ -20,89 +20,89 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| ARCH-01.1 | Eigenständiges Git-Repository und eigene Compose-Umgebung | P1-01, P1-02 | AT-33 | I, M | offen |
-| ARCH-01.2 | Eigene Datenbank, Migrationen, persistente Volumes, projektspezifische Netzwerke | P1-02, P1-04 | AT-33, ZT-ARCH-01.2 | I | offen |
-| ARCH-01.3 | Eigene Benutzerprofile, Rollenverwaltung, Administration, Konfiguration | P1-13, P1-14, P1-17 | AT-50, AT-38 | I | offen |
+| ARCH-01.1 | Eigenständiges Git-Repository und eigene Compose-Umgebung | P1-01, P1-02 | AT-33 | I, M | umgesetzt (AT-33 teilweise) |
+| ARCH-01.2 | Eigene Datenbank, Migrationen, persistente Volumes, projektspezifische Netzwerke | P1-02, P1-04 | AT-33, ZT-ARCH-01.2 | I | umgesetzt |
+| ARCH-01.3 | Eigene Benutzerprofile, Rollenverwaltung, Administration, Konfiguration | P1-13, P1-14, P1-17 | AT-50, AT-38 | I | getestet (bestanden) |
 | ARCH-01.4 | Eigene Backup-, Restore- und Updateprozesse | P6-04, P6-05 | AT-25, AT-30 | I, R | offen |
-| ARCH-01.5 | Unabhängige Installation, Aktualisierung, Start, Stopp, Deinstallation | P1-02 | AT-33, AT-35, ZT-ARCH-01.5 | I, R | offen |
-| ARCH-01.6 | Keine gemeinsame DB, kein gemeinsames Backend, keine zwingende Schnittstelle zu anderen VAMIREO-Anwendungen | P1-02 | AT-34, AT-55 | M, R | offen |
+| ARCH-01.5 | Unabhängige Installation, Aktualisierung, Start, Stopp, Deinstallation | P1-02 | AT-33, AT-35, ZT-ARCH-01.5 | I, R | in Arbeit (Installation, Start, Stopp; Update/Deinstallation Phase 6) |
+| ARCH-01.6 | Keine gemeinsame DB, kein gemeinsames Backend, keine zwingende Schnittstelle zu anderen VAMIREO-Anwendungen | P1-02 | AT-34, AT-55 | M, R | umgesetzt (Nachweis R ausstehend) |
 
 ### UI-01 – Corporate Design (§3)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| UI-01.1 | Produktname „VAMIREO.recruiting“ | P1-17 | ZT-UI-01.1 | E | offen |
+| UI-01.1 | Produktname „VAMIREO.recruiting“ | P1-17 | ZT-UI-01.1 | E | umgesetzt |
 | UI-01.2 | Orientierung an VAMIREO.erp/doku (Navigation, Typografie, Symbolik, Bedienelemente) | P1-17, P6-07 | AT-37 | M | offen |
-| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | offen |
-| UI-01.4 | Bereitgestelltes Original-Logo unverändert verwenden | P1-17 | AT-36 (inkl. Prüfsummenvergleich) | M, U | offen |
-| UI-01.5 | Konfigurierbares Logo und Farbschema; heller und dunkler Modus | P1-17 | ZT-UI-01.5 | E | offen |
-| UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | offen |
-| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | offen |
-| UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | offen |
-| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | offen |
-| UI-01.10 | Fehlende Designreferenzen dokumentieren; kein Ersatzlogo erfinden | P0-06 | OE-04 (Review) | M | offen |
+| UI-01.3 | Primärfarbe `#0069b4`; weitere Farben gemäß Referenzen | P1-17 | AT-37, ZT-UI-01.3 | U, M | umgesetzt (Tokens vorläufig, OE-04) |
+| UI-01.4 | Bereitgestelltes Original-Logo unverändert verwenden | P1-17 | AT-36 (inkl. Prüfsummenvergleich) | M, U | getestet (bestanden) (Prüfsumme); optische Prüfung offen |
+| UI-01.5 | Konfigurierbares Logo und Farbschema; heller und dunkler Modus | P1-17 | ZT-UI-01.5 | E | getestet (bestanden) |
+| UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | in Arbeit (interne Oberfläche; Portal Phase 2) |
+| UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | in Arbeit |
+| UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | in Arbeit |
+| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | in Arbeit (axe-Prüfung Phase 2) |
+| UI-01.10 | Fehlende Designreferenzen dokumentieren; kein Ersatzlogo erfinden | P0-06 | OE-04 (Review) | M | umgesetzt (OE-04) |
 
 ### TA – Technische Architektur (§4)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| TA-01 | Technologie-Stack wie vorgeschlagen, Abweichungen begründet | P1-01 | Review `ARCHITEKTUR.md` §2 | M | offen |
-| TA-02 | Betrieb hinter externem Reverse-Proxy | P1-02 | ZT-TA-02 | I | offen |
-| TA-03 | Keine zwingenden Abhängigkeiten von externen Cloud-Diensten | alle | ZT-TA-03 (Betrieb ohne Internet, Netzwerkisolationstest) | I | offen |
-| TA-04 | Öffentliche und interne Schnittstellen logisch und durch serverseitige Kontrollen getrennt | P1-03 | AT-10, ZT-TA-04 | A | offen |
-| TA-05 | REST/OpenAPI-Dokumentation | P1-03 | ZT-TA-05 | A | offen |
+| TA-01 | Technologie-Stack wie vorgeschlagen, Abweichungen begründet | P1-01 | Review `ARCHITEKTUR.md` §2 | M | umgesetzt (Abweichungen: ARCHITEKTUR.md §16) |
+| TA-02 | Betrieb hinter externem Reverse-Proxy | P1-02 | ZT-TA-02 | I | umgesetzt |
+| TA-03 | Keine zwingenden Abhängigkeiten von externen Cloud-Diensten | alle | ZT-TA-03 (Betrieb ohne Internet, Netzwerkisolationstest) | I | umgesetzt |
+| TA-04 | Öffentliche und interne Schnittstellen logisch und durch serverseitige Kontrollen getrennt | P1-03 | AT-10, ZT-TA-04 | A | getestet (bestanden) |
+| TA-05 | REST/OpenAPI-Dokumentation | P1-03 | ZT-TA-05 | A | umgesetzt (geschützt, standardmäßig aus) |
 
 ### AUTH-01 – LDAP/AD und lokale Konten (§5.1–5.3, 5.5, 5.6)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | offen |
-| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | offen |
-| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | offen |
-| AUTH-01.4 | Attributzuordnung: Benutzername, Verzeichnis-ID, Vorname, Nachname, E-Mail | P1-10, P1-11 | AT-49, AT-58 | I | offen |
-| AUTH-01.5 | Verbindungstest, Test Benutzerauthentifizierung, Test Gruppenzugehörigkeit | P1-10 | AT-46, ZT-AUTH-01.5 | I, E | offen |
-| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | offen |
-| AUTH-01.7 | LDAP-Konfigurationsänderung ohne Neubau/Neustart wirksam | P1-05, P1-10 | AT-54 | I | offen |
-| AUTH-01.8 | Geheimnisse geschützt; nie im Klartext in UI, Logs, Quellcode | P1-05 | ZT-AUTH-01.8 | A, I | offen |
-| AUTH-01.9 | Gruppenmitgliedschaft ist Voraussetzung, verleiht aber keine fachlichen Rechte | P1-11 | AT-48, AT-49 | I | offen |
-| AUTH-01.10 | Keine weiteren AD-Gruppen bzw. AD-basierte Rollenzuordnung | P1-11 | AT-50 | I | offen |
-| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | offen |
-| AUTH-01.12 | Automatische Profilanlage bei erster Anmeldung über stabile Verzeichnis-ID | P1-11 | AT-49 | I | offen |
-| AUTH-01.13 | Übernahme und Aktualisierung von Vorname, Nachname, Benutzername, E-Mail | P1-11 | AT-58, ZT-AUTH-01.13 | I | offen |
-| AUTH-01.14 | Neue LDAP-Benutzer ohne fachliche Rechte; Freischaltung durch Administrator | P1-11, P1-14 | AT-49 | I | offen |
-| AUTH-01.15 | Keine Speicherung von AD-Passwörtern | P1-11 | ZT-AUTH-01.15 (DB- und Log-Durchsuchung nach Testpasswort) | I | offen |
-| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | offen |
-| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | offen |
-| AUTH-01.18 | AD nicht verifizierbar → keine neue LDAP-Anmeldung; bestehende Sitzungen nach Intervall sperren bis Bestätigung | P1-12 | AT-53, ZT-AUTH-01.18 | I | offen |
-| AUTH-01.19 | Intern entzogene Rechte wirken bei nächster serverseitiger Anfrage | P1-13 | AT-59 | A | offen |
-| AUTH-01.20 | LDAP-Sync überschreibt keine internen Rollen, Org-Einheiten, Rechte | P1-11 | AT-58 | I | offen |
-| AUTH-01.21 | Lokale Konten ausdrücklich anlegbar | P1-07, P1-14 | AT-38 | I, E | offen |
-| AUTH-01.22 | Mindestens ein lokales Administratorkonto unabhängig vom Verzeichnisdienst | P1-07 | AT-53, ZT-AUTH-01.22 (letzter Admin nicht deaktivierbar) | I | offen |
-| AUTH-01.23 | Gleiche Rollen-/Rechteprüfung für lokale Benutzer | P1-13 | AT-38 | A | offen |
-| AUTH-01.24 | Kein automatischer Rückfall auf lokale Authentifizierung; eindeutige Trennung der Kontotypen | P1-08, P1-11 | ZT-AUTH-01.24 | A | offen |
-| AUTH-01.25 | Unabhängig von VAMIREO.erp/doku | P1-02 | AT-55 | R | offen |
-| AUTH-01.26 | Abnahme Phase 1 mit AT-18, 19, 38, 42, 46–61 | P1-18, P1-19 | siehe Spalte | – | offen |
+| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.4 | Attributzuordnung: Benutzername, Verzeichnis-ID, Vorname, Nachname, E-Mail | P1-10, P1-11 | AT-49, AT-58 | I | getestet (bestanden, Simulation) |
+| AUTH-01.5 | Verbindungstest, Test Benutzerauthentifizierung, Test Gruppenzugehörigkeit | P1-10 | AT-46, ZT-AUTH-01.5 | I, E | getestet (bestanden, Simulation) |
+| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation); abgelaufenes Zertifikat noch nicht getestet |
+| AUTH-01.7 | LDAP-Konfigurationsänderung ohne Neubau/Neustart wirksam | P1-05, P1-10 | AT-54 | I | getestet (bestanden, Simulation) |
+| AUTH-01.8 | Geheimnisse geschützt; nie im Klartext in UI, Logs, Quellcode | P1-05 | ZT-AUTH-01.8 | A, I | getestet (bestanden) |
+| AUTH-01.9 | Gruppenmitgliedschaft ist Voraussetzung, verleiht aber keine fachlichen Rechte | P1-11 | AT-48, AT-49 | I | getestet (bestanden, Simulation) |
+| AUTH-01.10 | Keine weiteren AD-Gruppen bzw. AD-basierte Rollenzuordnung | P1-11 | AT-50 | I | getestet (bestanden, Simulation) |
+| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) (API-Ebene) |
+| AUTH-01.12 | Automatische Profilanlage bei erster Anmeldung über stabile Verzeichnis-ID | P1-11 | AT-49 | I | getestet (bestanden, Simulation) |
+| AUTH-01.13 | Übernahme und Aktualisierung von Vorname, Nachname, Benutzername, E-Mail | P1-11 | AT-58, ZT-AUTH-01.13 | I | getestet (bestanden, Simulation) |
+| AUTH-01.14 | Neue LDAP-Benutzer ohne fachliche Rechte; Freischaltung durch Administrator | P1-11, P1-14 | AT-49 | I | getestet (bestanden, Simulation) |
+| AUTH-01.15 | Keine Speicherung von AD-Passwörtern | P1-11 | ZT-AUTH-01.15 (DB- und Log-Durchsuchung nach Testpasswort) | I | umgesetzt (ZT-AUTH-01.15 ausstehend) |
+| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.18 | AD nicht verifizierbar → keine neue LDAP-Anmeldung; bestehende Sitzungen nach Intervall sperren bis Bestätigung | P1-12 | AT-53, ZT-AUTH-01.18 | I | getestet (bestanden, Simulation) |
+| AUTH-01.19 | Intern entzogene Rechte wirken bei nächster serverseitiger Anfrage | P1-13 | AT-59 | A | getestet (bestanden) |
+| AUTH-01.20 | LDAP-Sync überschreibt keine internen Rollen, Org-Einheiten, Rechte | P1-11 | AT-58 | I | getestet (bestanden, Simulation) |
+| AUTH-01.21 | Lokale Konten ausdrücklich anlegbar | P1-07, P1-14 | AT-38 | I, E | getestet (bestanden) |
+| AUTH-01.22 | Mindestens ein lokales Administratorkonto unabhängig vom Verzeichnisdienst | P1-07 | AT-53, ZT-AUTH-01.22 (letzter Admin nicht deaktivierbar) | I | getestet (bestanden) |
+| AUTH-01.23 | Gleiche Rollen-/Rechteprüfung für lokale Benutzer | P1-13 | AT-38 | A | getestet (bestanden) |
+| AUTH-01.24 | Kein automatischer Rückfall auf lokale Authentifizierung; eindeutige Trennung der Kontotypen | P1-08, P1-11 | ZT-AUTH-01.24 | A | getestet (bestanden) |
+| AUTH-01.25 | Unabhängig von VAMIREO.erp/doku | P1-02 | AT-55 | R | teilweise getestet (Simulation); R ausstehend |
+| AUTH-01.26 | Abnahme Phase 1 mit AT-18, 19, 38, 42, 46–61 | P1-18, P1-19 | siehe Spalte | – | in Arbeit (reale Tests ausstehend, OE-24) |
 
 ### AUTH-02 – Interne Rollen und Berechtigungen (§5.4)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AUTH-02.1 | Sieben Standardrollen | P1-13 | AT-50, ZT-AUTH-02.1 | A | offen |
-| AUTH-02.2 | Individuelle Rollen mit konfigurierbaren Einzelrechten | P1-13 | ZT-AUTH-02.2 | A, E | offen |
-| AUTH-02.3 | Mehrere Rollen je Benutzer, mehrere Einrichtungen/Fachbereiche, Stellvertretungen | P1-13 | AT-57, ZT-AUTH-02.3 | A | offen |
-| AUTH-02.4 | Rollenvergabe, Änderung, Entzug protokolliert | P1-06, P1-14 | ZT-AUTH-02.4 | I | offen |
-| AUTH-02.5 | Interne Deaktivierung mit Vorrang vor AD-Gruppe | P1-14 | AT-61 | I | offen |
-| AUTH-02.6 | Serverseitige, objektbezogene Prüfung; kein Zugriff durch URL-/API-Manipulation | P1-13 | AT-10, AT-27, AT-44, AT-60, ZT-AUTH-02.6 (jeder Endpunkt hat Policy) | A | offen |
-| AUTH-02.7 | Technischer Administrator ohne fachliche Rolle sieht keine Bewerberdaten | P1-13 | AT-42 | A | offen |
+| AUTH-02.1 | Sieben Standardrollen | P1-13 | AT-50, ZT-AUTH-02.1 | A | getestet (bestanden) |
+| AUTH-02.2 | Individuelle Rollen mit konfigurierbaren Einzelrechten | P1-13 | ZT-AUTH-02.2 | A, E | getestet (bestanden) |
+| AUTH-02.3 | Mehrere Rollen je Benutzer, mehrere Einrichtungen/Fachbereiche, Stellvertretungen | P1-13 | AT-57, ZT-AUTH-02.3 | A | getestet (bestanden) |
+| AUTH-02.4 | Rollenvergabe, Änderung, Entzug protokolliert | P1-06, P1-14 | ZT-AUTH-02.4 | I | getestet (bestanden) |
+| AUTH-02.5 | Interne Deaktivierung mit Vorrang vor AD-Gruppe | P1-14 | AT-61 | I | getestet (bestanden) |
+| AUTH-02.6 | Serverseitige, objektbezogene Prüfung; kein Zugriff durch URL-/API-Manipulation | P1-13 | AT-10, AT-27, AT-44, AT-60, ZT-AUTH-02.6 (jeder Endpunkt hat Policy) | A | getestet (bestanden) (Basis; fachliche Endpunkte folgen) |
+| AUTH-02.7 | Technischer Administrator ohne fachliche Rolle sieht keine Bewerberdaten | P1-13 | AT-42 | A | getestet (bestanden) |
 
 ### ORG-01 – Organisationsstruktur (§6)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| ORG-01.1 | Gesellschaften, Standorte, Einrichtungen, Fachbereiche, Abteilungen, Verantwortliche, Stellvertreter verwaltbar | P1-15 | ZT-ORG-01.1 | A, E | offen |
-| ORG-01.2 | Mitarbeitende mehreren Einheiten zuordenbar | P1-15 | ZT-ORG-01.2 | A | offen |
-| ORG-01.3 | Je Fachbereich mindestens ein zuständiger Mitarbeiter festlegbar | P1-15 | ZT-ORG-01.3 | A | offen |
-| ORG-01.4 | Zuständigkeiten bestimmen den fachlichen Zugriff zusätzlich zu den Rollen | P1-13 | AT-09, AT-57 | A | offen |
+| ORG-01.1 | Gesellschaften, Standorte, Einrichtungen, Fachbereiche, Abteilungen, Verantwortliche, Stellvertreter verwaltbar | P1-15 | ZT-ORG-01.1 | A, E | umgesetzt |
+| ORG-01.2 | Mitarbeitende mehreren Einheiten zuordenbar | P1-15 | ZT-ORG-01.2 | A | umgesetzt |
+| ORG-01.3 | Je Fachbereich mindestens ein zuständiger Mitarbeiter festlegbar | P1-15 | ZT-ORG-01.3 | A | getestet (bestanden) |
+| ORG-01.4 | Zuständigkeiten bestimmen den fachlichen Zugriff zusätzlich zu den Rollen | P1-13 | AT-09, AT-57 | A | getestet (bestanden) (Basis) |
 
 ### ST-01 – Stellenmanagement (§7)
 
@@ -240,9 +240,9 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AD-01.1 | Administration für alle in §23 genannten Bereiche | P1-17, P2-03, P2-07, P3-08, P4-01, P5-04 | ZT-AD-01.1 (Checkliste) | E, M | offen |
-| AD-01.2 | Kritische Einstellungen besonders geschützt, Änderungen protokolliert | P1-05, P1-06 | ZT-AD-01.2 | A | offen |
-| AD-01.3 | Passwörter und Zugangsdaten nie im Klartext | P1-05 | AT-43, ZT-AUTH-01.8 | A | offen |
+| AD-01.1 | Administration für alle in §23 genannten Bereiche | P1-17, P2-03, P2-07, P3-08, P4-01, P5-04 | ZT-AD-01.1 (Checkliste) | E, M | in Arbeit (Benutzer, Rollen, Organisation, LDAP, Einstellungen, Protokoll, System) |
+| AD-01.2 | Kritische Einstellungen besonders geschützt, Änderungen protokolliert | P1-05, P1-06 | ZT-AD-01.2 | A | getestet (bestanden) |
+| AD-01.3 | Passwörter und Zugangsdaten nie im Klartext | P1-05 | AT-43, ZT-AUTH-01.8 | A | getestet (bestanden) (LDAP; SMTP Phase 2) |
 
 ### DS-01, DS-02 – Datenschutz (§24)
 
@@ -257,26 +257,26 @@
 | DS-02.1 | Auskunft, Export, Berichtigung, Löschung, Einschränkung, Widerruf | P5-05 | ZT-DS-02.1 | A, E | offen |
 | DS-02.2 | Exporte besonders geschützt | P5-05 | ZT-DS-02.2 | A | offen |
 | DS-02.3 | Versionierte Datenschutzhinweise im Portal | P2-04 | ZT-DS-02.3 | A | offen |
-| DS-02.4 | Keine Übermittlung an externe KI; keine automatisierte Bewertung/Auswahl/Ablehnung | alle | ZT-DS-02.4 (Code-Review, Netzwerkisolation) | M | offen |
-| DS-02.5 | Nur fiktive Daten in Entwicklung und Test | alle | ZT-DS-02.5 (Review der Fixtures) | M | offen |
+| DS-02.4 | Keine Übermittlung an externe KI; keine automatisierte Bewertung/Auswahl/Ablehnung | alle | ZT-DS-02.4 (Code-Review, Netzwerkisolation) | M | umgesetzt (keine externen Dienste) |
+| DS-02.5 | Nur fiktive Daten in Entwicklung und Test | alle | ZT-DS-02.5 (Review der Fixtures) | M | getestet (bestanden) |
 
 ### SI-01, SI-02 – Sicherheit und Protokollierung (§25, §26)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| SI-01.1 | HTTPS, verschlüsselte LDAP-Verbindung mit Zertifikatsprüfung, sichere SMTP-Konfiguration | P1-02, P1-10, P2-07 | AT-46, AT-56, ZT-SI-01.1 | I | offen |
-| SI-01.2 | Mehr-Faktor-Authentifizierung | P1-09 | ZT-SI-01.2 | A, E | offen |
-| SI-01.3 | Serverseitige Zugriffskontrolle auf alle Objekte und Dokumente; standardmäßig keine Rechte | P1-13 | AT-10, AT-60 | A | offen |
-| SI-01.4 | Schutz gegen SQL-Injection, XSS, CSRF; Rate-Limiting; Spam-Schutz ohne externen Dienst | P1-03, P1-08, P2-06 | ZT-SI-01.4, P6-02 (ZAP) | A, I | offen |
-| SI-01.5 | Argon2id, sichere Sitzungen, automatischer Sitzungsablauf | P1-07, P1-08 | ZT-SI-01.5 | U, A | offen |
+| SI-01.1 | HTTPS, verschlüsselte LDAP-Verbindung mit Zertifikatsprüfung, sichere SMTP-Konfiguration | P1-02, P1-10, P2-07 | AT-46, AT-56, ZT-SI-01.1 | I | in Arbeit (LDAP getestet; HTTPS am externen Proxy; SMTP Phase 2) |
+| SI-01.2 | Mehr-Faktor-Authentifizierung | P1-09 | ZT-SI-01.2 | A, E | getestet (bestanden) |
+| SI-01.3 | Serverseitige Zugriffskontrolle auf alle Objekte und Dokumente; standardmäßig keine Rechte | P1-13 | AT-10, AT-60 | A | getestet (bestanden) |
+| SI-01.4 | Schutz gegen SQL-Injection, XSS, CSRF; Rate-Limiting; Spam-Schutz ohne externen Dienst | P1-03, P1-08, P2-06 | ZT-SI-01.4, P6-02 (ZAP) | A, I | in Arbeit (CSRF, Rate-Limits, Sperre umgesetzt; Spam-Schutz Phase 2, ZAP Phase 6) |
+| SI-01.5 | Argon2id, sichere Sitzungen, automatischer Sitzungsablauf | P1-07, P1-08 | ZT-SI-01.5 | U, A | getestet (bestanden) |
 | SI-01.6 | Automatische Schadsoftwareprüfung; keine öffentlich zugänglichen Unterlagen | P2-05 | AT-04, AT-44 | I | offen |
-| SI-01.7 | Verschlüsselte Backups; keine Secrets im Code; keine Bewerberdaten in Fehlerprotokollen | P1-01, P1-03, P6-04 | ZT-SI-01.7 (Secret-Scan, Log-Prüfung) | I | offen |
-| SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | offen |
-| SI-01.9 | API-Doku und Verwaltungsendpunkte nicht ungeschützt | P1-03 | ZT-SI-01.9 | A | offen |
-| SI-02.1 | Protokollierung aller in §26 genannten Ereignisse | P1-06 + jeweilige Aufgaben | ZT-SI-02.1 (je Ereignistyp) | A | offen |
-| SI-02.2 | Akteur, Zeitpunkt, Aktion, Referenz; keine unnötigen sensiblen Inhalte | P1-06 | ZT-SI-02.2 | U | offen |
-| SI-02.3 | Schutz gegen unberechtigte Veränderung | P1-06 | ZT-SI-02.3 (Hash-Kette, DB-Rechte) | I | offen |
-| SI-02.4 | Eigenes Berechtigungs- und Löschkonzept für Protokolle | P1-06, P5-06 | ZT-SI-02.4 | A | offen |
+| SI-01.7 | Verschlüsselte Backups; keine Secrets im Code; keine Bewerberdaten in Fehlerprotokollen | P1-01, P1-03, P6-04 | ZT-SI-01.7 (Secret-Scan, Log-Prüfung) | I | in Arbeit (keine Secrets im Code, keine Bewerberdaten in Logs; Backups Phase 6) |
+| SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | umgesetzt (pip-audit, npm audit ausgeführt; Trivy-Lauf ausstehend) |
+| SI-01.9 | API-Doku und Verwaltungsendpunkte nicht ungeschützt | P1-03 | ZT-SI-01.9 | A | getestet (bestanden) |
+| SI-02.1 | Protokollierung aller in §26 genannten Ereignisse | P1-06 + jeweilige Aufgaben | ZT-SI-02.1 (je Ereignistyp) | A | in Arbeit (Ereignisse aus Phase 1) |
+| SI-02.2 | Akteur, Zeitpunkt, Aktion, Referenz; keine unnötigen sensiblen Inhalte | P1-06 | ZT-SI-02.2 | U | umgesetzt |
+| SI-02.3 | Schutz gegen unberechtigte Veränderung | P1-06 | ZT-SI-02.3 (Hash-Kette, DB-Rechte) | I | getestet (bestanden) |
+| SI-02.4 | Eigenes Berechtigungs- und Löschkonzept für Protokolle | P1-06, P5-06 | ZT-SI-02.4 | A | in Arbeit (Leserecht; Aufbewahrung Phase 5) |
 
 ### BET-01 – Beteiligung und Freigaben (§27)
 
@@ -301,33 +301,33 @@
 | NF-09 | Wiedervorlagenprüfung mindestens stündlich | P3-07 | AT-14 | I | offen |
 | NF-10 | WCAG 2.2 AA für das öffentliche Portal | P2-02 | AT-41, ZT-NF-10 (axe + manuelle Prüfung) | E, M | offen |
 | NF-11 | Keine Abhängigkeit von anderen VAMIREO-Projekten | P1-02 | AT-33, AT-34, AT-35 | R | offen |
-| NF-12 | Zeitzone Europe/Berlin; eindeutige interne Zeitspeicherung (§28 Text) | P1-04 | ZT-NF-12 (Sommer-/Winterzeit, Jahreswechsel) | U | offen |
+| NF-12 | Zeitzone Europe/Berlin; eindeutige interne Zeitspeicherung (§28 Text) | P1-04 | ZT-NF-12 (Sommer-/Winterzeit, Jahreswechsel) | U | getestet (bestanden) |
 | NF-13 | Referenzumgebung, Testdatenumfang, typische Seitenaufrufe vor Leistungsabnahme dokumentiert (§28 Text) | P6-03 | Review | M | offen |
 
 ### DEP-01 – Docker-Bereitstellung (§29)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| DEP-01.1 | Compose mit Frontend, Backend, PostgreSQL, Redis, Worker, Scheduler, ClamAV | P1-02 | AT-33 | I | offen |
-| DEP-01.2 | Projektspezifische Netzwerke und Volumes; keine Namens-/Portkonflikte | P1-02 | AT-35, ZT-DEP-01.2 | I | offen |
-| DEP-01.3 | Persistente Volumes, Healthchecks, Neustartregeln, konfigurierbare Ports und Ressourcenlimits | P1-02 | ZT-DEP-01.3 | I | offen |
-| DEP-01.4 | Migrationen, zentrale Konfiguration, `.env.example`, getrennte Dev-/Prod-Konfiguration | P1-02, P1-04 | AT-30, ZT-DEP-01.4 | I | offen |
+| DEP-01.1 | Compose mit Frontend, Backend, PostgreSQL, Redis, Worker, Scheduler, ClamAV | P1-02 | AT-33 | I | in Arbeit (ohne ClamAV, Phase 2) |
+| DEP-01.2 | Projektspezifische Netzwerke und Volumes; keine Namens-/Portkonflikte | P1-02 | AT-35, ZT-DEP-01.2 | I | umgesetzt (AT-35 offen) |
+| DEP-01.3 | Persistente Volumes, Healthchecks, Neustartregeln, konfigurierbare Ports und Ressourcenlimits | P1-02 | ZT-DEP-01.3 | I | umgesetzt |
+| DEP-01.4 | Migrationen, zentrale Konfiguration, `.env.example`, getrennte Dev-/Prod-Konfiguration | P1-02, P1-04 | AT-30, ZT-DEP-01.4 | I | umgesetzt |
 | DEP-01.5 | Backup-/Restore-Skripte, dokumentierter Updateprozess | P6-04, P6-05 | AT-25, AT-30 | I, R | offen |
-| DEP-01.6 | Datenbank und interne Dienste standardmäßig nicht öffentlich erreichbar | P1-02 | ZT-DEP-01.6 (Portscan) | I | offen |
-| DEP-01.7 | Keine Produktiv-Secrets in Beispieldateien | P1-02 | ZT-DEP-01.7 (Secret-Scan) | I | offen |
+| DEP-01.6 | Datenbank und interne Dienste standardmäßig nicht öffentlich erreichbar | P1-02 | ZT-DEP-01.6 (Portscan) | I | umgesetzt (ZT-Portscan ausstehend) |
+| DEP-01.7 | Keine Produktiv-Secrets in Beispieldateien | P1-02 | ZT-DEP-01.7 (Secret-Scan) | I | umgesetzt |
 | DEP-01.8 | Dokumente, Datenbank, Konfiguration konsistent sichern | P6-04 | AT-25 | I | offen |
 
 ### LF – Lieferumfang (§32)
 
 | ID | Anforderung | Aufgabe | Nachweis | Status |
 |---|---|---|---|---|
-| LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | offen |
-| LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | in Arbeit |
-| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | offen |
+| LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | in Arbeit |
+| LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | umgesetzt |
+| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md) |
 | LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | offen |
-| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit |
-| LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | in Arbeit |
-| LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | offen |
+| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand Phase 1) |
+| LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | umgesetzt |
+| LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | in Arbeit |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 

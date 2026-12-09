@@ -24,7 +24,7 @@ def ready(response: Response, db: Session = Depends(get_db)) -> dict:
     try:
         import redis
 
-        redis.Redis.from_url(get_settings().redis_url, socket_timeout=2).ping()
+        redis.Redis.from_url(get_settings().redis_dsn, socket_timeout=2).ping()
     except Exception:  # noqa: BLE001
         ok = False
     if not ok:

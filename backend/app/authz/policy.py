@@ -34,7 +34,7 @@ def application_condition(principal: Principal, permission: str) -> ColumnElemen
     if assigned:
         users = {principal.user.id, *principal.deputized_user_ids}
         units = principal.member_unit_ids | principal.deputized_member_unit_ids
-        target = Assignment.user_id.in_(users)
+        target: ColumnElement[bool] = Assignment.user_id.in_(users)
         if units:
             target = or_(target, Assignment.org_unit_id.in_(units))
         conditions.append(

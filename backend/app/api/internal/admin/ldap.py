@@ -44,10 +44,10 @@ def _out(cfg: LdapConfig) -> LdapConfigOut:
         enabled=cfg.enabled,
         mode=cfg.mode,
         server_hosts=list(cfg.server_hosts),
-        port=cfg.port,  # type: ignore[arg-type]
+        port=cfg.port,
         security=cfg.security,
         base_dn=cfg.base_dn,
-        bind_dn=cfg.bind_dn,  # type: ignore[arg-type]
+        bind_dn=cfg.bind_dn,
         bind_password_set=cfg.bind_password_enc is not None,
         user_filter=cfg.user_filter,
         access_group_dn=cfg.access_group_dn,

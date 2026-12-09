@@ -184,6 +184,32 @@ def test_settings_and_custom_logo(db, admin, client):
     assert client.get("/api/public/v1/branding").json()["logo_custom"] is False
 
 
+def test_role_grant_and_revoke_are_audited(db, admin):
+    from app.models import AuditEntry
+
+    target = make_user(db, "protokoll.ziel")
+    r = admin.client.post(
+        f"{API}/users/{target.id}/roles",
+        json={"role_id": _role_id(db, "personalabteilung"), "scope_type": "global", "reason": "Vertretung HR"},
+    )
+    assert r.status_code == 201
+    assignment = next(a for a in r.json()["assignments"] if a["revoked_at"] is None)
+    assert admin.client.delete(f"{API}/users/{target.id}/roles/{assignment['id']}").status_code == 200
+
+    entries = (
+        db.execute(
+            select(AuditEntry)
+            .where(AuditEntry.action.in_(("user.role.granted", "user.role.revoked")))
+            .order_by(AuditEntry.id)
+        )
+        .scalars()
+        .all()
+    )
+    assert [e.action for e in entries] == ["user.role.granted", "user.role.revoked"]
+    for e in entries:
+        assert e.actor_user_id == admin.user.id and e.object_id == str(target.id)
+
+
 def test_audit_chain_and_immutability(db, admin):
     admin.client.post(f"{API}/roles", json={"name": "Auditprobe", "permissions": ["job.read"]})
     page = admin.client.get(f"{API}/audit", params={"action": "role."}).json()

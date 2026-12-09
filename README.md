@@ -2,8 +2,9 @@
 
 Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: eine eigenständige, selbst gehostete Docker-Webanwendung. Sie bildet den Bewerbungsprozess von der Stellenausschreibung bis zur Einstellung, Ablehnung oder sonstigen Beendigung digital ab.
 
-> **Projektstatus: Phase 0 – Planung.**
-> Es ist noch keine Funktion implementiert. Die Anwendung ist **nicht produktionsbereit** und darf erst nach erfolgreicher Abnahme und Freigabe durch den Auftraggeber produktiv eingesetzt werden.
+> **Version 0.1.0 – Phase 1 (technische Basis, Anmeldung, Rollen).**
+> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll. Bewerberportal und Bewerbungsworkflow folgen ab Phase 2.
+> Die Anwendung ist **nicht produktionsbereit** und darf erst nach erfolgreicher Abnahme und Freigabe durch den Auftraggeber produktiv eingesetzt werden.
 
 ## Dokumentation
 
@@ -17,12 +18,32 @@ Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: e
 | [Anforderungsmatrix](docs/ANFORDERUNGSMATRIX.md) | Anforderungen → Aufgaben → Abnahmetests |
 | [Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md) | Phasen und Aufgaben |
 | [Offene Entscheidungen](docs/OFFENE_ENTSCHEIDUNGEN.md) | Vor der Produktivfreigabe zu klärende Punkte |
+| [Installation](docs/INSTALLATION.md) | Voraussetzungen, Secrets, Start, erster Administrator, Reverse-Proxy |
+| [Administration](docs/ADMINISTRATION.md) | Benutzer, Rollen, Organisation, LDAP/AD, Einstellungen, Audit |
+| [Testplan](docs/TESTPLAN.md) / [Testreport](docs/TESTREPORT.md) | Teststrategie, Zuordnung der Abnahmetests, Ergebnisse |
+| [Changelog](CHANGELOG.md) | Änderungen je Version |
 
-Installations-, Administrations-, Benutzer-, Datenschutz-, Sicherheits-, Backup- und Update-Dokumentation entstehen mit der Implementierung (siehe Entwicklungsplan).
+Benutzerhandbuch sowie Datenschutz-, Sicherheits-, Backup- und Update-Dokumentation entstehen mit den weiteren Phasen (siehe Entwicklungsplan).
 
-## Geplanter Technologie-Stack
+## Technologie-Stack
 
-React + TypeScript · FastAPI (Python) · PostgreSQL · Celery + Redis · ClamAV · Nginx · Docker Compose · LDAP/Active Directory · SMTP · Playwright
+React + TypeScript · FastAPI (Python) · PostgreSQL · Celery + Redis · Nginx · Docker Compose · LDAP/Active Directory · Playwright. ClamAV und SMTP folgen mit Phase 2.
+
+## Schnellstart (Test-/Entwicklungsumgebung)
+
+```bash
+cp .env.example .env && scripts/generate-secrets.sh && docker compose up -d --build
+```
+
+```bash
+docker compose exec backend recruiting-cli create-admin --username admin --first-name Vorname --last-name Nachname
+```
+
+Danach unter `http://127.0.0.1:8480/app/` anmelden. Für den Betrieb hinter einem Reverse-Proxy mit HTTPS siehe [Installation](docs/INSTALLATION.md).
+
+## Versionierung
+
+Die Versionsnummer steht in `VERSION`. Vor 1.0.0 gilt: `0.<Phase>.<Korrektur>`.
 
 ## Branding
 

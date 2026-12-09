@@ -12,7 +12,7 @@ from app.core.logging import configure_logging
 settings = get_settings()
 configure_logging(settings.log_level)
 
-celery_app = Celery("recruiting", broker=settings.redis_url, include=["app.workers.tasks"])
+celery_app = Celery("recruiting", broker=settings.redis_dsn, include=["app.workers.tasks"])
 celery_app.conf.update(
     task_serializer="json",
     accept_content=["json"],

@@ -22,7 +22,7 @@ def system_info(_: Principal = Depends(require_system("system.info.read")), db: 
     try:
         import redis
 
-        redis_ok = bool(redis.Redis.from_url(get_settings().redis_url, socket_timeout=2).ping())
+        redis_ok = bool(redis.Redis.from_url(get_settings().redis_dsn, socket_timeout=2).ping())
     except Exception:  # noqa: BLE001 – nur Statusanzeige
         redis_ok = False
     return {

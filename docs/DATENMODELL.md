@@ -2,8 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Dokumentstatus | Entwurf zur Abstimmung (Planungsphase gemäß Pflichtenheft §33) |
+| Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
+| Umgesetzt (0.1.0) | Migration `20261209_0001`: `users`, `permissions`, `roles`, `role_permissions`, `user_role_assignments`, `deputies`, `sessions`, `login_attempts`, `org_units`, `org_unit_members`, `ldap_config`, `settings`, `branding_assets`, `audit_log` sowie die Grundform von `applications` und `assignments` (Prüfobjekt für die Rechteprüfung, Ausbau in Phase 2/3). Neu gegenüber der Planung: `branding_assets` (hochgeladenes eigenes Logo; das Original-Logo bleibt als Datei im Image). |
 
 ## 1. Grundsätze
 
@@ -66,6 +67,7 @@ erDiagram
 | mfa_enabled | boolean | |
 | mfa_secret_enc | bytea NULL | |
 | mfa_recovery_hashes | text[] NULL | |
+| mfa_last_step | bigint NULL | zuletzt akzeptierter TOTP-Zeitschritt; verhindert die Wiederverwendung eines Codes |
 | ldap_last_sync_at | timestamptz NULL | |
 | last_login_at | timestamptz NULL | |
 | created_at, updated_at, version | | |

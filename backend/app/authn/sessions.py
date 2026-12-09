@@ -4,8 +4,9 @@ import hashlib
 import hmac
 import secrets
 from datetime import timedelta
+from typing import Any, cast
 
-from sqlalchemy import select, update
+from sqlalchemy import CursorResult, select, update
 from sqlalchemy.orm import Session
 
 from app.core.crypto import derive_key
@@ -83,4 +84,4 @@ def revoke_all_for_user(db: Session, user_id, reason: str) -> int:  # noqa: ANN0
         .where(UserSession.user_id == user_id, UserSession.state.in_(("active", "suspended")))
         .values(state="revoked", revoke_reason=reason)
     )
-    return result.rowcount or 0
+    return cast("CursorResult[Any]", result).rowcount or 0

@@ -2,11 +2,11 @@
 
 | Merkmal | Wert |
 |---|---|
-| Dokumentstatus | Entwurf zur Abstimmung (Planungsphase gemäß Pflichtenheft §33) |
+| Dokumentstatus | fortgeschrieben; Umsetzungsstand 0.1.0 (Phase 1) |
 | Bezug | Pflichtenheft v1.3 (`docs/PFLICHTENHEFT_VAMIREO_recruiting.md`) |
 | Stand | 09.12.2026 |
 
-> Dieses Dokument beschreibt die **geplante** Architektur. Es ist noch nichts davon implementiert. Abweichungen während der Umsetzung werden hier nachgeführt und im `CHANGELOG.md` vermerkt.
+> Dieses Dokument beschreibt die Zielarchitektur. Umgesetzt ist bisher Phase 1 (Version 0.1.0). Was davon abweicht oder noch fehlt, steht in **§16 Umsetzungsstand**. Abweichungen werden zusätzlich im `CHANGELOG.md` vermerkt.
 
 ## 1. Architekturprinzipien
 
@@ -91,16 +91,16 @@ flowchart LR
 
 ## 4. Container und Netzwerke (DEP-01)
 
-Compose-Projektname: `vamireo-recruiting` (über `COMPOSE_PROJECT_NAME` änderbar). Alle Netzwerk- und Volume-Namen tragen das Präfix `vamireo_recruiting_`, um Namenskonflikte mit anderen Projekten auszuschließen.
+Compose-Projektname: `vamireo-recruiting` (über `COMPOSE_PROJECT_NAME` änderbar). Alle Netzwerk- und Volume-Namen sind ausdrücklich als `<Projektname>_<Name>` gesetzt (z. B. `vamireo-recruiting_internal`, `vamireo-recruiting_db_data`), um Namenskonflikte mit anderen Projekten auszuschließen.
 
 | Dienst | Image | Netzwerke | Veröffentlichter Port | Healthcheck | Persistenz |
 |---|---|---|---|---|---|
-| `proxy` | `nginx:1.27-alpine` + Frontend-Build | `edge` | `${RECRUITING_HTTP_BIND:-127.0.0.1}:${RECRUITING_HTTP_PORT:-8480}` | `GET /healthz` | – |
+| `proxy` | `nginx:1.28-alpine` + Frontend-Build | `edge` | `${RECRUITING_HTTP_BIND:-127.0.0.1}:${RECRUITING_HTTP_PORT:-8480}` | `GET /healthz` | – |
 | `backend` | eigenes Image (Python 3.12-slim) | `edge`, `internal`, `egress` | keiner | `GET /api/health/ready` (DB, Redis) | `documents` |
 | `worker` | gleiches Image wie `backend` | `internal`, `egress` | keiner | `celery inspect ping` | `documents` |
 | `scheduler` | gleiches Image wie `backend` | `internal` | keiner | Prozessprüfung | – |
 | `db` | `postgres:17-alpine` | `internal` | keiner | `pg_isready` | `db_data` |
-| `redis` | `redis:7-alpine` | `internal` | keiner | `redis-cli ping` | `redis_data` (unkritisch) |
+| `redis` | `redis:7-alpine`, Passwort aus Docker-Secret | `internal` | keiner | `redis-cli ping` | `redis_data` (unkritisch) |
 | `clamav` | `clamav/clamav:1.4` | `internal`, `clamav_update` | keiner | `clamdcheck.sh` | `clamav_db` |
 
 - `internal` ist als `internal: true` deklariert: kein Zugang ins Internet, keine Port-Veröffentlichung. Datenbank, Redis und ClamAV sind damit standardmäßig nicht erreichbar.
@@ -108,7 +108,7 @@ Compose-Projektname: `vamireo-recruiting` (über `COMPOSE_PROJECT_NAME` änderba
 - `clamav_update` erlaubt nur `freshclam` den Abruf von Signaturen (Quelle konfigurierbar, siehe OE-13).
 - Alle Dienste: `restart: unless-stopped`, Ressourcenlimits (`deploy.resources.limits`) über `.env` konfigurierbar, Logs als JSON ohne personenbezogene Inhalte.
 - Konfigurationsdateien: `compose.yaml` (Produktivbasis), `compose.dev.yaml` (Hot-Reload, Mailpit, Test-AD, offene Debug-Ports nur auf `127.0.0.1`), `compose.test.yaml` (CI und E2E).
-- Secrets (Master-Key, DB-Passwort, Bootstrap-Admin-Passwort) werden als Docker-Secrets bzw. Dateien außerhalb des Repositories eingebunden. `.env.example` enthält nur Platzhalter.
+- Secrets (`master_key`, `db_owner_password`, `db_app_password`, `redis_password`) werden als Docker-Secrets aus einem Verzeichnis außerhalb des Repositorys eingebunden (`scripts/generate-secrets.sh`). Das erste Administratorkonto wird per CLI angelegt; dafür gibt es kein Secret. `.env.example` enthält keine Geheimnisse.
 
 ## 5. Schnittstellentrennung
 
@@ -116,9 +116,9 @@ Compose-Projektname: `vamireo-recruiting` (über `COMPOSE_PROJECT_NAME` änderba
 |---|---|---|---|
 | Öffentliches Portal (UI) | `/karriere/…` | keine | CSP, keine internen Bundles im Initial-Load |
 | Öffentliche API | `/api/public/v1/…` | keine | Eigener Router ohne Zugriff auf interne Services außer Eingang; strikte Rate-Limits (Nginx + Redis); Honeypot + Zeitprüfung; Größenlimits |
-| Interne Anwendung (UI) | `/app/…`, `/anmelden` | Sitzung | – |
+| Interne Anwendung (UI) | `/app/…` (Anmeldung unter `/app/`, keine eigene Route) | Sitzung | – |
 | Interne API | `/api/internal/v1/…` | Sitzungs-Cookie + CSRF-Token | Policy-Prüfung pro Endpunkt und Objekt |
-| API-Dokumentation | `/api/internal/docs` | Sitzung + Berechtigung `system.api_docs.read` | In Produktion standardmäßig deaktiviert (`API_DOCS_ENABLED=false`) |
+| API-Dokumentation | `/api/internal/v1/openapi.json` | Sitzung + Berechtigung `system.api_docs.read` | Standardmäßig deaktiviert (`RECRUITING_API_DOCS_ENABLED=false`); keine Swagger-Oberfläche (keine externen Skripte) |
 | Health | `/api/health/live`, `/api/health/ready` | keine | Gibt nur `ok`/`fail` zurück, keine Details |
 
 Optional kann der externe Reverse-Proxy das öffentliche Portal unter einem eigenen Hostnamen veröffentlichen und `/app` sowie `/api/internal` nur aus dem internen Netz zulassen (OE-14). Die Anwendung funktioniert auch ohne diese Trennung, weil die Zugriffskontrolle serverseitig erfolgt.
@@ -234,7 +234,7 @@ sequenceDiagram
 ## 11. Frontend-Architektur
 
 - Eine SPA mit zwei Bereichen: **Portal** (`/karriere`) und **interne Anwendung** (`/app`). Interne Funktionen werden per Code-Splitting nachgeladen und sind nicht Teil des Portal-Bundles.
-- Design-Tokens als CSS Custom Properties (`src/design/tokens.css`), helles und dunkles Thema, Primärfarbe und Logo aus der Konfiguration (`GET /api/public/v1/branding`).
+- Design-Tokens als CSS Custom Properties (`src/styles/tokens.css`), helles und dunkles Thema, Primärfarbe und Logo aus der Konfiguration (`GET /api/public/v1/branding`).
 - Vorläufige Tokens, aus dem bereitgestellten Logo und dem Pflichtenheft abgeleitet. Sie sind bis zum Eingang der Designreferenzen **nicht final** (OE-04):
 
 | Token | Wert | Herkunft |
@@ -244,7 +244,7 @@ sequenceDiagram
 | `--color-brand-teal` | `#14b8b3` (vorläufig) | Schriftzug „recruiting“ im Logo, Wert geschätzt |
 | Schrift | Systemschrift-Stack | Keine externen Fonts; Hausschrift nach Referenz (OE-04) |
 
-- Das Original-Logo (`assets/branding/vamireo-recruiting-logo-original.webp`) wird unverändert eingebunden; es werden keine Ersatz- oder Neuzeichnungen erstellt (UI-01, AT-36).
+- Das Original-Logo (`assets/branding/vamireo-recruiting-logo-original.webp`) wird unverändert eingebunden; es werden keine Ersatz- oder Neuzeichnungen erstellt (UI-01, AT-36). Die Datei hat einen großzügigen weißen Rand; die Oberfläche wählt den sichtbaren Ausschnitt per CSS (`object-fit`), ohne die Datei zu verändern. Ausgeliefert wird sie byte-identisch über `/api/public/v1/branding/logo`.
 - Barrierefreiheit: semantisches HTML, sichtbarer Fokus, Tastaturbedienung aller Funktionen inklusive Kanban, Kontrast ≥ 4,5:1, Fehlermeldungen mit `aria-describedby`, automatisierte axe-Prüfungen in Playwright (NF-10, AT-41).
 
 ## 12. Sicherheit (SI-01) – Übersicht
@@ -342,3 +342,34 @@ VAMIREO.recruiting/
 ## 15. Deinstallation
 
 `scripts/uninstall.sh` stoppt das Compose-Projekt und entfernt Container und Netzwerke ausschließlich über den Projektnamen. Volumes werden nur nach ausdrücklicher Bestätigung gelöscht (`--purge-data`). Andere Compose-Projekte bleiben unberührt (ARCH-01, AT-35).
+
+## 16. Umsetzungsstand 0.1.0 (Phase 1)
+
+### 16.1 Umgesetzt
+
+- Compose-Stack mit `proxy`, `migrate`, `backend`, `worker`, `scheduler`, `db`, `redis`. Alle Container sind schreibgeschützt, ohne zusätzliche Capabilities und mit `no-new-privileges`.
+- Lokale und LDAP-Anmeldung, Sitzungen, CSRF, MFA, Rollen mit Geltungsbereichen, Stellvertretungen, Organisationsbaum, Audit-Hash-Kette.
+- Hintergrundjobs: LDAP-Revalidierung (jede Minute für fällige Sitzungen), Sitzungsbereinigung (15 min), Bereinigung der Anmeldeversuche (6 h).
+- Minimales Bewerbungsmodell mit Lese-Endpunkten als Prüfobjekt für die Rechteprüfung.
+
+### 16.2 Abweichungen vom Plan
+
+| Plan | Umsetzung | Begründung |
+|---|---|---|
+| Typisierter API-Client aus OpenAPI generiert | Handgeschriebener Client (`src/api/client.ts`, `types.ts`) | Kleiner API-Umfang in Phase 1. Ein Generator wird eingeführt, sobald die fachlichen Endpunkte (Phase 2/3) hinzukommen. |
+| Radix UI, react-hook-form, zod | Eigene Komponenten auf Basis nativer Elemente (`<dialog>`, Formulare) | Weniger Abhängigkeiten; Barrierefreiheit über native Semantik. Neubewertung mit Kanban und Portal. |
+| SQLAlchemy 2.0 | SQLAlchemy 2.1 | aktuelle Version, API-kompatibel |
+| API-Dokumentation unter `/api/internal/docs` | nur `openapi.json` für Berechtigte, keine Swagger-Oberfläche | Swagger UI lädt Skripte von einem CDN (Verstoß gegen „keine externen Laufzeitabhängigkeiten“) |
+| `i18n/de.ts` für alle Texte | Texte direkt in den Komponenten (nur Deutsch) | Eine Sprache gefordert; Auslagerung bei Bedarf |
+| Rate-Limits über Nginx und Redis | Nginx `limit_req` (Anmeldung 10/min, API 20/s je IP) und datenbankgestützte Zählung fehlgeschlagener Anmeldungen | Zustand bleibt in PostgreSQL; Redis bleibt reiner Broker |
+| Geltungsbereich „Beteiligung“ | im Datenmodell vorhanden, Vergabe gesperrt | wird mit den Beteiligungsprozessen (Phase 5) freigeschaltet |
+| Pre-Commit-Hooks | nicht eingerichtet; dieselben Prüfungen laufen in der CI | – |
+
+### 16.3 Noch nicht umgesetzt (laut Entwicklungsplan später)
+
+ClamAV, SMTP/Mailpit, öffentliches Portal und alle fachlichen Workflows (Phasen 2–5); Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). `app/workflow` wird mit dem Statusmodell in Phase 3 angelegt.
+
+### 16.4 Build hinter TLS-prüfenden Proxys
+
+Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). Es wird nur während `pip`/`npm` verwendet und landet nicht im Image (siehe `INSTALLATION.md` §3.3).
+

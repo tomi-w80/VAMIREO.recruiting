@@ -40,6 +40,13 @@ class Principal:
         return Actor(self.user.id, self.ip)
 
     @property
+    def active_session(self) -> UserSession:
+        """Sitzung der Anfrage; Endpunkte mit Sitzungsbezug werden nur mit Sitzung aufgerufen."""
+        if self.session is None:
+            raise RuntimeError("Anfrage ohne Sitzung")
+        return self.session
+
+    @property
     def permissions(self) -> frozenset[str]:
         if self._perm_cache is None:
             self._perm_cache = frozenset(p for g in self.grants for p in g.permissions)

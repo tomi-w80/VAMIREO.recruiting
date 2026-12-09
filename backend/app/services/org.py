@@ -79,18 +79,23 @@ def update_unit(
         raise conflict(extra={"current_version": unit.version})
     changed: list[str] = []
     if name is not None and name.strip() != unit.name:
-        unit.name, _ = name.strip(), changed.append("name")
+        unit.name = name.strip()
+        changed.append("name")
     if code_set and code != unit.code:
         _check_code(db, code, unit.id)
-        unit.code, _ = code or None, changed.append("code")
+        unit.code = code or None
+        changed.append("code")
     if type_ is not None and type_ != unit.type:
-        unit.type, _ = type_, changed.append("type")
+        unit.type = type_
+        changed.append("type")
     if active is not None and active != unit.active:
-        unit.active, _ = active, changed.append("active")
+        unit.active = active
+        changed.append("active")
     if escalation_set and escalation_target_user_id != unit.escalation_target_user_id:
         if escalation_target_user_id and db.get(User, escalation_target_user_id) is None:
             raise bad_request("Person für die Eskalation nicht gefunden.")
-        unit.escalation_target_user_id, _ = escalation_target_user_id, changed.append("escalation_target")
+        unit.escalation_target_user_id = escalation_target_user_id
+        changed.append("escalation_target")
     if parent_set and parent_id != unit.parent_id:
         new_parent = get_unit(db, parent_id) if parent_id else None
         if new_parent and new_parent.path.startswith(unit.path):

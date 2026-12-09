@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Dokumentstatus | Entwurf zur Abstimmung (Planungsphase gemäß Pflichtenheft §33) |
+| Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Aktueller Projektstatus | **Phase 0 – Planung.** Es ist noch keine Funktion implementiert. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 1 – Technische Basis, Authentifizierung, Rollen: umgesetzt als Version 0.1.0.** Automatisierte Tests bestanden; LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 2 – Bewerbungseingang. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -30,7 +30,7 @@ flowchart LR
   P5 --> P6[Phase 6<br/>Qualitätssicherung<br/>& Abnahme]
 ```
 
-## 3. Phase 0 – Planung (aktuell)
+## 3. Phase 0 – Planung (abgeschlossen, Durchsicht durch den Auftraggeber ausstehend)
 
 | ID | Aufgabe | Ergebnis | Status |
 |---|---|---|---|
@@ -44,31 +44,33 @@ flowchart LR
 
 **Abschluss:** Durchsicht durch den Auftraggeber. Die offenen Entscheidungen blockieren den Start von Phase 1 nicht, weil zunächst mit Vorschlagswerten und Testkonfiguration gearbeitet wird (Pflichtenheft §34).
 
-## 4. Phase 1 – Technische Basis, Authentifizierung, Rollen
+## 4. Phase 1 – Technische Basis, Authentifizierung, Rollen (Version 0.1.0)
 
-| ID | Aufgabe | Anforderungen |
-|---|---|---|
-| P1-01 | Repository-Grundgerüst: Backend-/Frontend-Projekte, Linting (ruff, mypy, eslint, prettier), Pre-Commit, CI (Lint, Tests, Build, `pip-audit`, `npm audit`, Trivy) | ARCH-01, SI-01 |
-| P1-02 | Docker Compose (prod/dev/test), projektspezifische Netzwerke und Volumes, Healthchecks, Neustartregeln, Ressourcenlimits, konfigurierbare Ports, `.env.example`, Docker-Secrets | DEP-01, ARCH-01 |
-| P1-03 | FastAPI-Grundgerüst: Konfiguration, einheitliche Fehler, strukturiertes Logging ohne PII, Health-Endpunkte, geschützte OpenAPI, Trennung Public/Internal-Router | SI-01, §4 |
-| P1-04 | PostgreSQL + Alembic, Basismodelle, Zeitzonen-Utilities, optimistische Sperre | WF-06, NF |
-| P1-05 | Verschlüsselung von Geheimnissen (Master-Key, AES-GCM), Einstellungsspeicher mit Versionierung und Hot-Reload | AUTH-01, AD-01 |
-| P1-06 | Audit-Log mit Hash-Kette, Insert-only-Datenbankrechte, Audit-Service | SI-02 |
-| P1-07 | Lokale Konten: Argon2id, Passwortrichtlinie, zeitweise Sperre, Bootstrap-Admin per CLI, Schutz des letzten Admins | AUTH-01 §5.5, SI-01 |
-| P1-08 | Sitzungen: serverseitig, Cookie-Flags, Inaktivitäts- und absoluter Ablauf, CSRF, Abmeldung, Rechte pro Anfrage | SI-01, AUTH-01 |
-| P1-09 | MFA (TOTP + Wiederherstellungscodes), Richtlinie je Rolle | SI-01 |
-| P1-10 | LDAP-Konfiguration: Admin-API und -Oberfläche, TLS-Pflicht, CA-Verwaltung, Tests (Verbindung, Benutzer, Gruppe), Wirksamkeit ohne Neustart | AUTH-01 §5.1 |
-| P1-11 | LDAP-Anmeldung: Suche, Kontostatus, Bind, Gruppenprüfung, Provisionierung ohne Rechte, Attributsync ohne Überschreiben interner Daten | AUTH-01 §5.2–5.3 |
-| P1-12 | LDAP-Revalidierung: Job + synchrone Prüfung, Widerruf/Suspendierung | AUTH-01 §5.3 |
-| P1-13 | Berechtigungskatalog, Standardrollen, individuelle Rollen, Rollenzuweisung mit Scope, Stellvertretungen, Policy-Engine | AUTH-02 |
-| P1-14 | Benutzerverwaltung: Freischaltung, interne Deaktivierung, Rollen- und Org-Zuordnung, Schutzregeln (keine Selbstvergabe) | AUTH-02 |
-| P1-15 | Organisationsstruktur: Baum, Mitglieder, Funktionen, Eskalationsziel, Hinweis auf fehlende Zuständige | ORG-01 |
-| P1-16 | Minimales Bewerbungsmodell (Tabelle, geschützter Lese-Endpunkt, fiktive Seed-Daten) als Prüfobjekt für AT-42/AT-60. Wird in Phase 2 ausgebaut | AUTH-02 |
-| P1-17 | Frontend-Grundgerüst: Design-Tokens, helles/dunkles Thema, Layout, Navigation, Anmeldeseite mit getrennten Kontotypen, Logo-Einbindung, Administration (Benutzer, Rollen, LDAP, Organisation, Einstellungen) | UI-01, AD-01 |
-| P1-18 | Testinfrastruktur: pytest mit echten Diensten, Samba-AD-Testcontainer (fiktive Benutzer, Test-CA, ungültiges Zertifikat), Playwright-Basis, Testdatengenerator | §30 |
-| P1-19 | Dokumentation: `INSTALLATION.md` (Basis), `ADMINISTRATION.md` (Benutzer, Rollen, LDAP), `TESTPLAN.md`, `TESTREPORT.md` (Phase 1) | §32 |
+| ID | Aufgabe | Anforderungen | Status |
+|---|---|---|---|
+| P1-01 | Repository-Grundgerüst: Backend-/Frontend-Projekte, Linting (ruff, mypy, eslint, prettier), Pre-Commit, CI (Lint, Tests, Build, `pip-audit`, `npm audit`, Trivy) | ARCH-01, SI-01 | umgesetzt; CI-Lauf auf GitHub ausstehend; Pre-Commit nicht eingerichtet |
+| P1-02 | Docker Compose (prod/dev/test), projektspezifische Netzwerke und Volumes, Healthchecks, Neustartregeln, Ressourcenlimits, konfigurierbare Ports, `.env.example`, Docker-Secrets | DEP-01, ARCH-01 | umgesetzt (ohne ClamAV, Phase 2) |
+| P1-03 | FastAPI-Grundgerüst: Konfiguration, einheitliche Fehler, strukturiertes Logging ohne PII, Health-Endpunkte, geschützte OpenAPI, Trennung Public/Internal-Router | SI-01, §4 | umgesetzt |
+| P1-04 | PostgreSQL + Alembic, Basismodelle, Zeitzonen-Utilities, optimistische Sperre | WF-06, NF | umgesetzt |
+| P1-05 | Verschlüsselung von Geheimnissen (Master-Key, AES-GCM), Einstellungsspeicher mit Versionierung und Hot-Reload | AUTH-01, AD-01 | umgesetzt |
+| P1-06 | Audit-Log mit Hash-Kette, Insert-only-Datenbankrechte, Audit-Service | SI-02 | umgesetzt |
+| P1-07 | Lokale Konten: Argon2id, Passwortrichtlinie, zeitweise Sperre, Bootstrap-Admin per CLI, Schutz des letzten Admins | AUTH-01 §5.5, SI-01 | umgesetzt |
+| P1-08 | Sitzungen: serverseitig, Cookie-Flags, Inaktivitäts- und absoluter Ablauf, CSRF, Abmeldung, Rechte pro Anfrage | SI-01, AUTH-01 | umgesetzt |
+| P1-09 | MFA (TOTP + Wiederherstellungscodes), Richtlinie je Rolle | SI-01 | umgesetzt |
+| P1-10 | LDAP-Konfiguration: Admin-API und -Oberfläche, TLS-Pflicht, CA-Verwaltung, Tests (Verbindung, Benutzer, Gruppe), Wirksamkeit ohne Neustart | AUTH-01 §5.1 | umgesetzt |
+| P1-11 | LDAP-Anmeldung: Suche, Kontostatus, Bind, Gruppenprüfung, Provisionierung ohne Rechte, Attributsync ohne Überschreiben interner Daten | AUTH-01 §5.2–5.3 | umgesetzt |
+| P1-12 | LDAP-Revalidierung: Job + synchrone Prüfung, Widerruf/Suspendierung | AUTH-01 §5.3 | umgesetzt |
+| P1-13 | Berechtigungskatalog, Standardrollen, individuelle Rollen, Rollenzuweisung mit Scope, Stellvertretungen, Policy-Engine | AUTH-02 | umgesetzt (Geltungsbereich „Beteiligung“ ab Phase 5) |
+| P1-14 | Benutzerverwaltung: Freischaltung, interne Deaktivierung, Rollen- und Org-Zuordnung, Schutzregeln (keine Selbstvergabe) | AUTH-02 | umgesetzt |
+| P1-15 | Organisationsstruktur: Baum, Mitglieder, Funktionen, Eskalationsziel, Hinweis auf fehlende Zuständige | ORG-01 | umgesetzt |
+| P1-16 | Minimales Bewerbungsmodell (Tabelle, geschützter Lese-Endpunkt, fiktive Seed-Daten) als Prüfobjekt für AT-42/AT-60. Wird in Phase 2 ausgebaut | AUTH-02 | umgesetzt |
+| P1-17 | Frontend-Grundgerüst: Design-Tokens, helles/dunkles Thema, Layout, Navigation, Anmeldeseite mit getrennten Kontotypen, Logo-Einbindung, Administration (Benutzer, Rollen, LDAP, Organisation, Einstellungen) | UI-01, AD-01 | umgesetzt |
+| P1-18 | Testinfrastruktur: pytest mit echten Diensten, Samba-AD-Testcontainer (fiktive Benutzer, Test-CA, ungültiges Zertifikat), Playwright-Basis, Testdatengenerator | §30 | umgesetzt (E2E noch nicht in CI) |
+| P1-19 | Dokumentation: `INSTALLATION.md` (Basis), `ADMINISTRATION.md` (Benutzer, Rollen, LDAP), `TESTPLAN.md`, `TESTREPORT.md` (Phase 1) | §32 | umgesetzt |
 
 **Abnahme Phase 1 (verbindlich, §5.6):** AT-18, AT-19, AT-38, AT-42, AT-46 bis AT-61. Zusätzlich vorab: AT-33, AT-35 (Eigenständigkeit der Installation).
+
+**Stand 0.1.0:** Alle Abnahmetests der Phase 1 sind automatisiert und bestanden. Die LDAP-Fälle wurden als Simulation gegen den Samba-Testcontainer geprüft. Teilweise nachgewiesen sind AT-56 (abgelaufenes Zertifikat fehlt), AT-55 und AT-33. AT-35 ist offen. Die realen Tests (OE-24) und die Abnahme durch den Auftraggeber stehen aus. Einzelheiten: `TESTREPORT.md`.
 
 ## 5. Phase 2 – Bewerbungseingang
 
@@ -85,6 +87,7 @@ flowchart LR
 | P2-09 | Manuelle Erfassung mit Herkunft, Eingangsdatum, Uploads, wählbarer Eingangsbestätigung | BW-04 |
 | P2-10 | Geschützter Dokumentenabruf mit Audit | BW-02, SI-01 |
 | P2-11 | Dokumentation: Benutzerhandbuch (Portal, Eingang), Administration (SMTP, Formular, Uploads) | §32 |
+| P2-12 | Restpunkte aus Phase 1: abgelaufenes Zertifikat im Test-AD (AT-56), LDAP-Anmeldung im Browser (AT-18), E2E-Job mit Compose-Stack in der CI, Parallelbetriebs-Skript (AT-35) | AUTH-01, ARCH-01 |
 
 **Abnahme Phase 2:** AT-01 bis AT-08, AT-20, AT-28, AT-41, AT-43, AT-44.
 

@@ -50,7 +50,7 @@ def _me(principal: Principal, token: str) -> MeOut:
     return MeOut(
         user=MeUser.model_validate(principal.user),
         csrf_token=sessions.csrf_token_for(token),
-        session_stage=_stage(principal),  # type: ignore[arg-type]
+        session_stage=_stage(principal),
         permissions=sorted(principal.permissions) if full else [],
         grants=[
             GrantOut(role_key=g.role_key, role_name=g.role_name, scope_type=g.scope_type, org_unit_id=g.org_unit_id)
@@ -83,7 +83,7 @@ def logout(
     principal: Principal = Depends(authenticated("any")),
     db: Session = Depends(get_db),
 ) -> Message:
-    sess = db.merge(principal.session)
+    sess = db.merge(principal.active_session)
     auth_service.logout(db, sess, client_ip(request))
     response.delete_cookie(get_settings().session_cookie_name, path="/")
     return Message(message="Sie wurden abgemeldet.")
@@ -97,8 +97,8 @@ def mfa_verify(
     db: Session = Depends(get_db),
 ) -> MeOut:
     user = db.merge(principal.user)
-    sess = db.merge(principal.session)
-    ok = bool(user.mfa_secret_enc) and mfa.verify_code(mfa.decrypt(user.mfa_secret_enc), body.code, user)
+    sess = db.merge(principal.active_session)
+    ok = user.mfa_secret_enc is not None and mfa.verify_code(mfa.decrypt(user.mfa_secret_enc), body.code, user)
     used_recovery = False
     if not ok and user.mfa_enabled:
         ok = used_recovery = mfa.consume_recovery_code(user, body.code)
@@ -147,7 +147,7 @@ def mfa_enable(
     user.mfa_enabled = True
     user.mfa_recovery_hashes = hashes
     if principal.session is not None:
-        sess = db.merge(principal.session)
+        sess = db.merge(principal.active_session)
         sess.mfa_passed = True
         sess.mfa_setup_required = False
     audit.record(db, "user.mfa_enabled", principal.actor, object_type="user", object_id=user.id)
@@ -164,7 +164,11 @@ def mfa_disable(
 
     if get_system_settings(db).mfa_required_for_admins and any(p.startswith("system.") for p in principal.permissions):
         raise bad_request("Für Ihr Konto ist die Zwei-Faktor-Anmeldung vorgeschrieben.")
-    if not user.mfa_enabled or not mfa.verify_code(mfa.decrypt(user.mfa_secret_enc), body.code, user):
+    if (
+        not user.mfa_enabled
+        or user.mfa_secret_enc is None
+        or not mfa.verify_code(mfa.decrypt(user.mfa_secret_enc), body.code, user)
+    ):
         raise AppError(400, "mfa_invalid", "Der Code ist ungültig.", {"code": "Ungültig"})
     user.mfa_enabled = False
     user.mfa_secret_enc = None

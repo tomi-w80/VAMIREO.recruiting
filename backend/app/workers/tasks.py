@@ -1,7 +1,8 @@
 import logging
 from datetime import timedelta
+from typing import Any, cast
 
-from sqlalchemy import delete, or_, update
+from sqlalchemy import CursorResult, Result, delete, or_, update
 
 from app.core.time import utcnow
 from app.db.session import get_sessionmaker
@@ -13,6 +14,10 @@ log = logging.getLogger(__name__)
 
 LOGIN_ATTEMPT_RETENTION = timedelta(days=30)  # docs/DATENMODELL.md
 ENDED_SESSION_RETENTION = timedelta(days=7)
+
+
+def _rowcount(result: Result[Any]) -> int:
+    return cast("CursorResult[Any]", result).rowcount or 0
 
 
 @celery_app.task(name="recruiting.ldap_revalidate")
@@ -36,12 +41,14 @@ def sessions_cleanup() -> int:
             )
             .values(state="expired")
         )
-        removed = db.execute(
-            delete(UserSession).where(
-                UserSession.state.in_(("expired", "revoked")),
-                UserSession.absolute_expires_at < now - ENDED_SESSION_RETENTION,
+        removed = _rowcount(
+            db.execute(
+                delete(UserSession).where(
+                    UserSession.state.in_(("expired", "revoked")),
+                    UserSession.absolute_expires_at < now - ENDED_SESSION_RETENTION,
+                )
             )
-        ).rowcount
+        )
         db.commit()
     return removed
 
@@ -49,8 +56,8 @@ def sessions_cleanup() -> int:
 @celery_app.task(name="recruiting.login_attempts_cleanup")
 def login_attempts_cleanup() -> int:
     with get_sessionmaker()() as db:
-        removed = db.execute(
-            delete(LoginAttempt).where(LoginAttempt.created_at < utcnow() - LOGIN_ATTEMPT_RETENTION)
-        ).rowcount
+        removed = _rowcount(
+            db.execute(delete(LoginAttempt).where(LoginAttempt.created_at < utcnow() - LOGIN_ATTEMPT_RETENTION))
+        )
         db.commit()
     return removed

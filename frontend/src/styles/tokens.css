@@ -1,0 +1,63 @@
+/* Design-Tokens – abgeleitet aus dem Originallogo (Navy, Blau, Türkis). Keine externen Schriften. */
+:root {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+  --c-navy: #0b2d5b;
+  --c-blue: #1f6fd6;
+  --c-teal: #00a8a2;
+
+  --brand: var(--brand-override, #0069b4);
+  --brand-contrast: #ffffff;
+
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --border: #d5dce6;
+  --text: #16212f;
+  --text-muted: #5a6778;
+  --focus: #1f6fd6;
+
+  --ok-bg: #e6f6ef;
+  --ok-fg: #12623e;
+  --warn-bg: #fff4dc;
+  --warn-fg: #7a4b00;
+  --err-bg: #fdeceb;
+  --err-fg: #a21c14;
+  --info-bg: #e7f0fc;
+  --info-fg: #164a8c;
+
+  --radius: 8px;
+  --radius-sm: 5px;
+  --shadow: 0 1px 2px rgb(16 32 64 / 6%), 0 4px 16px rgb(16 32 64 / 6%);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --sidebar: 248px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1722;
+  --surface: #172231;
+  --surface-2: #1e2c3e;
+  --border: #2d3e54;
+  --text: #e6ecf3;
+  --text-muted: #9fb0c3;
+  --focus: #6aa8ff;
+  --brand-contrast: #ffffff;
+
+  --ok-bg: #12352a;
+  --ok-fg: #8fe0bb;
+  --warn-bg: #3a2c0c;
+  --warn-fg: #f5cf7a;
+  --err-bg: #3d1715;
+  --err-fg: #ffaaa3;
+  --info-bg: #142a45;
+  --info-fg: #a8cbff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+  color-scheme: dark;
+}

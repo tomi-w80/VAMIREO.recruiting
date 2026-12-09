@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     db_pool_size: int = 10
 
     redis_url: str = "redis://redis:6379/0"
+    redis_password: SecretStr | None = None
 
     # 32 Byte, Base64-kodiert. Erzeugung: scripts/generate-secrets.sh
     master_key: SecretStr | None = None
@@ -71,6 +72,15 @@ class Settings(BaseSettings):
         if self.db_owner_password:
             return self._compose_url(self.db_owner_user, self.db_owner_password)
         return self.app_database_url
+
+    @property
+    def redis_dsn(self) -> str:
+        """Redis-URL inklusive Passwort aus dem Docker-Secret (falls gesetzt)."""
+        if not self.redis_password:
+            return self.redis_url
+        scheme, rest = self.redis_url.split("://", 1)
+        rest = rest.split("@", 1)[-1]
+        return f"{scheme}://:{quote(self.redis_password.get_secret_value(), safe='')}@{rest}"
 
     @property
     def session_cookie_name(self) -> str:

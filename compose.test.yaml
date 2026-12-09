@@ -1,0 +1,24 @@
+# CI und E2E: vollständiger Stack (compose.yaml) plus Test-AD.
+#   docker compose -f compose.yaml -f compose.test.yaml up -d
+# Hinweis: LDAP-Ergebnisse gegen das Test-AD gelten als Simulation (Pflichtenheft §30.1).
+services:
+  backend:
+    environment:
+      RECRUITING_ENVIRONMENT: test
+    networks: [edge, internal, egress, testad]
+  worker:
+    environment:
+      RECRUITING_ENVIRONMENT: test
+    networks: [internal, egress, testad]
+  test-ad:
+    build: { context: deploy/test-ad }
+    image: vamireo-recruiting-test-ad
+    hostname: test-ad
+    cap_add: [SYS_ADMIN]
+    volumes: [./deploy/test-ad/certs:/certs:ro]
+    networks: [testad]
+    ports: ["127.0.0.1:16636:636"]
+
+networks:
+  testad:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_testad

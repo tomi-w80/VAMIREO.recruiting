@@ -58,3 +58,11 @@ def test_administrator_role_has_no_business_rights():
     admin = next(r for r in DEFAULT_ROLES if r.key == "administrator")
     assert not (admin.permissions & OBJECT_PERMISSIONS)
     assert not any(p.startswith(("application.", "interview.", "pool.", "job.")) for p in admin.permissions)
+
+
+def test_redis_dsn_includes_secret_password():
+    from app.core.config import Settings
+
+    s = Settings(redis_url="redis://redis:6379/0", redis_password="p@ss/wort")
+    assert s.redis_dsn == "redis://:p%40ss%2Fwort@redis:6379/0"
+    assert Settings(redis_url="redis://redis:6379/0").redis_dsn == "redis://redis:6379/0"
