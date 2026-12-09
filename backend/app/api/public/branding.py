@@ -1,0 +1,46 @@
+"""Öffentliche Design-Angaben (Logo, Primärfarbe) für Anmeldeseite und Portal."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, Response
+from sqlalchemy.orm import Session
+
+from app.db.session import get_db
+from app.models import BrandingAsset
+from app.services.settings import get_system_settings
+from app.version import PRODUCT_NAME, __version__
+
+router = APIRouter(prefix="/branding", tags=["Öffentlich"])
+
+ORIGINAL_LOGO = "vamireo-recruiting-logo-original.webp"
+
+
+@lru_cache
+def original_logo() -> bytes:
+    """Das bei Auftragserteilung bereitgestellte Original-Logo – unverändert (UI-01, AT-36)."""
+    for base in (Path(__file__).resolve().parents[4] / "assets" / "branding", Path("/app/assets/branding")):
+        candidate = base / ORIGINAL_LOGO
+        if candidate.is_file():
+            return candidate.read_bytes()
+    raise FileNotFoundError(ORIGINAL_LOGO)
+
+
+@router.get("")
+def branding(db: Session = Depends(get_db)) -> dict:
+    asset = db.get(BrandingAsset, "logo")
+    return {
+        "product_name": PRODUCT_NAME,
+        "version": __version__,
+        "primary_color": get_system_settings(db).branding_primary_color,
+        "logo_url": "/api/public/v1/branding/logo" + (f"?v={asset.sha256[:12]}" if asset else ""),
+        "logo_custom": asset is not None,
+    }
+
+
+@router.get("/logo")
+def logo(db: Session = Depends(get_db)) -> Response:
+    asset = db.get(BrandingAsset, "logo")
+    if asset is not None:
+        return Response(asset.data, media_type=asset.content_type, headers={"Cache-Control": "public, max-age=300"})
+    return Response(original_logo(), media_type="image/webp", headers={"Cache-Control": "public, max-age=3600"})

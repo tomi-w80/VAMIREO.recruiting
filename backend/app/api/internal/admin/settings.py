@@ -1,0 +1,98 @@
+"""Systemeinstellungen und Corporate Design (AD-01, UI-01)."""
+
+import hashlib
+
+from fastapi import APIRouter, Depends, File, UploadFile
+from sqlalchemy.orm import Session
+
+from app.authn.deps import require_system
+from app.authz.principal import Principal
+from app.core.errors import bad_request, conflict
+from app.core.time import utcnow
+from app.db.session import get_db
+from app.models import BrandingAsset
+from app.schemas.admin import SystemSettingsIn, SystemSettingsOut
+from app.schemas.common import Message
+from app.services import audit
+from app.services.settings import SystemSettings, get_system_settings, get_system_settings_version, save_system_settings
+
+router = APIRouter(prefix="/admin/settings", tags=["Administration: Einstellungen"])
+_settings = require_system("system.settings.manage")
+
+_LOGO_TYPES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg", b"RIFF": "image/webp"}
+_MAX_LOGO = 1_000_000
+
+
+def _out(db: Session) -> SystemSettingsOut:
+    s = get_system_settings(db)
+    return SystemSettingsOut(
+        version=get_system_settings_version(db), logo_custom=db.get(BrandingAsset, "logo") is not None, **s.model_dump()
+    )
+
+
+@router.get("", response_model=SystemSettingsOut)
+def read(_: Principal = Depends(_settings), db: Session = Depends(get_db)) -> SystemSettingsOut:
+    return _out(db)
+
+
+@router.put("", response_model=SystemSettingsOut)
+def write(
+    body: SystemSettingsIn, actor: Principal = Depends(_settings), db: Session = Depends(get_db)
+) -> SystemSettingsOut:
+    if get_system_settings_version(db) != body.version:
+        raise conflict()
+    old = get_system_settings(db).model_dump()
+    new = SystemSettings.model_validate(body.model_dump(exclude={"version"}))
+    save_system_settings(db, new, actor.user.id)
+    audit.record(
+        db,
+        "config.settings.updated",
+        actor.actor,
+        object_type="config",
+        object_id="system",
+        details={k: {"old": old[k], "new": v} for k, v in new.model_dump().items() if old.get(k) != v},
+    )
+    db.commit()
+    return _out(db)
+
+
+@router.put("/logo", response_model=Message)
+async def upload_logo(
+    file: UploadFile = File(...), actor: Principal = Depends(_settings), db: Session = Depends(get_db)
+) -> Message:
+    data = await file.read(_MAX_LOGO + 1)
+    if len(data) > _MAX_LOGO:
+        raise bad_request("Das Logo darf höchstens 1 MB groß sein.")
+    content_type = next((t for sig, t in _LOGO_TYPES.items() if data.startswith(sig)), None)
+    if content_type == "image/webp" and data[8:12] != b"WEBP":
+        content_type = None
+    if content_type is None:
+        raise bad_request("Zulässig sind PNG, JPG oder WEBP.")
+    digest = hashlib.sha256(data).hexdigest()
+    asset = db.get(BrandingAsset, "logo")
+    if asset is None:
+        asset = BrandingAsset(key="logo", content_type=content_type, data=data, sha256=digest, updated_at=utcnow())
+        db.add(asset)
+    else:
+        asset.content_type, asset.data, asset.sha256, asset.updated_at = content_type, data, digest, utcnow()
+    asset.updated_by = actor.user.id
+    audit.record(
+        db,
+        "config.logo.updated",
+        actor.actor,
+        object_type="config",
+        object_id="logo",
+        details={"sha256": digest, "content_type": content_type},
+    )
+    db.commit()
+    return Message(message="Das Logo wurde gespeichert.")
+
+
+@router.delete("/logo", response_model=Message)
+def reset_logo(actor: Principal = Depends(_settings), db: Session = Depends(get_db)) -> Message:
+    asset = db.get(BrandingAsset, "logo")
+    if asset is not None:
+        db.delete(asset)
+        audit.record(db, "config.logo.reset", actor.actor, object_type="config", object_id="logo")
+        db.commit()
+    return Message(message="Das mitgelieferte Original-Logo wird wieder verwendet.")
