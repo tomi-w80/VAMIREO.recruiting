@@ -3,6 +3,7 @@ import { useAuth } from "../auth/AuthContext";
 import { ADMIN_NAV } from "../components/Layout";
 import { SCOPE_LABELS } from "../components/format";
 import { Alert } from "../components/ui";
+import { WorkOverview } from "./work/WorkOverview";
 
 export function HomePage() {
   const { me, can } = useAuth();
@@ -23,6 +24,8 @@ export function HomePage() {
           von VAMIREO.recruiting. Bis dahin stehen Ihnen keine fachlichen Funktionen zur Verfügung.
         </Alert>
       )}
+
+      <WorkOverview />
 
       <div className="grid grid-2">
         <section className="card" aria-labelledby="rollen">

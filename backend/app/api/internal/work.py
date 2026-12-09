@@ -155,7 +155,7 @@ class UnitOption(BaseModel):
 
 class UserOption(BaseModel):
     id: uuid.UUID
-    name: str
+    label: str
 
 
 @router.get("/lookups/org-units", response_model=list[UnitOption])
@@ -171,4 +171,4 @@ def contacts(
 ) -> list[UserOption]:
     """Aktive Personen als mögliche Ansprechpartner einer Stelle (nur Name)."""
     rows = db.execute(select(User).where(User.is_active.is_(True)).order_by(User.last_name, User.first_name)).scalars()
-    return [UserOption(id=u.id, name=u.display_name) for u in rows]
+    return [UserOption(id=u.id, label=u.display_name) for u in rows]

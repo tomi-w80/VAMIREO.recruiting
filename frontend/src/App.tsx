@@ -13,6 +13,16 @@ import { SettingsPage } from "./pages/admin/SettingsPage";
 import { SystemPage } from "./pages/admin/SystemPage";
 import { UserDetailPage } from "./pages/admin/UserDetailPage";
 import { UsersPage } from "./pages/admin/UsersPage";
+import { FormFieldsPage } from "./pages/admin/FormFieldsPage";
+import { PrivacyNoticesPage } from "./pages/admin/PrivacyNoticesPage";
+import { SmtpPage } from "./pages/admin/SmtpPage";
+import { TemplatesPage } from "./pages/admin/TemplatesPage";
+import { ApplicationDetailPage } from "./pages/work/ApplicationDetailPage";
+import { ApplicationsPage } from "./pages/work/ApplicationsPage";
+import { JobDetailPage } from "./pages/work/JobDetailPage";
+import { JobEditPage } from "./pages/work/JobEditPage";
+import { JobsPage } from "./pages/work/JobsPage";
+import { ManualIntakePage } from "./pages/work/ManualIntakePage";
 
 function Guard({ perm, children }: { perm: string; children: React.ReactElement }) {
   const { can } = useAuth();
@@ -97,6 +107,94 @@ export function App() {
           element={
             <Guard perm="system.info.read">
               <SystemPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="bewerbungen"
+          element={
+            <Guard perm="application.list_summary">
+              <ApplicationsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="bewerbungen/erfassen"
+          element={
+            <Guard perm="application.create_manual">
+              <ManualIntakePage />
+            </Guard>
+          }
+        />
+        <Route
+          path="bewerbungen/:id"
+          element={
+            <Guard perm="application.read">
+              <ApplicationDetailPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="stellen"
+          element={
+            <Guard perm="job.read">
+              <JobsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="stellen/neu"
+          element={
+            <Guard perm="job.manage">
+              <JobEditPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="stellen/:id"
+          element={
+            <Guard perm="job.read">
+              <JobDetailPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="stellen/:id/bearbeiten"
+          element={
+            <Guard perm="job.manage">
+              <JobEditPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/e-mail"
+          element={
+            <Guard perm="system.smtp.manage">
+              <SmtpPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/vorlagen"
+          element={
+            <Guard perm="config.templates.manage">
+              <TemplatesPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/formularfelder"
+          element={
+            <Guard perm="config.form.manage">
+              <FormFieldsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/datenschutz"
+          element={
+            <Guard perm="config.privacy_notices.manage">
+              <PrivacyNoticesPage />
             </Guard>
           }
         />

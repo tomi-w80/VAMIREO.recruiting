@@ -22,3 +22,10 @@ export function useAction<TArgs, TResult = unknown>(
     onSuccess: () => invalidate.forEach((k) => qc.invalidateQueries({ queryKey: k })),
   });
 }
+
+export const useUnitOptions = () =>
+  useQuery({
+    queryKey: ["unit-options"],
+    queryFn: () => api.get<import("./types").UnitOption[]>("/lookups/org-units"),
+    staleTime: 300_000,
+  });

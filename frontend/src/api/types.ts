@@ -160,6 +160,15 @@ export interface SystemSettings {
   local_lockout_minutes: number;
   login_rate_limit_per_ip: number;
   branding_primary_color: string;
+  app_base_url: string;
+  organization_name: string;
+  upload_max_file_mb: number;
+  upload_max_total_mb: number;
+  upload_max_files: number;
+  form_min_fill_seconds: number;
+  initiative_enabled: boolean;
+  initiative_org_unit_id: string | null;
+  intake_due_business_days: number;
   logo_custom: boolean;
 }
 export interface AuditEntry {
@@ -179,4 +188,137 @@ export interface SystemInfo {
   environment: string;
   database: { server_version: string; migration: string };
   redis: { reachable: boolean };
+}
+
+// ---------------------------------------------------------------- Phase 2: Stellen, Bewerbungen, Aufgaben
+export interface Job {
+  id: string;
+  posting_number: string;
+  title: string;
+  status: string;
+  status_label: string;
+  company_id: string | null;
+  facility_id: string | null;
+  department_id: string | null;
+  responsible_department_id: string;
+  responsible_department_name: string;
+  work_location: string;
+  description: string;
+  requirements: string;
+  employment_scope: string;
+  contract_type: string;
+  start_date: string | null;
+  start_date_text: string | null;
+  application_deadline: string | null;
+  contact_user_id: string | null;
+  contact_display: string | null;
+  publish_at: string | null;
+  unpublish_at: string | null;
+  published_at: string | null;
+  public_slug: string;
+  public_url: string;
+  cv_required: boolean;
+  accepting: boolean;
+  application_count: number;
+  created_at: string;
+  updated_at: string;
+  version: number;
+  can_manage: boolean;
+  can_publish: boolean;
+  can_archive: boolean;
+}
+export interface UnitOption {
+  id: string;
+  name: string;
+  type: string;
+  parent_id: string | null;
+  path: string;
+}
+export interface ApplicationSummary {
+  id: string;
+  number: string;
+  status: string;
+  status_label: string;
+  job_title: string | null;
+  is_initiative: boolean;
+  source: string;
+  received_at: string;
+  due_at: string | null;
+}
+export interface ApplicationDocument {
+  id: string;
+  category: string;
+  category_label: string;
+  original_filename: string;
+  size_bytes: number;
+  detected_type: string;
+  scan_status: "staging" | "pending" | "clean" | "infected" | "error";
+  created_at: string;
+}
+export interface OutboxMessage {
+  id: string;
+  audience: string;
+  template_key: string | null;
+  to_address: string;
+  subject: string;
+  status: "ausstehend" | "wird_gesendet" | "an_smtp_uebergeben" | "fehlgeschlagen";
+  attempts: number;
+  max_attempts: number;
+  next_attempt_at: string | null;
+  handed_over_at: string | null;
+  last_error: string | null;
+  created_at: string;
+}
+export interface ApplicationDetail extends ApplicationSummary {
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone: string | null;
+  street: string | null;
+  postal_code: string | null;
+  city: string | null;
+  country: string | null;
+  earliest_start_date: string | null;
+  desired_weekly_hours: string | null;
+  motivation_text: string | null;
+  custom_fields: Record<string, unknown>;
+  source_label: string;
+  source_detail: string | null;
+  job_posting_id: string | null;
+  owning_org_unit_id: string;
+  owning_org_unit_name: string;
+  privacy_notice_version: number | null;
+  privacy_acknowledged_at: string | null;
+  version: number;
+  documents: ApplicationDocument[] | null;
+  history: {
+    from_status: string | null;
+    to_status: string;
+    to_label: string;
+    transition_key: string;
+    actor_name: string | null;
+    created_at: string;
+  }[];
+  messages: OutboxMessage[] | null;
+  can_requeue: boolean;
+}
+export interface WorkTask {
+  id: string;
+  type: string;
+  title: string;
+  status: string;
+  due_at: string | null;
+  overdue: boolean;
+  application_id: string | null;
+  application_number: string | null;
+  created_at: string;
+  can_complete: boolean;
+}
+export interface AppNotification {
+  id: string;
+  type: string;
+  text: string;
+  application_id: string | null;
+  read_at: string | null;
+  created_at: string;
 }

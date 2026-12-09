@@ -9,6 +9,11 @@ export default defineConfig({
     port: 5173,
     proxy: { "/api": process.env.VITE_BACKEND_URL ?? "http://127.0.0.1:8000" },
   },
-  build: { sourcemap: false, assetsInlineLimit: 0 },
+  build: {
+    sourcemap: false,
+    assetsInlineLimit: 0,
+    // Zwei Einstiege: interne Anwendung (/app) und öffentliches Karriereportal (/karriere)
+    rollupOptions: { input: { app: "index.html", portal: "portal.html" } },
+  },
   test: { environment: "jsdom" },
 });
