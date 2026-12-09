@@ -10,7 +10,7 @@ RUN --mount=type=secret,id=extra_ca,required=false \
 COPY frontend/ ./
 RUN npm run build
 
-FROM nginx:1.28-alpine
+FROM nginx:1.30-alpine
 # Sicherheitsupdates der Systempakete des Basis-Images (Trivy-Prüfung in der CI)
 RUN apk upgrade --no-cache
 RUN rm -f /etc/nginx/conf.d/default.conf

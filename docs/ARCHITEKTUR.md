@@ -95,7 +95,7 @@ Compose-Projektname: `vamireo-recruiting` (über `COMPOSE_PROJECT_NAME` änderba
 
 | Dienst | Image | Netzwerke | Veröffentlichter Port | Healthcheck | Persistenz |
 |---|---|---|---|---|---|
-| `proxy` | `nginx:1.28-alpine` + Frontend-Build | `edge` | `${RECRUITING_HTTP_BIND:-127.0.0.1}:${RECRUITING_HTTP_PORT:-8480}` | `GET /healthz` | – |
+| `proxy` | `nginx:1.30-alpine` (stabile Linie) + Frontend-Build | `edge` | `${RECRUITING_HTTP_BIND:-127.0.0.1}:${RECRUITING_HTTP_PORT:-8480}` | `GET /healthz` | – |
 | `backend` | eigenes Image (Python 3.12-slim) | `edge`, `internal`, `egress` | keiner | `GET /api/health/ready` (DB, Redis) | `documents` |
 | `worker` | gleiches Image wie `backend` | `internal`, `egress` | keiner | `celery inspect ping` | `documents` |
 | `scheduler` | gleiches Image wie `backend` | `internal` | keiner | Prozessprüfung | – |

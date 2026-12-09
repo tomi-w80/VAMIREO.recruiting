@@ -15,7 +15,7 @@
 | Backend-Tests | Python 3.13.18 (lokal); CI und Image verwenden Python 3.12 (Image: 3.12.16) |
 | Datenbank (Tests) | PostgreSQL 17.12, Container `vr-test-db`; eigene Datenbank je Testlauf, Anwendungsrolle `recruiting_app` |
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
-| E2E-Stack | `compose.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.1.0` und `vamireo-recruiting-proxy:0.1.0` (nginx 1.28.3), PostgreSQL 17.12, Redis 7.4.12 |
+| E2E-Stack | `compose.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.1.0` und `vamireo-recruiting-proxy:0.1.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4.12. Lokal wurde das Proxy-Image ohne den Paketupdate-Schritt gebaut, weil der Alpine-Spiegel aus der Testumgebung nicht erreichbar war. |
 | Browser | Playwright 1.63.0, Chromium (headless) |
 | Node | 22.23 |
 
@@ -35,7 +35,7 @@
 | Frontend: Unit | `vitest run` | **3 bestanden** |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
 | End-to-End | `npx playwright test` gegen den Compose-Stack | **5 bestanden** |
-| Image-Scan (Trivy) | CI-Job `images` | Erster Lauf: **9 hohe Schwachstellen** im Backend-Image, alle in Debian-Paketen des Basis-Images (OpenSSL, glibc, zstd), alle mit verfügbarem Update. Behoben durch Paketupdate im Dockerfile; Bestätigung durch den nächsten CI-Lauf ausstehend (siehe Commit-Historie). Das Proxy-Image wurde noch nicht gescannt. |
+| Image-Scan (Trivy) | CI-Job `images` | Erster Lauf: **9 hohe Schwachstellen** im Backend-Image, alle in Debian-Paketen des Basis-Images (OpenSSL, glibc, zstd), alle mit verfügbarem Update. Behoben durch Paketupdate im Dockerfile; zweiter Lauf: Backend-Image **ohne Befund**. Proxy-Image (nginx 1.28.3): 14 Schwachstellen im nginx-Paket (5 kritisch, 9 hoch), weil die Linie 1.28 keine Korrekturen mehr erhält. Behoben durch Wechsel auf nginx 1.30 (stabile Linie). Die Bestätigung durch den nächsten CI-Lauf steht aus. |
 | CI-Workflow auf GitHub | `.github/workflows/ci.yml` | Jobs `backend` (Lint, mypy, pytest mit Test-AD, pip-audit) und `frontend` **bestanden**; Job `images` siehe Image-Scan |
 
 ## 3. Abnahmetests Phase 1
@@ -93,6 +93,7 @@ Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung d
 | 21 Befunde der Typprüfung (u. a. fehlende `None`-Prüfungen) | behoben, mypy in CI aufgenommen |
 | CI: Trivy-Action-Version nicht auflösbar | auf Commit von v0.36.0 gepinnt |
 | Trivy: veraltete Systempakete im Basis-Image | Paketupdate beim Build; Build bricht ab, wenn der Paketspiegel nicht erreichbar ist |
+| Trivy: nginx 1.28 mit kritischen Schwachstellen | Wechsel auf nginx 1.30; E2E-Tests und Rate-Limit danach erneut geprüft |
 
 ## 6. Offene Punkte für die Abnahme Phase 1
 
