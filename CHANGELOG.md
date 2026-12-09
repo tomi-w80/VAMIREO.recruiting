@@ -42,7 +42,7 @@ Phase 2: Bewerbungseingang. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachwe
   - Petrolfarbene Seitennavigation mit Anwendungsumschalter („recruiting“, „sys“), Symbolen und aufklappbaren Gruppen; die Gruppe der aktuellen Seite ist aufgeklappt.
   - Verwaltung und Konfiguration im eigenen Bereich „sys“ (Benutzer und Rechte, Bewerbungseingang, System).
   - Optionale Links zu VAMIREO.doku, VAMIREO.erp und VAMIREO.project (Einstellungen; leer = ausgeblendet).
-  - Seite „Benutzereinstellungen“ mit freiwilligem Profilbild (nur eigener Upload, nur in der eigenen Kopfzeile sichtbar) und Wahl des Farbschemas.
+  - Seite „Benutzereinstellungen“ mit freiwilligem Profilbild (nur eigener Upload; in 0.2.0 in der eigenen Kopfzeile sichtbar, Anzeige für andere bei Zuständigkeiten folgt mit Phase 3, OE-32) und Wahl des Farbschemas.
   - Auf Smartphones einklappbare Navigation.
 - **Dokumentation:** `docs/BENUTZERHANDBUCH.md`; Installation, Administration, Architektur, Datenmodell, Testplan und Testreport fortgeschrieben.
 

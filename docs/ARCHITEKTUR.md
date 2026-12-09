@@ -395,4 +395,4 @@ Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). E
 | Einstellungen als einzelne Schlüssel speichern | `PUT /admin/settings` mit `{version, values}` | Optimistische Sperre über die Version; verhindert, dass zwei Administratoren sich gegenseitig überschreiben. |
 | Navigation: Verwaltung als Abschnitt der Hauptnavigation | eigener Bereich „sys“ im Anwendungsumschalter | Angleichung an VAMIREO.erp (Wunsch des Auftraggebers vom 09.12.2026). Rechteprüfung unverändert serverseitig. |
 | Kopfzeile und Seitennavigation folgen dem Farbschema (hell/dunkel) | immer im dunklen VAMIREO-Design; nur der Inhaltsbereich wechselt | wie VAMIREO.erp |
-| Logo in der Kopfzeile | Produktlogo „VAMIREO.recruiting“ (Originaldatei) statt Dachmarke „VAMIREO“ | Das Dachmarkenlogo liegt nicht als Datei vor (OE-04); kein Nachbau aus Screenshots. |
+| Logo in der Kopfzeile | Produktlogo „VAMIREO.recruiting“ (Originaldatei) statt Dachmarke „VAMIREO“ | Entscheidung des Auftraggebers vom 09.12.2026 (OE-04): Das aktuelle Produktlogo bleibt. |

@@ -98,7 +98,7 @@ flowchart LR
 | P3-01 | Statusmaschine nach Matrix, Übergangsendpunkt, Statushistorie, optimistische Sperre | WF-06 |
 | P3-02 | Bewerberakte: Stammdaten, Dokumente, Zeitleiste, Notizen, Bewertungen, Korrekturen, Dublettenhinweis | AK-01, WF-02 |
 | P3-03 | HR-Prüfung: Unterlagen anfordern, Stelle/Fachbereich zuordnen, Verantwortliche und Fristen, Zurückstellen | WF-02 |
-| P3-04 | Zuweisungen an Fachbereiche/Personen, interne Benachrichtigung mit Link, Änderung und Entzug | WF-03 |
+| P3-04 | Zuweisungen an Fachbereiche/Personen, interne Benachrichtigung mit Link, Änderung und Entzug; Profilbilder der zuständigen Personen anzeigen (OE-32) | WF-03 |
 | P3-05 | Fachbereichsentscheidungen (Einladung, Ablehnung, Vertagung), Aggregationsregel, Direktversand-Recht | WF-04 |
 | P3-06 | Freigabe durch HR mit versandgekoppelten Übergängen | WF-04, WF-06 |
 | P3-07 | Wiedervorlagen mit stündlichem, idempotentem Job | WF-05 |

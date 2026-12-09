@@ -40,7 +40,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 Über das Zahnrad oder das Benutzermenü erreichbar:
 
 - **Profil:** Name, Benutzername, E-Mail-Adresse und Kontotyp. Bei Unternehmenskonten kommen Name und E-Mail-Adresse aus dem Active Directory.
-- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint nur in Ihrer eigenen Kopfzeile. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
+- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint derzeit in Ihrer Kopfzeile; künftig wird es auch anderen Mitarbeitenden angezeigt, etwa wenn Ihnen eine Bewerbung weitergegeben wird. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
 - **Darstellung:** helles oder dunkles Design. Die Einstellung gilt für diesen Browser. Kopfzeile und Seitennavigation bleiben immer im VAMIREO-Design.
 - **Passwort ändern** (nur lokale Konten) und **Zwei-Faktor-Anmeldung**.
 

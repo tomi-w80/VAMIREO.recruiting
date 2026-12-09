@@ -125,7 +125,8 @@ function AvatarCard() {
     <section className="card" aria-labelledby="profilbild">
       <h2 id="profilbild">Profilbild</h2>
       <p className="muted">
-        Freiwillig. Das Bild erscheint nur in Ihrer Kopfzeile. PNG, JPG oder WEBP, höchstens 1 MB.
+        Freiwillig. Das Bild erscheint in Ihrer Kopfzeile und künftig auch bei anderen Mitarbeitenden, etwa
+        wenn Ihnen eine Bewerbung weitergegeben wird. PNG, JPG oder WEBP, höchstens 1 MB.
       </p>
       {msg && <Alert kind="ok">{msg}</Alert>}
       <ErrorAlert error={upload.error ?? remove.error} />
