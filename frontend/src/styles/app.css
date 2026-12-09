@@ -43,7 +43,12 @@ code,
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
-:focus-visible {
+:focus-visible,
+/* Formularfelder immer mit sichtbarem Fokus; :focus-within deckt das Kalendersymbol von Datumsfeldern ab */
+input:focus,
+input:focus-within,
+select:focus,
+textarea:focus {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }

@@ -94,7 +94,7 @@ async function mailpitMessages(): Promise<{ Subject: string; To: { Address: stri
   return ((await res.json()) as { messages: { Subject: string; To: { Address: string }[] }[] }).messages;
 }
 
-test("Einrichtung durch die Administration: Organisation, Personalabteilung, E-Mail (Simulation), LDAP", async ({ page }) => {
+test("Einrichtung durch die Administration: Organisation, Personalabteilung, E-Mail mit Testversand (AT-43, Simulation), LDAP", async ({ page }) => {
   await adminLogin(page);
   const units = await call<{ id: string; name: string }[]>(page, "GET", "/admin/org-units");
   expect(units.status).toBe(200);
@@ -203,7 +203,7 @@ test("LDAP-Anmeldung im Browser: Zugang über die Gruppe, aber ohne Rechte (AT-1
   await expect(page.getByRole("alert")).toContainText("Anmeldung fehlgeschlagen");
 });
 
-test("Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code (AT-01, AT-02)", async ({ page }) => {
+test("Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code (ST-01)", async ({ page }) => {
   const problems = watchProblems(page);
   await login(page, HR_USER, HR_PW);
   await expect(page.getByRole("heading", { name: "Passwort ändern" })).toBeVisible();
@@ -241,7 +241,7 @@ test("Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code 
   expect(problems).toEqual([]);
 });
 
-test("Online-Bewerbung über das Portal mit Upload, Eingangsnummer und Bestätigung (AT-03 bis AT-07, AT-41)", async ({ browser }) => {
+test("Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Bestätigung (AT-01, AT-02, AT-06, AT-28)", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); // mobil (AT-41)
   const page = await ctx.newPage();
   const problems = watchProblems(page);
@@ -288,7 +288,7 @@ test("Online-Bewerbung über das Portal mit Upload, Eingangsnummer und Bestätig
     .toEqual(["frieda.fiktiva@example.org", "paula.personaltest@example.org"]);
 });
 
-test("Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage und manuelle Erfassung (AT-08, AT-20, AT-44)", async ({ page }) => {
+test("Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage, Dokumentschutz und manuelle Erfassung (AT-06, AT-08, AT-44)", async ({ page }) => {
   test.setTimeout(120_000); // Virenprüfung im Hintergrund
   const problems = watchProblems(page);
   await login(page, HR_USER, `${HR_PW}-neu`);
@@ -321,6 +321,12 @@ test("Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage und manu
   const doc = await fetchInPage(page, href!);
   expect(doc.status).toBe(200);
   expect(Buffer.from(doc.body, "base64").equals(PDF)).toBe(true);
+  // AT-44: dieselbe Dokument-URL ohne Anmeldung
+  const anonymous = await page.context().browser()!.newContext();
+  const anon = await anonymous.request.get(new URL(href!, BASE).toString());
+  expect(anon.status()).toBe(401);
+  expect((await anon.body()).includes(Buffer.from("%PDF"))).toBe(false);
+  await anonymous.close();
   await expect(page.getByText("An Mailserver übergeben")).toBeVisible();
   await axe(page, "Bewerbungsdetail");
 
@@ -335,4 +341,56 @@ test("Personalabteilung: Aufgabe, Benachrichtigung, geprüfte Unterlage und manu
   await expect(page.getByText("Post", { exact: true })).toBeVisible();
   await expect(page.getByText(/BW-\d{4}-\d{6}/).first()).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+/** Drückt Tab, bis das fokussierte Element passt; prüft dabei, dass jeder Fokus sichtbar ist. */
+async function tabTo(page: Page, matches: (el: { tag: string; text: string; label: string }) => boolean) {
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press("Tab");
+    const el = await page.evaluate(() => {
+      const a = document.activeElement as HTMLElement | null;
+      if (!a || a === document.body) return null;
+      const style = getComputedStyle(a);
+      const id = a.getAttribute("id");
+      const label = (id && document.querySelector(`label[for="${id}"]`)?.textContent) || a.getAttribute("aria-label") || "";
+      if (a.tabIndex < 0) return null; // nur programmatisch fokussierbar (z. B. Hauptbereich nach Seitenwechsel)
+      return {
+        tag: a.tagName.toLowerCase(),
+        text: (a.textContent ?? "").trim(),
+        label: label.trim(),
+        visibleFocus: (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none",
+      };
+    });
+    if (!el) continue;
+    expect(el.visibleFocus, `Fokus nicht sichtbar: ${el.tag} „${el.label || el.text}“`).toBe(true);
+    if (matches(el)) return;
+  }
+  throw new Error("Element per Tastatur nicht erreichbar");
+}
+
+test("Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41)", async ({ page }) => {
+  await page.goto("/karriere/");
+  await expect(page.getByRole("link", { name: "Initiativ bewerben" })).toBeVisible();
+  await tabTo(page, (e) => e.tag === "a" && e.text === "Initiativ bewerben");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Initiativ");
+  await expect(page.getByLabel("Vorname *")).toBeVisible();
+  const type = async (label: string, value: string) => {
+    await tabTo(page, (e) => e.label === label);
+    await page.keyboard.type(value);
+  };
+  await type("Vorname *", "Kira");
+  await type("Nachname *", "Klaviatur");
+  await type("E-Mail-Adresse *", "kira.klaviatur@example.org");
+  await tabTo(page, (e) => e.tag === "button" && e.text.startsWith("Datei auswählen"));
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.keyboard.press("Enter")]);
+  await chooser.setFiles({ name: "Lebenslauf_Klaviatur.pdf", mimeType: "application/pdf", buffer: PDF });
+  await expect(page.getByText("Lebenslauf_Klaviatur.pdf")).toBeVisible();
+  await tabTo(page, (e) => e.label.startsWith("Ich habe die Datenschutzhinweise"));
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(1200);
+  await tabTo(page, (e) => e.tag === "button" && e.text === "Bewerbung absenden");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Vielen Dank für Ihre Bewerbung" })).toBeFocused();
+  await expect(page.locator(".number strong")).toHaveText(/^BW-\d{4}-\d{6}$/);
 });
