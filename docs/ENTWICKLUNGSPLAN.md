@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Aktueller Projektstatus | **Phase 3 – Bewerbungsworkflow: umgesetzt als Version 0.3.0, Korrekturversion 0.3.1** mit Ergänzungen des Auftraggebers (Software-Info, Handbuch, Editor für formatierten Text, Impressum und Firmenkopf im Karriereportal). Phase 1 als 0.1.0, Phase 2 als 0.2.0. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 4 – Kommunikation. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 3 – Bewerbungsworkflow: umgesetzt als Version 0.3.0, Korrekturversion 0.3.1** mit Ergänzungen des Auftraggebers (Software-Info, Handbuch, Editor für formatierten Text, Impressum und Firmenkopf im Karriereportal, Update-Mitteilungen per E-Mail). Phase 1 als 0.1.0, Phase 2 als 0.2.0. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 4 – Kommunikation. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -117,6 +117,7 @@ flowchart LR
 | P3-13 | Fortlaufendes Handbuch in sys (Benutzer- und Administrationshandbuch aus `docs/`), Pflege bei jeder Änderung | EX-03, LF-03 | umgesetzt |
 | P3-14 | Impressum und Datenschutzhinweise im Karriereportal, frei pflegbar und versioniert | EX-04, DS-02 | umgesetzt (Texte des Auftraggebers fehlen, OE-09) |
 | P3-15 | Firmenkopf im Karriereportal aus der Organisation (Anschrift, Kontakt) | EX-05, ORG-01 | umgesetzt |
+| P3-16 | Update-Mitteilungen per E-Mail an alle Mitarbeitenden (einmal je Version, aus dem Changelog) | EX-06, EM-01 | umgesetzt |
 
 ## 7. Phase 4 – Kommunikation
 

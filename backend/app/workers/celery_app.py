@@ -3,10 +3,12 @@
 Phase 1: LDAP-Nachprüfung aktiver Sitzungen sowie Bereinigung abgelaufener Sitzungen und
 Anmeldeversuche. Phase 2: E-Mail-Versand (Outbox), Virenprüfung, Bereinigung nicht abgesendeter
 Uploads, zeitgesteuerte Stellenveröffentlichung. Phase 3: Wiedervorlagen und Eskalationen (stündlich).
+0.3.1: Update-Mitteilung an alle Mitarbeitenden, einmal je Version.
 Löschung folgt in Phase 5.
 """
 
 from celery import Celery
+from celery.signals import worker_ready
 
 from app.core.config import get_settings
 from app.core.logging import configure_logging
@@ -36,5 +38,13 @@ celery_app.conf.update(
         "documents-cleanup": {"task": "recruiting.documents_cleanup", "schedule": 3600.0},
         "job-postings-schedule": {"task": "recruiting.job_postings_schedule", "schedule": 300.0},
         "workflow-hourly": {"task": "recruiting.workflow_hourly", "schedule": 3600.0},
+        # Update-Mitteilung bei neuer Version (einmal je Version; wartet, bis SMTP aktiv ist)
+        "release-notify": {"task": "recruiting.release_notify", "schedule": 300.0},
     },
 )
+
+
+@worker_ready.connect
+def _announce_release(**_: object) -> None:
+    """Nach dem Start (z. B. nach einem Update) die Update-Mitteilung sofort prüfen statt erst nach 5 Minuten."""
+    celery_app.send_task("recruiting.release_notify")

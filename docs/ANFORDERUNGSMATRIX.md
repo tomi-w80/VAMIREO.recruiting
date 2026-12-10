@@ -340,6 +340,7 @@ Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur a
 | EX-03 | Fortlaufendes Handbuch, in sys verlinkt, bei jeder Änderung ergänzt | P3-13 | ZT-EX-03 | U, E, M | getestet (bestanden) (Pflege als Regel in `CLAUDE.md`) |
 | EX-04 | Impressum und Datenschutzhinweis auf der Karriereseite, frei eingebbar | P3-14 | ZT-EX-04, AT-41 (axe) | A, E | getestet (bestanden) (Texte des Auftraggebers fehlen: OE-09, OE-37) |
 | EX-05 | Firma im Kopf der Karriereseite, Daten aus der Organisation | P3-15 | ZT-EX-05 | A, E | getestet (bestanden) (Auswahl bei mehreren Gesellschaften: OE-38) |
+| EX-06 | Alle Mitarbeitenden über Updates per E-Mail informieren | P3-16 | ZT-EX-06 | U, A, E | getestet (bestanden, E-Mail als Simulation: SMTP-Testserver, Mailpit) (Abbestellen: OE-41) |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 

@@ -50,6 +50,7 @@ Unter **sys → Info**, für alle angemeldeten Personen:
 
 - **Software-Info:** installierte Version, aktueller Entwicklungsstand und was sich in jeder Version geändert hat (neueste Version aufgeklappt).
 - **Handbuch:** dieses Benutzerhandbuch und das Administrationshandbuch, jeweils mit Inhaltsverzeichnis zum Springen. Das Handbuch passt immer zur installierten Version.
+- **Update-Mitteilung per E-Mail:** Nach jedem Update erhalten Sie einmal eine E-Mail „VAMIREO.recruiting ‹Version›: Neuerungen“ mit denselben Änderungen wie in der Software-Info – sofern für Ihr Konto eine E-Mail-Adresse hinterlegt ist. Die Administration kann diese Mitteilungen abschalten.
 
 ### 1.4 Texte formatieren (Editor)
 

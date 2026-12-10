@@ -192,7 +192,10 @@ export interface SystemSettings {
   link_doku_url: string;
   link_erp_url: string;
   link_project_url: string;
+  release_mail_enabled: boolean;
   logo_custom: boolean;
+  /** Zuletzt per E-Mail gemeldete Version (nur lesend). */
+  release_notification: { version: string; notified_at: string; recipients: number } | null;
 }
 export interface AuditEntry {
   id: number;

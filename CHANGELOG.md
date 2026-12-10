@@ -17,8 +17,9 @@ Korrekturversion zu Phase 3 mit Ergänzungen des Auftraggebers. **Nicht produkti
 - **Impressum** des Karriereportals, frei pflegbar und versioniert wie die Datenschutzhinweise (sys → Datenschutz und Impressum, Recht `config.privacy_notices.manage`).
 - **Karriereportal:** Fußzeile mit Links „Impressum“ und „Datenschutz“ auf jeder Seite; eigene Seiten `/karriere/impressum` und `/karriere/datenschutz`.
 - **Firmenkopf im Karriereportal:** Name, Anschrift und Kontakt der Gesellschaft aus der Organisation. Organisationseinheiten haben dafür die neuen Felder Straße, PLZ, Ort, Telefon, E-Mail und Internetseite; welche Gesellschaft angezeigt wird, steht unter sys → Einstellungen → Karriereportal (ohne Auswahl die erste aktive Gesellschaft).
+- **Update-Mitteilungen per E-Mail:** Nach jedem Update erhalten alle aktiven Mitarbeitenden mit E-Mail-Adresse einmal je Version eine E-Mail mit den Änderungen aus diesem Changelog. Übersprungene Versionen werden zusammengefasst. Abschaltbar und mit Versandstand unter sys → Einstellungen → Update-Mitteilungen; versendet wird erst, wenn der E-Mail-Versand aktiv ist.
 - Migration `20261210_0005`.
-- Tests: 10 API-/Unit-Tests (Bereinigung, Impressum, Firmenkopf), 2 Frontend-Unit-Tests, 4 Browser-Tests mit axe.
+- Tests: 17 API-/Unit-Tests (Bereinigung, Impressum, Firmenkopf, Update-Mitteilungen), 2 Frontend-Unit-Tests, 4 Browser-Tests mit axe.
 
 ### Geändert
 
@@ -26,6 +27,8 @@ Korrekturversion zu Phase 3 mit Ergänzungen des Auftraggebers. **Nicht produkti
 - „Datenschutzhinweise“ in sys heißt jetzt **„Datenschutz und Impressum“**.
 - Vorhandene Stellentexte und Motivationstexte werden bei der Migration in gleichwertiges, maskiertes HTML umgewandelt. Bereits veröffentlichte Datenschutzfassungen bleiben unverändert gespeichert (Nachweis je Bewerbung) und werden erst bei der Anzeige umgewandelt.
 - Bewerbende geben die persönliche Nachricht im Portal weiterhin als reinen Text ein; sie wird maskiert gespeichert.
+- Greift die Anfragebremse des Proxys (z. B. zu viele Anmeldeversuche in kurzer Zeit), erscheint jetzt „Zu viele Anfragen in kurzer Zeit …“ statt „Die Aktion ist fehlgeschlagen.“
+- Breite Tabellen im Handbuch sind per Tastatur erreichbar und scrollbar.
 
 ### Nicht geändert (bewusst)
 

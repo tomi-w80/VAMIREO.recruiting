@@ -40,6 +40,8 @@ class SystemSettings(BaseModel):
     )
     # Gesellschaft im Kopf des Karriereportals (leer = einzige bzw. erste aktive Gesellschaft)
     portal_company_id: uuid.UUID | None = None
+    # Update-Mitteilung per E-Mail an alle Mitarbeitenden bei jeder neuen Version (0.3.1, OE-41)
+    release_mail_enabled: bool = True
     # Verknüpfungen zu anderen VAMIREO-Anwendungen im App-Umschalter (leer = nicht angezeigt)
     link_doku_url: str = Field(default="", max_length=200)
     link_erp_url: str = Field(default="", max_length=200)

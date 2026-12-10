@@ -15,6 +15,7 @@ const FB_PW = "Fachbereich-Passwort-E2E-2026-neu";
 const DSB_USER = "e2e.datenschutz";
 const DSB_PW = "Datenschutz-Passwort-E2E-2026";
 const COMPANY = "Musterträger gGmbH (fiktiv)";
+const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:18025";
 
 test.describe.configure({ mode: "serial" });
 
@@ -36,8 +37,21 @@ async function login(page: Page, user: string, password: string) {
   await page.goto("/app/");
   await page.getByRole("button", { name: "Lokales Konto" }).click();
   await page.getByLabel("Benutzername").fill(user);
-  await page.getByLabel("Passwort", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Anmelden" }).click();
+  // Die Anmeldebremse von nginx (10/min je IP) greift bei der schnellen Testfolge;
+  // dann wie ein Mensch kurz warten und erneut anmelden.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await page.getByLabel("Passwort", { exact: true }).fill(password);
+    const response = page.waitForResponse((r) =>
+      r.url().endsWith("/auth/login"),
+    );
+    await page.getByRole("button", { name: "Anmelden" }).click();
+    if ((await response).status() !== 429) return;
+    await expect(
+      page.getByText(/Zu viele Anfragen in kurzer Zeit/),
+    ).toBeVisible();
+    await page.waitForTimeout(7_000);
+  }
+  throw new Error("Anmeldung wiederholt durch die Anmeldebremse abgewiesen");
 }
 
 async function adminLogin(page: Page) {
@@ -137,6 +151,32 @@ test("Administration: Anschrift der Gesellschaft, Datenschutzbeauftragte, Softwa
   await page.getByRole("button", { name: COMPANY }).first().click();
   await expect(page.getByLabel("Ort")).toHaveValue("Musterstadt");
   await axe(page, "Organisation mit Anschrift");
+
+  // Update-Mitteilung: Der E-Mail-Versand wurde in Phase 2 eingerichtet (Mailpit, Simulation);
+  // danach meldet der Hintergrunddienst die laufende Version einmal an alle Mitarbeitenden.
+  const updateMails = async () => {
+    const res = await fetch(`${MAILPIT}/api/v1/messages?limit=200`);
+    const body = (await res.json()) as {
+      messages: { Subject: string; To: { Address: string }[] }[];
+    };
+    return body.messages
+      .filter((m) => m.Subject === "VAMIREO.recruiting 0.3.1: Neuerungen")
+      .map((m) => m.To[0]!.Address);
+  };
+  await expect
+    .poll(updateMails, { timeout: 60_000 })
+    .toContain("paula.personaltest@example.org");
+  const once = await updateMails();
+  expect(new Set(once).size).toBe(once.length); // je Person genau einmal
+  await page.goto("/app/admin/einstellungen");
+  const group = page.getByRole("group", { name: "Update-Mitteilungen" });
+  await expect(
+    group.getByRole("checkbox", { name: /bei einer neuen Version per E-Mail/ }),
+  ).toBeChecked();
+  await expect(
+    group.getByText(/Zuletzt gemeldet: Version 0\.3\.1/),
+  ).toBeVisible();
+  await axe(page, "Einstellungen mit Update-Mitteilungen");
 
   // Info-Gruppe im Systembereich
   await page.goto("/app/admin/software-info");

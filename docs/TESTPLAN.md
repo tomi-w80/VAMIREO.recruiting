@@ -185,6 +185,7 @@ Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/te
 | ZT-EX-03 | Handbuch mit Inhaltsverzeichnis und Sprungmarken | `info.test.ts`, E2E (axe) |
 | ZT-EX-04 | Impressum versioniert, nur mit Recht pflegbar, öffentlich abrufbar; Datenschutzseite; Altfassungen unverändert | `test_imprint_lifecycle_and_public_pages`, `test_legal_unknown_kind`; E2E Portal mobil (axe) |
 | ZT-EX-05 | Firmenkopf aus der Organisation, Auswahl der Gesellschaft, URL-Prüfung | `test_portal_company_from_organisation`, `test_portal_company_setting`; E2E Portal mobil |
+| ZT-EX-06 | Update-Mitteilung: alle aktiven Konten mit E-Mail, einmal je Version, übersprungene Versionen zusammengefasst, kein Versand bei Rückgriff, wartet auf aktiven SMTP-Versand, abschaltbar, Zustellung über die Outbox | `tests/api/test_release_notes.py` (7 Tests); E2E: Mitteilung in Mailpit genau einmal je Person, Versandstand in den Einstellungen (axe) |
 
 ## 6. Bekannte Lücken (Stand 0.3.1)
 

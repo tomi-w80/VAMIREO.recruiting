@@ -118,7 +118,7 @@ erDiagram
 
 **`smtp_config`**: `host`, `port`, `security` (`starttls` \| `tls` \| `none_internal_relay`), `username`, `password_enc`, `from_address`, `from_name`, `reply_to`, `timeout_seconds`, `max_attempts`, `enabled`, `version`, `updated_by`, `updated_at`.
 
-**`settings`**: `key` PK, `value jsonb`, `version`, `updated_by`, `updated_at`. Enthält unter anderem Upload-Grenzwerte, Sitzungszeiten, MFA-Richtlinie, Corporate Design (Primärfarbe, Logo-Referenz), Standard-Organisationseinheit für Initiativbewerbungen, Spam-Schutz und k-Schwelle für Statistiken.
+**`settings`**: `key` PK, `value jsonb`, `version`, `updated_by`, `updated_at`. Enthält unter anderem Upload-Grenzwerte, Sitzungszeiten, MFA-Richtlinie, Corporate Design (Primärfarbe, Logo-Referenz), Standard-Organisationseinheit für Initiativbewerbungen, Spam-Schutz und k-Schwelle für Statistiken. Seit 0.3.1 außerdem `release_notification` (zuletzt per E-Mail gemeldete Version, Zeitpunkt, Anzahl der Empfänger) und in `system` die Einstellung `release_mail_enabled`.
 
 **`number_ranges`**: `scope` (z. B. `application`), `year`, `last_value`, `format` (Standard `BW-{YYYY}-{NNNNNN}`). Vergabe mit `SELECT … FOR UPDATE` innerhalb der Eingangstransaktion. Lücken durch Rollback sind möglich und zulässig; Dubletten nicht.
 

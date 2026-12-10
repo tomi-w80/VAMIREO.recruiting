@@ -5,7 +5,7 @@ import { useAction, useUnitOptions } from "../../api/hooks";
 import type { SystemSettings } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { Logo } from "../../components/Logo";
-import { unitLabel } from "../../components/format";
+import { formatDateTime, unitLabel } from "../../components/format";
 import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError, useConfirm } from "../../components/ui";
 
 export function SettingsPage() {
@@ -40,8 +40,9 @@ function SettingsForm({ s }: { s: SystemSettings }) {
   const err = (k: string) => fieldError(save.error, k);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const { logo_custom: _l, version, ...values } = f;
+    const { logo_custom: _l, release_notification: _r, version, ...values } = f;
     void _l;
+    void _r;
     if (
       await save
         .mutateAsync({
@@ -290,6 +291,30 @@ function SettingsForm({ s }: { s: SystemSettings }) {
           </span>
           {err("rating_criteria") && <span className="error">{err("rating_criteria")}</span>}
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>Update-Mitteilungen</legend>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={f.release_mail_enabled}
+            aria-describedby="release-mail-hint"
+            onChange={(e) => {
+              setF({ ...f, release_mail_enabled: e.target.checked });
+              setSaved(false);
+            }}
+          />
+          <span>Alle Mitarbeitenden bei einer neuen Version per E-Mail informieren</span>
+        </label>
+        <p className="hint" id="release-mail-hint">
+          Einmal je Version an alle aktiven Benutzerkonten mit E-Mail-Adresse, Inhalt wie unter Software-Info.
+          Versendet wird erst, wenn der E-Mail-Versand eingerichtet und aktiv ist.
+        </p>
+        <p>
+          {f.release_notification
+            ? `Zuletzt gemeldet: Version ${f.release_notification.version} am ${formatDateTime(f.release_notification.notified_at)} an ${f.release_notification.recipients} ${f.release_notification.recipients === 1 ? "Person" : "Personen"}.`
+            : "Bisher wurde keine Version gemeldet."}
+        </p>
       </fieldset>
       <fieldset>
         <legend>Erscheinungsbild</legend>

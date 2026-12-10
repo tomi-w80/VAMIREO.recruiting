@@ -294,9 +294,17 @@ class AuditPage(BaseModel):
     total: int
 
 
+class ReleaseNotificationOut(BaseModel):
+    version: str
+    notified_at: str
+    recipients: int
+
+
 class SystemSettingsOut(SystemSettings):
     version: int
     logo_custom: bool
+    # Zuletzt per E-Mail gemeldete Version (nur lesend)
+    release_notification: ReleaseNotificationOut | None = None
 
 
 class SystemSettingsIn(BaseModel):

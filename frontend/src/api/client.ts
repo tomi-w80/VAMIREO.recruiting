@@ -50,8 +50,11 @@ export async function request<T>(method: string, path: string, body?: unknown): 
   if (!res.ok) {
     const err = new ApiError(
       res.status,
-      data?.code ?? "error",
-      data?.message ?? "Die Aktion ist fehlgeschlagen.",
+      data?.code ?? (res.status === 429 ? "rate_limited" : "error"),
+      data?.message ??
+        (res.status === 429
+          ? "Zu viele Anfragen in kurzer Zeit. Bitte warten Sie einen Moment und versuchen Sie es erneut."
+          : "Die Aktion ist fehlgeschlagen."),
       data?.field_errors ?? {},
     );
     if (res.status === 401 || res.status === 423 || (res.status === 403 && data?.code?.endsWith("_required")))
