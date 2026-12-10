@@ -10,7 +10,7 @@ from app.authn.deps import require_system
 from app.authz.principal import Principal
 from app.db.session import get_db
 from app.models import OrgUnit, OrgUnitMember, User
-from app.schemas.admin import OrgMemberIn, OrgMemberOut, OrgUnitCreate, OrgUnitOut, OrgUnitUpdate
+from app.schemas.admin import CONTACT_FIELDS, OrgMemberIn, OrgMemberOut, OrgUnitCreate, OrgUnitOut, OrgUnitUpdate
 from app.services import org as svc
 
 router = APIRouter(prefix="/admin/org-units", tags=["Administration: Organisation"])
@@ -54,6 +54,7 @@ def create_unit(body: OrgUnitCreate, actor: Principal = Depends(_org), db: Sessi
         code=body.code,
         parent_id=body.parent_id,
         escalation_target_user_id=body.escalation_target_user_id,
+        contact={k: getattr(body, k) for k in CONTACT_FIELDS},
     )
     return _one(db, unit.id)
 
@@ -77,6 +78,7 @@ def update_unit(
         parent_set="parent_id" in fields,
         escalation_target_user_id=body.escalation_target_user_id,
         escalation_set="escalation_target_user_id" in fields,
+        contact={k: getattr(body, k) for k in CONTACT_FIELDS if k in fields},
     )
     return _one(db, unit_id)
 

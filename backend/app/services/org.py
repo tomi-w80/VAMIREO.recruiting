@@ -9,6 +9,7 @@ from app.authz.principal import Principal
 from app.core.errors import bad_request, conflict, not_found
 from app.models import OrgUnit, OrgUnitMember, User
 from app.services import audit
+from app.services.settings import get_system_settings
 
 
 def get_unit(db: Session, unit_id: uuid.UUID) -> OrgUnit:
@@ -32,6 +33,7 @@ def create_unit(
     code: str | None,
     parent_id: uuid.UUID | None,
     escalation_target_user_id: uuid.UUID | None,
+    contact: dict[str, str | None] | None = None,
 ) -> OrgUnit:
     _check_code(db, code)
     parent = get_unit(db, parent_id) if parent_id else None
@@ -43,6 +45,7 @@ def create_unit(
         path="",
         escalation_target_user_id=escalation_target_user_id,
         active=True,
+        **{k: (str(v) if v is not None else None) for k, v in (contact or {}).items()},
     )
     db.add(unit)
     db.flush()
@@ -74,6 +77,7 @@ def update_unit(
     parent_set: bool,
     escalation_target_user_id: uuid.UUID | None,
     escalation_set: bool,
+    contact: dict[str, str | None] | None = None,
 ) -> OrgUnit:
     if unit.version != expected_version:
         raise conflict(extra={"current_version": unit.version})
@@ -96,6 +100,11 @@ def update_unit(
             raise bad_request("Person für die Eskalation nicht gefunden.")
         unit.escalation_target_user_id = escalation_target_user_id
         changed.append("escalation_target")
+    for key, value in (contact or {}).items():
+        new_value = str(value) if value is not None else None
+        if getattr(unit, key) != new_value:
+            setattr(unit, key, new_value)
+            changed.append(key)
     if parent_set and parent_id != unit.parent_id:
         new_parent = get_unit(db, parent_id) if parent_id else None
         if new_parent and new_parent.path.startswith(unit.path):
@@ -175,3 +184,15 @@ def departments_without_responsible(db: Session) -> list[uuid.UUID]:
             )
         ).scalars()
     )
+
+
+def portal_company(db: Session) -> OrgUnit | None:
+    """Gesellschaft für den Kopf des Karriereportals: Einstellung, sonst die erste aktive Gesellschaft."""
+    configured = get_system_settings(db).portal_company_id
+    if configured is not None:
+        unit = db.get(OrgUnit, configured)
+        if unit is not None and unit.active:
+            return unit
+    return db.execute(
+        select(OrgUnit).where(OrgUnit.type == "gesellschaft", OrgUnit.active.is_(True)).order_by(OrgUnit.name).limit(1)
+    ).scalar_one_or_none()

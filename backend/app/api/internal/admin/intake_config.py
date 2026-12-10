@@ -17,7 +17,7 @@ from app.core.time import utcnow
 from app.db.session import get_db
 from app.models import EmailTemplate, FormField, JobPosting, PrivacyNotice
 from app.models.intake import FORM_FIELD_TYPES
-from app.services import audit, templates
+from app.services import audit, privacy, richtext, templates
 
 router = APIRouter(prefix="/admin", tags=["Administration: Bewerbungseingang"])
 _templates = require_system("config.templates.manage")
@@ -202,16 +202,28 @@ class PrivacyNoticeOut(BaseModel):
     version: int
     title: str
     text: str
+    text_format: str
+    html: str
     is_draft_text: bool
     published_at: datetime | None
     current: bool
 
 
 class PrivacyNoticeIn(BaseModel):
-    scope: Literal["portal", "manual"]
+    # imprint = Impressum des Karriereportals (frei gepflegt, versioniert wie die Datenschutzhinweise)
+    scope: Literal["portal", "manual", "imprint"]
     title: str = Field(min_length=3, max_length=200)
-    text: str = Field(min_length=50, max_length=100_000)
+    # Bereinigtes HTML aus dem Editor
+    text: str = Field(min_length=1, max_length=200_000)
     is_draft_text: bool = False
+
+    @field_validator("text")
+    @classmethod
+    def _text(cls, v: str) -> str:
+        cleaned = richtext.sanitize(v)
+        if len(richtext.text_content(cleaned)) < 50:
+            raise ValueError("Bitte mindestens 50 Zeichen Text eingeben")
+        return cleaned
 
 
 @router.get("/privacy-notices", response_model=list[PrivacyNoticeOut])
@@ -228,6 +240,8 @@ def list_notices(_: Principal = Depends(_privacy), db: Session = Depends(get_db)
             version=n.version,
             title=n.title,
             text=n.text,
+            text_format=n.text_format,
+            html=privacy.as_html(n),
             is_draft_text=n.is_draft_text,
             published_at=n.published_at,
             current=latest.get(n.scope) == n.version,
@@ -253,6 +267,7 @@ def publish_notice(
         version=version,
         title=body.title.strip(),
         text=body.text,
+        text_format="html",
         is_draft_text=body.is_draft_text,
         published_at=utcnow(),
         published_by=actor.user.id,
@@ -274,6 +289,8 @@ def publish_notice(
         version=notice.version,
         title=notice.title,
         text=notice.text,
+        text_format=notice.text_format,
+        html=privacy.as_html(notice),
         is_draft_text=notice.is_draft_text,
         published_at=notice.published_at,
         current=True,

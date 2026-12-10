@@ -53,6 +53,10 @@ def write(
         raise bad_request("Bitte prüfen Sie die markierten Eingaben.", fields) from exc
     if new.initiative_org_unit_id and db.get(OrgUnit, new.initiative_org_unit_id) is None:
         raise bad_request("Die Organisationseinheit existiert nicht.", {"initiative_org_unit_id": "Unbekannt"})
+    if new.portal_company_id:
+        company = db.get(OrgUnit, new.portal_company_id)
+        if company is None or company.type != "gesellschaft":
+            raise bad_request("Bitte eine Gesellschaft auswählen.", {"portal_company_id": "Keine Gesellschaft"})
     save_system_settings(db, new, actor.user.id)
     audit.record(
         db,

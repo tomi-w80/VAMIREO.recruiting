@@ -30,7 +30,7 @@ class JobPosting(Base):
         ForeignKey("org_units.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     work_location: Mapped[str] = mapped_column(String(300), nullable=False, default="")
-    # Reiner Text; Absätze per Leerzeile. Keine HTML-/Markdown-Auswertung im Portal (XSS-Schutz).
+    # Bereinigtes HTML aus dem Editor (seit 0.3.1, app/services/richtext.py). Nur Positivliste, keine Skripte.
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     requirements: Mapped[str] = mapped_column(Text, nullable=False, default="")
     employment_scope: Mapped[str] = mapped_column(String(200), nullable=False, default="")
