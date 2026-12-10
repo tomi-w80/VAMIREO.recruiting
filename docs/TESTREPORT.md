@@ -210,6 +210,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48504643026 | `0df5fd2` | alle Jobs bestanden: `backend` (183 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (19 bestanden, darunter Update-Mitteilung über Mailpit) |
 | 48514179107 | `24a3ff8` | alle Jobs bestanden (0.4.0: Code für Phase 4 mit den Backend-Tests, noch ohne Browser-Tests Phase 4) |
 | 48516688463 | `f91c4e2` | alle Jobs bestanden: `backend` (196 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (24 bestanden, darunter 5 zu Phase 4 über Mailpit) |
+| 48533357621 | `b00def7` | alle Jobs bestanden (0.5.0): `backend` (215 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (28 bestanden, darunter 4 zu Phase 5 über Mailpit) |
 
 Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 
