@@ -704,3 +704,13 @@ def test_every_illegal_status_transition_pair_is_rejected(db, hr, org):  # noqa:
     assert checked > 200
     db.execute(update(Application).where(Application.id == app.id).values(status="neu_eingegangen"))
     db.commit()
+
+
+def test_mine_filter_covers_unit_assignments(db, hr, org, fb):  # noqa: F811
+    app = in_review(db, hr, org)
+    other = make_application(db, org["care"])
+    assert assign(hr, app.id, {"org_unit_id": str(org["care"].id)}).status_code == 200
+    mine = fb.client.get(API, params={"responsible": "me"}).json()
+    assert [a["number"] for a in mine] == [app.number]
+    hr_mine = {a["number"] for a in hr.client.get(API, params={"responsible": "me"}).json()}
+    assert app.number in hr_mine and other.number not in hr_mine

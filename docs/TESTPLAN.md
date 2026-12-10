@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phasen 1 und 2) |
-| Stand | 09.12.2026 |
+| Version | 0.3.0 (Phasen 1 bis 3) |
+| Stand | 10.12.2026 |
 | Bezug | Pflichtenheft §30, `ANFORDERUNGSMATRIX.md` |
 | Ergebnisse | `TESTREPORT.md` |
 
@@ -132,6 +132,29 @@ Das Skript prüft, dass alle Container, Netze und Volumes projektbezogen benannt
 | AT-35 | Parallelbetrieb | `scripts/check-parallel.sh` (CI-Job `e2e`) | S, R |
 | UI-01.2 (Teil) | Kopfzeile und Navigation im VAMIREO-Design, eigenes Profilbild | `test_workspace.py` (Organisationsname, App-Links nur wenn konfiguriert, Profilbild nur eigenes, Dateityp und Größe geprüft, CSRF), E2E „Kopfzeile: Benutzereinstellungen …“, E2E „Administrator: … Bereich „sys““ | – |
 
+## 4b. Abnahmetests Phase 3
+
+Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/tests/phase3.spec.ts`.
+
+| AT | Inhalt | Automatisierte Tests | Umgebung |
+|---|---|---|---|
+| AT-09 | Weiterleitung an Fachbereich | `test_assignment_decision_and_release_flow`, E2E „Personalabteilung: Kennzahlen, Tafel …“ | S (E-Mail), R |
+| AT-10 | Fremde Bewerbung | `test_illegal_transitions_are_rejected` (404 ohne Zuweisung), `test_revoked_assignment_removes_access` | – |
+| AT-11 | Fachbereich wählt Einladung | `test_assignment_decision_and_release_flow`, E2E „Fachbereich: Entscheidung …“ | – |
+| AT-12 | Ablehnung ohne Versandrecht | `test_rejection_proposal_sends_nothing`, `test_direct_send_without_right_is_forbidden` | – |
+| AT-13 | Vertagung nur mit Datum, Grund, Verantwortlichem | `test_deferral_requires_future_date_reason_and_responsible` | – |
+| AT-14 | Wiedervorlage genau einmal | `test_due_follow_up_notifies_exactly_once` | – |
+| AT-15 | Eskalation nach Werktagen | `test_escalation_levels_fire_once_per_level`, `test_business_days_skip_weekends_and_holidays` | – |
+| AT-16 | Freigabe Einladung, Status erst nach Übergabe | `test_assignment_decision_and_release_flow`, `test_failed_rejection_keeps_status_and_can_be_cancelled`, E2E „Personalabteilung: Einladung mit Vorschau …“ | S, R |
+| AT-17 | Freigabe Absage | `test_rejection_closes_procedure_after_handover` (Löschdatum ab Phase 5) | S, R |
+| AT-26 | Gleichzeitige Änderungen | `test_optimistic_lock_reports_conflict` | – |
+| AT-27 | Unzulässiger Statuswechsel | `test_every_illegal_status_transition_pair_is_rejected`, `test_matrix_document_matches_code`, `test_illegal_transitions_are_rejected` | – |
+| AT-39 | Direktversand nur mit Recht | `test_direct_send_requires_right_and_uniform_decisions`, `test_direct_send_without_right_is_forbidden` | – |
+| AT-40 | Entzug der Zuweisung | `test_revoked_assignment_removes_access` | – |
+| AT-45 | Keine Erinnerung nach Abschluss | `test_closing_cancels_tasks_follow_ups_and_escalations` | – |
+| WF-04.6 | Keine automatische Ablehnung bei Widerspruch | `test_conflicting_decisions_never_reject_automatically` | – |
+| DB-01 | Kennzahlen, Kalender, Filter, Tafel | `test_dashboard_calendar_and_saved_filters`, `test_mine_filter_covers_unit_assignments`, E2E (Tafel per Tastatur, axe) | – |
+
 ## 5. Ergänzende Tests Phase 1 (Auswahl)
 
 | ZT | Inhalt | Test |
@@ -153,7 +176,7 @@ Das Skript prüft, dass alle Container, Netze und Volumes projektbezogen benannt
 | ZT-UI-01.5 | Logo konfigurierbar, dunkles Design | `test_settings_and_custom_logo`, E2E „Abmelden … dunkles Design“ |
 | ZT-DS-02.5 | Demodaten fiktiv, in Produktion gesperrt | `test_seed_demo_only_fictitious_and_idempotent`, `test_seed_demo_refused_in_production` |
 
-## 6. Bekannte Lücken (Stand 0.2.0)
+## 6. Bekannte Lücken (Stand 0.3.0)
 
 | Lücke | Geplant |
 |---|---|
@@ -163,3 +186,6 @@ Das Skript prüft, dass alle Container, Netze und Volumes projektbezogen benannt
 | ClamAV in Tests ohne aktuelle Signaturen; Signaturaktualisierung (freshclam) nicht getestet | Prüfung in der Zielumgebung (OE-13) |
 | Portal-Lasttest (NF-01) | Phase 6 |
 | Reale Tests (R) gegen AD und Mailserver des Auftraggebers | abhängig von OE-24 und OE-03 |
+| AT-14/AT-15: Auslösung des stündlichen Zeitplans im laufenden Worker nicht automatisiert geprüft (die Jobfunktionen sind getestet) | Betriebstest in der Abnahmeumgebung |
+| Inhalt der internen Weiterleitungs-E-Mail (Link, keine Anhänge) ohne eigenen Test | Phase 4 mit den übrigen Vorlagen |
+| Ziehen auf der Tafel (Maus) nicht im Browser-Test; geprüft ist die gleichwertige Bedienung über „Status ändern“ | – |

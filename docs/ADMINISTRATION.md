@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phasen 1 und 2) |
-| Stand | 09.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise. Löschregeln, Feiertage und Eskalationen folgen mit den jeweiligen Phasen. |
+| Version | 0.3.0 (Phasen 1 bis 3) |
+| Stand | 10.12.2026 |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf. Löschregeln folgen mit Phase 5. |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
@@ -15,8 +15,8 @@ Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungs
 | Gruppe | Seiten |
 |---|---|
 | Benutzer und Rechte | Benutzer, Rollen und Rechte, Organisation, LDAP / Active Directory |
-| Bewerbungseingang | Formularfelder, Datenschutzhinweise, E-Mail-Vorlagen |
-| System | Einstellungen, E-Mail-Versand, Audit-Protokoll, Systeminformationen |
+| Bewerbungseingang | Formularfelder, Datenschutzhinweise, E-Mail-Vorlagen, Fristen und Eskalation |
+| System | Einstellungen, E-Mail-Versand, Feiertage, Audit-Protokoll, Systeminformationen |
 
 Jede Person sieht nur die Seiten, für die sie das Recht hat. Wer kein Verwaltungs- oder Konfigurationsrecht hat, sieht den Bereich „sys“ nicht. Die Rechte werden zusätzlich bei jedem Aufruf serverseitig geprüft.
 
@@ -84,7 +84,8 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 
 - Baum aus Gesellschaften, Standorten, Einrichtungen, Fachbereichen und Abteilungen. Zirkelbezüge werden abgewiesen.
 - Mitglieder mit Funktion: verantwortlich, Stellvertretung, zuständig, Mitarbeiter.
-- Eskalationsziel je Einheit (wird ab Phase 3 für Fristüberschreitungen genutzt).
+- Eskalationsziel je Einheit: Empfänger der dritten Eskalationsstufe. Fehlt es, wird die übergeordnete Einheit herangezogen, zuletzt die Personalabteilung.
+- Mitglieder einer Einheit erhalten bei einer Weiterleitung an die Einheit die Aufgabe „Zur Sichtung“. Damit sie die Bewerbung öffnen und entscheiden können, brauchen sie zusätzlich eine Rolle mit Geltungsbereich „Nur zugewiesene Bewerbungen“ (z. B. Fachbereichsleitung).
 - Einheiten ohne verantwortliche oder zuständige Person werden in der Übersicht markiert.
 
 ## 5. LDAP/Active Directory
@@ -140,7 +141,9 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Maximale Anzahl Dateien | 10 | 1–30 |
 | Mindestausfüllzeit des Formulars | 5 s | 0–120 s; schneller abgesendete Formulare gelten als automatisiert und werden abgewiesen |
 | Initiativbewerbungen | aus | Nur möglich, wenn eine zuständige Organisationseinheit gewählt ist (OE-31) |
-| Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Feiertage werden erst ab Phase 3 berücksichtigt |
+| Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Wochenenden und hinterlegte Feiertage zählen nicht |
+| Absage anderweitig mitgeteilt | aus | Erlaubt den Abschluss als „Abgelehnt“ ohne E-Mail, wenn die Absage per Post, Telefon oder persönlich mitgeteilt wurde (T26) |
+| Bewertungskriterien | Fachliche Qualifikation, Berufserfahrung, Persönlicher Eindruck (Vorschlag OE-34) | 1–10 eindeutige Kriterien, je höchstens 80 Zeichen; Skala 1–5 in der Akte, keine Gesamtpunktzahl |
 
 Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das bereitgestellte Original-Logo.
 
@@ -177,8 +180,10 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 
 **Administration → Vorlagen** (Recht `config.templates.manage`; Standardrolle Personalabteilung)
 
-- Vorlagen in 0.2.0: Eingangsbestätigung, Eingangsbestätigung Initiativbewerbung (beide an Bewerbende) und interne Eingangsbenachrichtigung (an die Personalabteilung).
-- Platzhalter in doppelten geschweiften Klammern, z. B. `{{vorname}}`. Verfügbar: `vorname`, `nachname`, `stellenbezeichnung`, `bewerbungsnummer`, `unternehmen`, `eingangsdatum`, `ansprechpartner`, `link` (nur interne Nachrichten). Unbekannte Platzhalter und `{{link}}` in Vorlagen an Bewerbende werden beim Speichern abgewiesen. Pflichtplatzhalter einer Vorlage (z. B. `{{bewerbungsnummer}}` in der Eingangsbestätigung) dürfen nicht entfernt werden.
+- Vorlagen an Bewerbende: Eingangsbestätigung, Eingangsbestätigung Initiativbewerbung, Unterlagenanforderung, Einladung, Absage und Zwischenbescheid. Interne Vorlagen: Eingangsbenachrichtigung, interne Weiterleitung, Erinnerung und Eskalation.
+- Zusätzliche Platzhalter ab 0.3.0: `termin`, `dauer`, `ort`, `angeforderte_unterlagen`, `rueckmeldefrist` sowie nur intern `aufgabe`, `frist`, `stufe`.
+- Vor dem Versand von Unterlagenanforderung, Einladung und Absage sieht die bearbeitende Person eine Vorschau und kann Betreff und Text anpassen.
+- Platzhalter in doppelten geschweiften Klammern, z. B. `{{vorname}}`. Verfügbar: `vorname`, `nachname`, `stellenbezeichnung`, `bewerbungsnummer`, `unternehmen`, `eingangsdatum`, `ansprechpartner`, `link` (nur interne Nachrichten). Unbekannte Platzhalter und interne Platzhalter in Vorlagen an Bewerbende werden beim Speichern abgewiesen. Pflichtplatzhalter einer Vorlage (z. B. `{{bewerbungsnummer}}` in der Eingangsbestätigung) dürfen nicht entfernt werden.
 - Jede Änderung erhöht die Version. Versendete Nachrichten merken sich die verwendete Version.
 - Nachrichten an Bewerbende enthalten nie interne Links und nie Anhänge.
 
@@ -198,3 +203,29 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 - Getrennte Texte für das Bewerberportal und für die manuelle Erfassung.
 - Jede Veröffentlichung ist eine neue, unveränderliche Version. Jede Bewerbung speichert, welche Version angezeigt wurde.
 - Ein Text kann als „Entwurf – nicht freigegeben“ gekennzeichnet werden. Das Portal zeigt den Hinweis dann sichtbar an. Bis der Auftraggeber den endgültigen Text liefert (OE-09), ist nur ein solcher Entwurf hinterlegt.
+
+## 13. Feiertage
+
+**sys → System → Feiertage** (Recht `system.holidays.manage`)
+
+- Feiertage zählen bei allen Fristen in Werktagen nicht mit: Bearbeitungsfrist, Rückmeldefrist der Weiterleitung, Aufgabenfristen, Eskalationsstufen.
+- Vorbelegt sind die gesetzlichen Feiertage in Sachsen-Anhalt für 2025 bis 2035 (einschließlich Heilige Drei Könige und Reformationstag). Betriebliche freie Tage, etwa Heiligabend, können ergänzt werden. Jede Änderung wird protokolliert.
+- Ab 2036 müssen die Feiertage nachgetragen werden.
+
+## 14. Fristen und Eskalation
+
+**sys → Bewerbungseingang → Fristen und Eskalation** (Recht `config.escalation.manage`)
+
+Je Aufgabenart (z. B. Eingang prüfen, Zur Sichtung, Einladung freigeben, Wiedervorlage):
+
+| Feld | Standard | Bedeutung |
+|---|---|---|
+| Frist | 3 Werktage | Fälligkeit neuer Aufgaben dieser Art, sofern keine eigene Frist angegeben ist |
+| Stufe 1 | 3 Werktage | Erinnerung an die zuständige Person bzw. die Mitglieder der Einheit |
+| Stufe 2 | 5 Werktage | Erinnerung zusätzlich an die Personalabteilung |
+| Stufe 3 | 10 Werktage | Eskalation an das Eskalationsziel der Organisationseinheit (siehe 4) |
+| Eskalation aktiv | an | aus = keine Erinnerungen für diese Aufgabenart |
+
+- Die Stufen zählen ab Anlage der Aufgabe und müssen aufsteigend sein.
+- Ein stündlicher Hintergrundjob prüft offene Aufgaben und fällige Wiedervorlagen. Jede Stufe wird je Aufgabe genau einmal ausgelöst, auch wenn der Job wiederholt läuft. Erledigte Aufgaben und beendete Verfahren lösen nichts mehr aus.
+- Erinnerungen erscheinen als Benachrichtigung und, wenn SMTP eingerichtet und die öffentliche Adresse gesetzt ist, als interne E-Mail mit Link.

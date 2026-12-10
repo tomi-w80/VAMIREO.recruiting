@@ -6,6 +6,7 @@
 | Stand | 09.12.2026 |
 | Umgesetzt (0.1.0) | Migration `20261209_0001`: `users`, `permissions`, `roles`, `role_permissions`, `user_role_assignments`, `deputies`, `sessions`, `login_attempts`, `org_units`, `org_unit_members`, `ldap_config`, `settings`, `branding_assets`, `audit_log` sowie die Grundform von `applications` und `assignments` (Prüfobjekt für die Rechteprüfung, Ausbau in Phase 2/3). Neu gegenüber der Planung: `branding_assets` (hochgeladenes eigenes Logo; das Original-Logo bleibt als Datei im Image). |
 | Umgesetzt (0.2.0) | Migration `20261209_0002`: `number_ranges`, `email_templates`, `privacy_notices`, `smtp_config`, `job_postings`, `form_fields`, `application_documents`, `email_messages`, `notifications`, `status_history`, `tasks`; `applications` um Kontakt-, Herkunfts-, Datenschutz- und Fristfelder erweitert. Abweichungen siehe §5. Migration `20261209_0003`: `user_avatars` (freiwilliges Profilbild, siehe §5). |
+| Umgesetzt (0.3.0) | Migration `20261210_0004`: `decisions`, `follow_ups`, `notes`, `ratings`, `escalation_events`, `holidays` (vorbelegt Sachsen-Anhalt 2025–2035), `task_rules`, `saved_filters`; `applications.pending_transition`, `assignments` um Frist, Hinweis und Version, `status_history.initiated_by_user_id`, `email_messages.linked_transition` und Status `abgebrochen`, Aufgabenart `unterlagen_ausstehend`. Abweichungen siehe §5. |
 
 ## 1. Grundsätze
 
@@ -362,7 +363,7 @@ Siehe `ARCHITEKTUR.md` §13. Entscheidend ist das Löschjournal außerhalb des B
 
 Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berechnet, immer gefiltert nach den Berechtigungen der anfragenden Person (AT-29). Historische Auswertungen über gelöschte Bewerbungen laufen ausschließlich über `application_facts`.
 
-## 5. Abweichungen der Umsetzung 0.2.0 von der Planung
+## 5. Abweichungen der Umsetzung (0.2.0 und 0.3.0) von der Planung
 
 | Tabelle | Abweichung | Grund |
 |---|---|---|
@@ -371,5 +372,13 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `job_postings` | `description`, `requirements` statt `*_md`; zusätzlich `start_date_text` (z. B. „nach Vereinbarung“) und `published_at` | kein Markdown, siehe ARCHITEKTUR §16.6 |
 | `email_templates` | zusätzlicher Schlüssel `eingang_benachrichtigung` (intern) | interne Benachrichtigung der Personalabteilung bei Eingang (T01) |
 | `email_messages` | Outbox-Spalten `idempotency_key` (UNIQUE), `attempts`, `max_attempts`, `next_attempt_at`, `lease_until`, `last_error`, `handed_over_at`, `message_id_header`; Status `ausstehend`, `wird_gesendet`, `an_smtp_uebergeben`, `fehlgeschlagen` | transaktionale Outbox, AT-06/AT-07 |
-| `holidays`, `escalation_rules`, `retention_rules`, `approval_rules` | noch nicht angelegt | Phasen 3–6; Werktagsfristen (z. B. Eingangsprüfung) zählen bis dahin nur Montag bis Freitag; Feiertage werden noch nicht berücksichtigt |
-| `user_avatars` (neu) | `user_id` (PK, FK `users`, `ON DELETE CASCADE`), `content_type`, `data`, `sha256`, `updated_at` | freiwilliges Profilbild für die Kopfzeile; nur von der Person selbst hochgeladen; in 0.2.0 nur von ihr selbst abrufbar, ab Phase 3 auch für andere interne Benutzer bei Zuständigkeiten (OE-32). Wird mit dem Benutzer gelöscht. |
+| `retention_rules`, `approval_rules`, `interviews`, `application_facts`, `applications.retention_until` | noch nicht angelegt | Phasen 4–6 |
+| `escalation_rules` → `task_rules` (0.3.0) | eine Zeile je Aufgabenart (PK `task_type`) mit `deadline_business_days`, `level1/2/3_business_days` (CHECK aufsteigend), `escalation_active`; fehlende Zeilen = Standard 3/3/5/10 | einfache Pflege je Aufgabenart; die Empfänger der Stufen sind fest geregelt (Stufe 1 zuständig, Stufe 2 + Personalabteilung, Stufe 3 Eskalationsziel der Einheit) |
+| `escalation_events` (0.3.0) | `recipients` (Anzahl) statt `message_ids` | Doppelversandschutz über UNIQUE `(task_id, level)` bleibt; die E-Mails stehen mit eigenem Idempotenzschlüssel in der Outbox |
+| `decisions` (0.3.0) | `proposed_slots`, `participants` als Text statt `jsonb` | Freitexteingabe in der Oberfläche; strukturierte Termine folgen mit `interviews` (Phase 4) |
+| `follow_ups` (0.3.0) | ohne `interim_message_id` | Zwischenbescheid an Bewerbende ist Teil der Kommunikation (Phase 4); die Vorlage `zwischenbescheid` ist bereits angelegt |
+| `ratings` (0.3.0) | UNIQUE `(application_id, user_id)`, zusätzlich `updated_at` | eine Bewertung je Person, änderbar |
+| `assignments` (0.3.0) | zusätzlich `due_at`, `note`, `version` (optimistische Sperre) | Rückmeldefrist und Hinweis bei der Weiterleitung; Entzug ohne unbemerktes Überschreiben |
+| `applications.pending_transition`, `email_messages.linked_transition` (0.3.0, neu) | jsonb | versandgekoppelte Übergänge: Zielstatus erst nach SMTP-Übergabe (`WORKFLOW_STATUSMATRIX.md` §3) |
+| `saved_filters` (0.3.0, neu) | `id`, `user_id`, `name` (UNIQUE je Person), `query` jsonb (nur erlaubte Filterschlüssel) | individuelle Filter (DB-01) |
+| `user_avatars` (neu) | `user_id` (PK, FK `users`, `ON DELETE CASCADE`), `content_type`, `data`, `sha256`, `updated_at` | freiwilliges Profilbild für die Kopfzeile; nur von der Person selbst hochgeladen; ab 0.3.0 für alle angemeldeten internen Benutzer abrufbar und bei Zuständigkeiten, Entscheidungen, Notizen und Wiedervorlagen angezeigt (OE-32). Wird mit dem Benutzer gelöscht. |

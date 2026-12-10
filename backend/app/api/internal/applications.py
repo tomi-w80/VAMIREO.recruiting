@@ -12,7 +12,7 @@ from typing import Any, Literal
 from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import func, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.internal.dashboard import avatar_url
@@ -448,7 +448,19 @@ def list_applications(
                 Application.owning_org_unit_id.in_(select(OrgUnit.id).where(OrgUnit.path.startswith(unit.path)))
             )
     if responsible == "me":
-        stmt = stmt.where(Application.responsible_hr_user_id == principal.user.id)
+        # zuständig in der Personalabteilung oder aktive Zuweisung an mich, vertretene Personen oder meine Einheiten
+        users = {principal.user.id, *principal.deputized_user_ids}
+        units = principal.member_unit_ids | principal.deputized_member_unit_ids
+        target: ColumnElement[bool] = Assignment.user_id.in_(users)
+        if units:
+            target = target | (Assignment.user_id.is_(None) & Assignment.org_unit_id.in_(units))
+        assigned = (
+            select(Assignment.id)
+            .where(Assignment.application_id == Application.id, Assignment.revoked_at.is_(None), target)
+            .where(Assignment.state != "beendet")
+            .exists()
+        )
+        stmt = stmt.where((Application.responsible_hr_user_id == principal.user.id) | assigned)
     if overdue:
         stmt = stmt.where(Application.due_at < utcnow(), Application.status.notin_(CLOSED_STATUSES))
     if q and q.strip():

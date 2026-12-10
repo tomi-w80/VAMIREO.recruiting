@@ -367,7 +367,7 @@ VAMIREO.recruiting/
 
 ### 16.3 Noch nicht umgesetzt (laut Entwicklungsplan später)
 
-Stand 0.2.0: Statusübergänge ab T02 und Kanban (Phase 3), Fachbereichsbeteiligung, Termine, Zusagen/Absagen (Phasen 3–5), Löschfristen und Löschjournal, Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). `app/workflow` enthält seit 0.2.0 den Übergang T01 (Eingang → `neu_eingegangen`, `workflow/intake.py`).
+Stand 0.3.0: Übergänge T17–T22 mit Gesprächsterminen, Zusage und Einstellung (Phase 4), weitere Kommunikationsvorlagen (Phase 4), Löschfristen und Löschjournal, Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). `app/workflow` enthält seit 0.2.0 den Übergang T01 (`workflow/intake.py`), seit 0.3.0 T02–T16 und T23–T27 (`workflow/transitions.py`, `workflow/engine.py`).
 
 ### 16.4 Build hinter TLS-prüfenden Proxys
 
@@ -396,3 +396,14 @@ Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). E
 | Navigation: Verwaltung als Abschnitt der Hauptnavigation | eigener Bereich „sys“ im Anwendungsumschalter | Angleichung an VAMIREO.erp (Wunsch des Auftraggebers vom 09.12.2026). Rechteprüfung unverändert serverseitig. |
 | Kopfzeile und Seitennavigation folgen dem Farbschema (hell/dunkel) | immer im dunklen VAMIREO-Design; nur der Inhaltsbereich wechselt | wie VAMIREO.erp |
 | Logo in der Kopfzeile | Produktlogo „VAMIREO.recruiting“ (Originaldatei) statt Dachmarke „VAMIREO“ | Entscheidung des Auftraggebers vom 09.12.2026 (OE-04): Das aktuelle Produktlogo bleibt. |
+
+### 16.7 Umgesetzt in 0.3.0 (Phase 3 – Bewerbungsworkflow)
+
+- **Übergänge als Daten:** `workflow/transitions.py` beschreibt je Übergang Quellstatus, Ziel(e), Recht und Art (`status`, `assign`, `decide`, `release`). Ein Test gleicht die Tabelle mit `WORKFLOW_STATUSMATRIX.md` ab; ein weiterer prüft alle unzulässigen Paare (AT-27). `workflow/engine.py` führt aus: Zeilensperre (`SELECT … FOR UPDATE`), Versionsprüfung (409 mit aktuellem Status, AT-26), Statushistorie, Audit, Folgeaufgaben.
+- **Versandgekoppelte Übergänge** (Einladung, Absage, Direktversand): Der Endpunkt legt die Nachricht in die Outbox und vermerkt `applications.pending_transition`. Erst der Worker setzt nach der SMTP-Übergabe in derselben Transaktion den Zielstatus (Akteur „System“, auslösende Person in `status_history.initiated_by_user_id`). Endgültiger Fehlschlag: Status bleibt, Vermerk `failed`, Aufgabe. Abbruch setzt die Nachricht auf `abgebrochen`.
+- **Zuweisungen und Entscheidungen:** Die Aggregationsregel (§5 der Statusmatrix) setzt den Status erst bei einheitlichen Entscheidungen; Widerspruch erzeugt die Aufgabe „Widerspruch klären“. Der Geltungsbereich „Nur zugewiesene Bewerbungen“ wertet aktive Zuweisungen an die Person, vertretene Personen und Mitglieds-Einheiten aus.
+- **Werktage:** `services/calendar.py` rechnet mit der Tabelle `holidays`; Fristen, Wiedervorlagen und Eskalationsstufen nutzen dieselbe Funktion.
+- **Stündlicher Job** `recruiting.workflow_hourly`: fällige Wiedervorlagen (`FOR UPDATE SKIP LOCKED`) und Eskalationen (`INSERT … ON CONFLICT DO NOTHING` auf `(task_id, level)`). Abweichend von der Jobtabelle (§10) laufen `followups_due` und `escalations` in einer gemeinsamen Aufgabe.
+- **Profilbilder** (OE-32): `GET /users/{id}/avatar` für alle angemeldeten internen Benutzer; Akte, Zuweisungsdialog und Entscheidungen zeigen sie an.
+- **Oberfläche:** Akte mit Aktionen aus `workflow.transitions` (vom Server berechnet), Dialoge für Übergänge, Weiterleitung und Entscheidung (`pages/work/workflow/`), Tafel (`KanbanBoard.tsx`, Ziehen oder „Status ändern“), Kennzahlen, Kalender, gespeicherte Filter; in „sys“ Feiertage und Fristen.
+- **Neue Endpunkte** (alle mit Policy, Abdeckungstest): `POST /applications/{id}/transitions/{key}` (+ `/preview`), `/pending/cancel`, `/assignments`, `/decisions` (+ `/preview`), `PATCH /applications/{id}`, `/notes`, `PUT /rating`, `POST /documents`; `GET /dashboard`, `/calendar`, `/saved-filters`, `/lookups/assignment-targets`, `/lookups/responsible-people`; `/admin/workflow/holidays`, `/admin/workflow/task-rules`.

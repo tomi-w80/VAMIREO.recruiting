@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 09.12.2026 |
+| Stand | 10.12.2026 |
 | Zweck | Liste aller Punkte, die vor der Produktivfreigabe (teilweise auch früher) durch den Auftraggeber zu entscheiden sind. Bis dahin arbeitet die Entwicklung mit dem genannten **Vorschlag**. |
 
 Status: **offen** · **vorgeschlagen** (Vorschlag liegt vor, Bestätigung fehlt) · **entschieden**
@@ -46,3 +46,4 @@ Spalte „Spätestens“: bis zu welcher Phase eine Entscheidung benötigt wird,
 | OE-33 | Rückholung einer Bewerbung aus dem Fachbereich ohne Entscheidung (z. B. nach Entzug aller Zuweisungen, falscher Fachbereich). Die ursprüngliche Matrix sah dafür keinen Übergang vor | Neuer Übergang T27 `im_fachbereich` → `in_pruefung` durch die Personalabteilung mit interner Begründung (so in 0.3.0 umgesetzt) | Personalabteilung | Phase 3 | vorgeschlagen |
 | OE-34 | Bewertungskriterien für menschliche Bewertungen (Skala 1–5) | „Fachliche Qualifikation“, „Berufserfahrung“, „Persönlicher Eindruck“; in den Einstellungen änderbar (so in 0.3.0 umgesetzt). Keine Summen oder Ranglisten, keine automatische Bewertung | Personalabteilung / Interessenvertretung | Phase 3 | vorgeschlagen |
 | OE-35 | Sichtbarkeit interner Notizen: „nur Personalabteilung“ oder „alle Beteiligten“; dürfen Notizen nachträglich geändert werden? | Zwei Stufen wie vorgeschlagen; Änderung nur durch die verfassende Person mit Kennzeichnung „bearbeitet“; kein Löschen (so in 0.3.0 umgesetzt) | Personalabteilung / Datenschutz | Phase 3 | vorgeschlagen |
+| OE-36 | Soll das Nachreichen angeforderter Unterlagen (Upload durch die Personalabteilung) die Bewerbung automatisch von „Unterlagen angefordert“ nach „In Prüfung“ setzen (T04)? | Nein: Der Wechsel erfolgt bewusst per Aktion „Unterlagen eingegangen“, weil erst eine Person prüfen kann, ob die Unterlagen vollständig sind (so in 0.3.0 umgesetzt). Ein Upload-Weg für Bewerbende ist nicht vorgesehen | Personalabteilung | Phase 4 | vorgeschlagen |
