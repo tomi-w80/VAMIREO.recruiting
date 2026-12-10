@@ -5,7 +5,7 @@
 | Version | 0.3.0 (Phasen 1 bis 3) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden (lokal; CI siehe §6). Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
 
 ## 1. Testumgebung
 
@@ -142,7 +142,10 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48395889867 | `b069d4c` | alle Jobs bestanden: `backend` (129 bestanden, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (11 bestanden, Parallelbetriebstest bestanden) |
 | 48398465819 | `61f5bea` | alle Jobs bestanden (Dokumentationsstand 0.2.0 vor der Design-Anpassung) |
 
-Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request sichtbar.
+| 48443337323 | `dcdc54e` | alle Jobs bestanden (0.3.0: Oberfläche und Browser-Tests Phase 3; `e2e` mit den in der CI gebauten und gescannten Images, 15 bestanden) |
+| 48444982270 | `cb4b6d8` | alle Jobs bestanden: `backend` (166 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (15 bestanden) |
+
+Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 
 ## 7. Korrektur zum Testreport 0.1.0
 
