@@ -38,7 +38,7 @@ from app.models import (
     User,
 )
 from app.models.applications import APPLICATION_SOURCES, DOCUMENT_CATEGORIES
-from app.services import audit, documents, intake, outbox, richtext
+from app.services import audit, documents, intake, mail_intake, outbox, richtext
 from app.services.settings import get_system_settings
 from app.workers.trigger import MAIL, SCAN, trigger
 from app.workflow import engine
@@ -829,6 +829,11 @@ def upload_for_manual(
     return UploadOut(token=stored.token, filename=d.original_filename, size_bytes=d.size_bytes, category=category)
 
 
+class MailDocumentIn(BaseModel):
+    id: uuid.UUID
+    category: Literal[DOCUMENT_CATEGORIES]  # type: ignore[valid-type]
+
+
 class ManualIn(BaseModel):
     submission_key: uuid.UUID
     job_posting_id: uuid.UUID | None = None
@@ -852,6 +857,9 @@ class ManualIn(BaseModel):
     documents: list[str] = Field(default_factory=list, max_length=30)
     privacy_provided: bool = False
     send_confirmation: bool = False
+    # Übernahme aus dem E-Mail-Eingang (0.5.2): Nachricht und die übernommenen Anhänge mit Dokumentart
+    inbound_mail_id: uuid.UUID | None = None
+    mail_documents: list[MailDocumentIn] = Field(default_factory=list, max_length=30)
 
 
 @router.post("/manual", response_model=ApplicationSummary, status_code=201)
@@ -877,6 +885,15 @@ def create_manual(
         raise forbidden("Für diese Organisationseinheit dürfen Sie keine Bewerbungen erfassen.")
     if job is not None and job.status in ("entwurf", "archiviert"):
         raise bad_request("Für diese Stelle können keine Bewerbungen erfasst werden.", {"job_posting_id": "Status"})
+    mail = None
+    if body.inbound_mail_id is not None:
+        if not principal.holds("application.mail_intake"):
+            raise forbidden("Für den E-Mail-Eingang fehlt Ihnen die Berechtigung.")
+        if body.source != "email":
+            raise bad_request("Aus dem E-Mail-Eingang übernommene Bewerbungen haben die Herkunft E-Mail.")
+        mail = mail_intake.get_open(db, body.inbound_mail_id, lock=True)
+        if mail.status != "neu":
+            raise conflict("Die Nachricht wurde bereits bearbeitet.")
     app = intake.create_manual(
         db,
         job=job,
@@ -904,6 +921,15 @@ def create_manual(
         send_confirmation=body.send_confirmation,
         actor=principal.actor,
     )
+    if mail is not None:
+        mail_intake.adopt(
+            db,
+            mail,
+            app,
+            [mail_intake.Selection(d.id, d.category) for d in body.mail_documents],
+            status="uebernommen",
+            actor=principal.actor,
+        )
     db.commit()
     trigger(MAIL, SCAN)
     return _summary(app)

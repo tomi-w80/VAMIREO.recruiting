@@ -28,6 +28,7 @@ from app.models.identity import (
 from app.models.intake import FormField, NumberRange, PrivacyNotice
 from app.models.jobs import JobPosting
 from app.models.mail import EmailMessage, EmailTemplate, SmtpConfig
+from app.models.mail_intake import ImapConfig, InboundMail
 from app.models.org import OrgUnit, OrgUnitMember
 from app.models.privacy import (
     ApplicationFact,
@@ -64,6 +65,8 @@ __all__ = [
     "EmailMessage",
     "EmailTemplate",
     "SmtpConfig",
+    "ImapConfig",
+    "InboundMail",
     "AuditEntry",
     "BrandingAsset",
     "LdapConfig",
