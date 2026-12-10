@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.api.internal.work import _visible_tasks
 from app.authn.deps import authenticated, require_object_permission
-from app.authz.policy import application_condition, can_application, get_application
+from app.authz.policy import application_condition, can_application, get_application, job_condition
 from app.authz.principal import Principal, load_principal
 from app.core.errors import bad_request, conflict, not_found
 from app.core.time import BERLIN, berlin_today, utcnow
@@ -23,7 +23,9 @@ from app.db.session import get_db
 from app.models import (
     Application,
     Assignment,
+    EmailMessage,
     FollowUp,
+    JobPosting,
     OrgUnit,
     SavedFilter,
     Task,
@@ -73,6 +75,8 @@ class DashboardOut(BaseModel):
     overdue_tasks: int
     due_follow_ups: int
     my_open_assignments: int
+    open_jobs: int | None = None  # nur mit Leserecht auf Stellen
+    failed_messages: int = 0
     new_last_7_days: int
 
 
@@ -112,7 +116,22 @@ def dashboard(
     new7 = db.execute(
         select(func.count()).where(visible, Application.received_at >= now - timedelta(days=7))
     ).scalar_one()
+    open_jobs = None
+    if principal.holds("job.read"):
+        open_jobs = db.execute(
+            select(func.count())
+            .select_from(JobPosting)
+            .where(JobPosting.status == "veroeffentlicht", job_condition(principal, "job.read"))
+        ).scalar_one()
+    failed = db.execute(
+        select(func.count())
+        .select_from(EmailMessage)
+        .join(Application, Application.id == EmailMessage.application_id)
+        .where(EmailMessage.status == "fehlgeschlagen", visible)
+    ).scalar_one()
     return DashboardOut(
+        open_jobs=open_jobs,
+        failed_messages=failed,
         status_counts=counts,
         active_total=sum(rows.get(s, 0) for s in ACTIVE_STATUSES),
         open_tasks=open_tasks,

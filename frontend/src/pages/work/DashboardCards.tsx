@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../../api/client";
 import type { Dashboard } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
+import { CLOSED_STATUSES } from "../../components/format";
 import { ErrorAlert } from "../../components/ui";
 
 /** Kennzahlen im Zuständigkeitsbereich (DB-02); nur Zählwerte, keine Bewertung von Personen. */
@@ -30,7 +31,11 @@ export function DashboardCards() {
     { label: "Offene Aufgaben", value: x.open_tasks },
     { label: "Überfällige Aufgaben", value: x.overdue_tasks, warn: x.overdue_tasks > 0 },
     { label: "Fällige Wiedervorlagen", value: x.due_follow_ups, to: "/kalender", warn: x.due_follow_ups > 0 },
+    { label: "Fehlgeschlagene E-Mails", value: x.failed_messages, warn: x.failed_messages > 0 },
   ];
+  if (x.open_jobs !== null)
+    tiles.splice(1, 0, { label: "Veröffentlichte Stellen", value: x.open_jobs, to: "/stellen" });
+  const active = x.status_counts.filter((s) => s.count > 0 && !CLOSED_STATUSES.includes(s.status));
   return (
     <>
       <section aria-labelledby="kennzahlen" className="stat-section">
@@ -57,11 +62,11 @@ export function DashboardCards() {
           })}
         </div>
       </section>
-      {x.status_counts.length > 0 && (
+      {active.length > 0 && (
         <section className="card" aria-labelledby="nach-status">
           <h2 id="nach-status">Aktive Bewerbungen nach Status</h2>
           <ul className="status-counts">
-            {x.status_counts.map((s) => (
+            {active.map((s) => (
               <li key={s.status}>
                 <Link to={`/bewerbungen?status=${s.status}`}>
                   {s.label}: <strong>{s.count}</strong>

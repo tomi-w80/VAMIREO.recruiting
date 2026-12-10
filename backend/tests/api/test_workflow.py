@@ -10,9 +10,10 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.core.time import BERLIN, berlin_today, utcnow
+from app.models.applications import Application
 from tests.api.test_jobs import hr, org  # noqa: F401 – Fixtures
 from tests.api.test_mail import configure
 from tests.conftest import login, make_application, make_user, set_settings
@@ -603,6 +604,7 @@ def test_dashboard_calendar_and_saved_filters(db, hr, org):  # noqa: F811
     d = hr.client.get("/api/internal/v1/dashboard").json()
     counts = {c["status"]: c["count"] for c in d["status_counts"]}
     assert counts["zurueckgestellt"] == 1 and counts["neu_eingegangen"] == 1 and d["active_total"] == 2
+    assert d["failed_messages"] == 0 and d["open_jobs"] == 0
     cal = hr.client.get("/api/internal/v1/calendar", params={"month": FUTURE[:7]}).json()
     assert any(e["kind"] == "wiedervorlage" and e["application_number"] == app.number for e in cal)
     r = hr.client.post(
@@ -676,3 +678,29 @@ def test_holidays_and_task_rules_admin(admin):
 
 def test_hr_cannot_manage_holidays(hr):  # noqa: F811
     assert hr.client.get("/api/internal/v1/admin/workflow/holidays", params={"year": 2027}).status_code == 403
+
+
+@pytest.mark.at("AT-27")
+def test_every_illegal_status_transition_pair_is_rejected(db, hr, org):  # noqa: F811
+    """Alle Paare aus Status und Übergang, die die Matrix nicht vorsieht, werden abgewiesen (WF-06.2)."""
+    from app.workflow.transitions import STATUS_LABELS, TRANSITIONS
+
+    app = make_application(db, org["care"])
+    checked = 0
+    for status in STATUS_LABELS:
+        db.execute(update(Application).where(Application.id == app.id).values(status=status, pending_transition=None))
+        db.commit()
+        for key, t in TRANSITIONS.items():
+            if status in t.sources:
+                continue
+            r = go(hr, app.id, key)
+            if t.kind in ("status", "release"):
+                assert r.status_code == 409, (status, key, r.status_code, r.text)
+                assert r.json()["current_status"] == status
+            else:  # Zuweisung/Entscheidung nur über die eigenen Endpunkte
+                assert r.status_code in (400, 409), (status, key, r.status_code, r.text)
+            assert detail(hr, app.id)["status"] == status
+            checked += 1
+    assert checked > 200
+    db.execute(update(Application).where(Application.id == app.id).values(status="neu_eingegangen"))
+    db.commit()

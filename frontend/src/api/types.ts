@@ -434,6 +434,8 @@ export interface Dashboard {
   due_follow_ups: number;
   my_open_assignments: number;
   new_last_7_days: number;
+  open_jobs: number | null;
+  failed_messages: number;
 }
 export interface CalendarEntry {
   date: string;
