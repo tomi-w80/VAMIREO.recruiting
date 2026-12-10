@@ -14,7 +14,20 @@ export const SCOPE_LABELS: Record<string, string> = {
   global: "Gesamte Organisation",
   org_unit: "Organisationseinheit (inkl. untergeordneter)",
   assigned: "Nur zugewiesene Bewerbungen",
-  participation: "Beteiligung",
+  participation: "Beteiligung (nur bei offener Anfrage)",
+};
+export const CONSENT_STATES: Record<string, { label: string; kind: "ok" | "warn" | "err" | "" }> = {
+  angefordert: { label: "Angefordert", kind: "warn" },
+  erteilt: { label: "Erteilt", kind: "ok" },
+  abgelehnt: { label: "Abgelehnt", kind: "" },
+  widerrufen: { label: "Widerrufen", kind: "err" },
+  abgelaufen: { label: "Abgelaufen", kind: "" },
+};
+export const APPROVAL_STATES: Record<string, { label: string; kind: "ok" | "warn" | "err" | "" }> = {
+  offen: { label: "Offen", kind: "warn" },
+  erteilt: { label: "Erteilt", kind: "ok" },
+  verweigert: { label: "Verweigert", kind: "err" },
+  zurueckgezogen: { label: "Gegenstandslos", kind: "" },
 };
 export const UNIT_TYPES: Record<string, string> = {
   gesellschaft: "Gesellschaft",

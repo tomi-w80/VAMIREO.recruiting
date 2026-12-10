@@ -300,6 +300,31 @@ function SettingsForm({ s }: { s: SystemSettings }) {
         </div>
       </fieldset>
       <fieldset>
+        <legend>Datenschutz</legend>
+        <div className="row">
+          <Field
+            label="Mindestgruppengröße in Auswertungen"
+            type="number"
+            min={2}
+            max={50}
+            value={f.stats_min_group_size}
+            onChange={num("stats_min_group_size")}
+            error={err("stats_min_group_size")}
+            hint="Kleinere Werte werden in Auswertungen nicht ausgewiesen (Kleingruppenschutz)."
+          />
+          <Field
+            label="Aufbewahrung des Audit-Protokolls (Monate)"
+            type="number"
+            min={6}
+            max={120}
+            value={f.audit_retention_months}
+            onChange={num("audit_retention_months")}
+            error={err("audit_retention_months")}
+            hint="Ältere Einträge entfernt das Betriebskommando purge-audit-log (siehe Administrationshandbuch)."
+          />
+        </div>
+      </fieldset>
+      <fieldset>
         <legend>Update-Mitteilungen</legend>
         <label className="check">
           <input

@@ -1370,3 +1370,44 @@ input.num {
     max-height: none;
   }
 }
+
+/* Auswertungen (ST-02): dünne Balken, Werte als Text, keine Farbe als einziges Merkmal */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bar-table th[scope="row"] {
+  font-weight: 400;
+  width: 40%;
+}
+.bar-table .bar-col {
+  width: 50%;
+}
+.bar-table .bar {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  background: var(--chart-1);
+  border-radius: 0 4px 4px 0;
+}
+.chart-scroll {
+  overflow-x: auto;
+  margin-bottom: var(--space-3);
+}
+.chart-bar {
+  fill: var(--chart-1);
+}
+.chart-axis {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.chart-value {
+  fill: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-tick {
+  fill: var(--text-muted);
+  font-size: 11px;
+}

@@ -9,6 +9,9 @@
 
   --brand: var(--brand-override, #0069b4);
   --brand-contrast: #ffffff;
+  /* Diagramme: feste, geprüfte Datenfarbe (unabhängig von der Akzentfarbe) */
+  --chart-1: #0069b4;
+  --chart-grid: #d5dce6;
 
   --bg: #f4f6f9;
   --surface: #ffffff;
@@ -41,6 +44,8 @@
 }
 
 :root[data-theme="dark"] {
+  --chart-1: #5aa2e6;
+  --chart-grid: #36424e;
   /* an das VAMIREO-Dunkeldesign angelehnt (neutrales Anthrazit statt Blau) */
   --bg: #161b20;
   --surface: #1e252e;
