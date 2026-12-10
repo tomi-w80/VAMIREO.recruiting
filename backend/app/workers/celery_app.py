@@ -2,7 +2,8 @@
 
 Phase 1: LDAP-Nachprüfung aktiver Sitzungen sowie Bereinigung abgelaufener Sitzungen und
 Anmeldeversuche. Phase 2: E-Mail-Versand (Outbox), Virenprüfung, Bereinigung nicht abgesendeter
-Uploads, zeitgesteuerte Stellenveröffentlichung. Fristen und Löschung folgen in späteren Phasen.
+Uploads, zeitgesteuerte Stellenveröffentlichung. Phase 3: Wiedervorlagen und Eskalationen (stündlich).
+Löschung folgt in Phase 5.
 """
 
 from celery import Celery
@@ -34,5 +35,6 @@ celery_app.conf.update(
         "document-scan": {"task": "recruiting.document_scan", "schedule": 30.0},
         "documents-cleanup": {"task": "recruiting.documents_cleanup", "schedule": 3600.0},
         "job-postings-schedule": {"task": "recruiting.job_postings_schedule", "schedule": 300.0},
+        "workflow-hourly": {"task": "recruiting.workflow_hourly", "schedule": 3600.0},
     },
 )

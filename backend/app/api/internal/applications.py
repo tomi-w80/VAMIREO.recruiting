@@ -15,17 +15,24 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.api.internal.dashboard import avatar_url
 from app.authn.deps import require_object_permission
 from app.authz.policy import application_condition, can_application, covers_unit, get_application, get_job
 from app.authz.principal import Principal
 from app.core.errors import AppError, bad_request, conflict, forbidden, not_found
+from app.core.time import utcnow
 from app.db.session import get_db
 from app.models import (
     Application,
     ApplicationDocument,
+    Assignment,
+    Decision,
     EmailMessage,
+    FollowUp,
+    Note,
     OrgUnit,
     PrivacyNotice,
+    Rating,
     StatusHistory,
     User,
 )
@@ -33,26 +40,13 @@ from app.models.applications import APPLICATION_SOURCES, DOCUMENT_CATEGORIES
 from app.services import audit, documents, intake, outbox
 from app.services.settings import get_system_settings
 from app.workers.trigger import MAIL, SCAN, trigger
+from app.workflow import engine
+from app.workflow.transitions import CLOSED_STATUSES
+from app.workflow.transitions import STATUS_LABELS as TRANSITION_STATUS_LABELS
 
 router = APIRouter(prefix="/applications", tags=["Bewerbungen"])
 
-STATUS_LABELS = {
-    "neu_eingegangen": "Neu eingegangen",
-    "in_pruefung": "In Prüfung",
-    "unterlagen_angefordert": "Unterlagen angefordert",
-    "im_fachbereich": "Im Fachbereich",
-    "einladung_vorgeschlagen": "Einladung vorgeschlagen",
-    "ablehnung_vorgeschlagen": "Ablehnung vorgeschlagen",
-    "zurueckgestellt": "Zurückgestellt",
-    "eingeladen": "Eingeladen",
-    "gespraech_durchgefuehrt": "Gespräch durchgeführt",
-    "in_entscheidungsfindung": "In Entscheidungsfindung",
-    "zusage_erteilt": "Zusage erteilt",
-    "eingestellt": "Eingestellt",
-    "abgelehnt": "Abgelehnt",
-    "zurueckgezogen": "Zurückgezogen",
-    "abgeschlossen": "Abgeschlossen",
-}
+STATUS_LABELS = TRANSITION_STATUS_LABELS
 SOURCE_LABELS = {
     "online": "Onlineportal",
     "email": "E-Mail",
@@ -82,6 +76,12 @@ class ApplicationSummary(BaseModel):
     source: str
     received_at: datetime
     due_at: datetime | None
+    version: int = 0
+    overdue: bool = False
+    pending: bool = False
+    # Name nur, wenn die Person die Akte lesen darf (Übersicht mit eingeschränkten Feldern)
+    applicant_name: str | None = None
+    responsible_name: str | None = None
 
 
 class DocumentOut(BaseModel):
@@ -101,6 +101,7 @@ class HistoryOut(BaseModel):
     to_label: str
     transition_key: str
     actor_name: str | None
+    reason: str | None = None
     created_at: datetime
 
 
@@ -144,9 +145,261 @@ class ApplicationDetail(ApplicationSummary):
     history: list[HistoryOut]
     messages: list[MessageOut] | None
     can_requeue: bool
+    workflow: "WorkflowOut"
 
 
-def _summary(a: Application) -> ApplicationSummary:
+class PersonRef(BaseModel):
+    id: uuid.UUID
+    label: str
+    avatar_url: str | None
+
+
+class DecisionOut(BaseModel):
+    id: uuid.UUID
+    assignment_id: uuid.UUID | None
+    type: str
+    decided_by: PersonRef | None
+    reason_internal: str | None
+    remark: str | None
+    proposed_slots: str | None
+    location: str | None
+    participants: str | None
+    sent_directly: bool
+    superseded_at: datetime | None
+    created_at: datetime
+
+
+class AssignmentOut(BaseModel):
+    id: uuid.UUID
+    org_unit_id: uuid.UUID | None
+    org_unit_name: str | None
+    person: PersonRef | None
+    members: list[PersonRef]
+    state: str
+    due_at: datetime | None
+    note: str | None
+    assigned_by: str | None
+    assigned_at: datetime
+    revoked_at: datetime | None
+    is_mine: bool
+    decision: DecisionOut | None
+
+
+class FollowUpOut(BaseModel):
+    id: uuid.UUID
+    due_date: date
+    reason: str
+    responsible: PersonRef | None
+    status: str
+    created_at: datetime
+
+
+class NoteOut(BaseModel):
+    id: uuid.UUID
+    author: PersonRef | None
+    text: str
+    visibility: str
+    created_at: datetime
+    edited_at: datetime | None
+    is_mine: bool
+
+
+class RatingOut(BaseModel):
+    user: PersonRef | None
+    criteria: dict[str, int]
+    comment: str | None
+    updated_at: datetime
+    is_mine: bool
+
+
+class TransitionOption(BaseModel):
+    key: str
+    label: str
+    targets: list[str]
+    kind: str
+    coupled: bool
+    needs: list[str]
+
+
+class DuplicateHint(BaseModel):
+    count: int
+    numbers: list[str]
+
+
+class WorkflowOut(BaseModel):
+    transitions: list[TransitionOption]
+    pending_transition: dict[str, Any] | None
+    responsible_hr: PersonRef | None
+    assignments: list[AssignmentOut]
+    decisions: list[DecisionOut]
+    follow_ups: list[FollowUpOut]
+    notes: list[NoteOut] | None
+    ratings: list[RatingOut] | None
+    rating_criteria: list[str]
+    duplicates: DuplicateHint | None
+    can_edit: bool
+    can_assign: bool
+    can_write_notes: bool
+    can_write_hr_notes: bool
+    can_rate: bool
+    can_upload: bool
+    can_decide: bool
+    can_send_direct: bool
+    can_cancel_pending: bool
+    rejection_without_email: bool
+
+
+def _person(db: Session, user_id: uuid.UUID | None) -> PersonRef | None:
+    if user_id is None:
+        return None
+    user = db.get(User, user_id)
+    if user is None:
+        return None
+    return PersonRef(id=user.id, label=user.display_name, avatar_url=avatar_url(db, user.id))
+
+
+def _decision_out(db: Session, d: Decision) -> DecisionOut:
+    return DecisionOut(
+        id=d.id,
+        assignment_id=d.assignment_id,
+        type=d.type,
+        decided_by=_person(db, d.decided_by),
+        reason_internal=d.reason_internal,
+        remark=d.remark,
+        proposed_slots=d.proposed_slots,
+        location=d.location,
+        participants=d.participants,
+        sent_directly=d.sent_directly,
+        superseded_at=d.superseded_at,
+        created_at=d.created_at,
+    )
+
+
+def _duplicates(db: Session, principal: Principal, app: Application) -> DuplicateHint | None:
+    """Hinweis auf mögliche Dubletten (gleiche E-Mail-Adresse oder gleicher Name); keine Zusammenführung."""
+    same = func.lower(Application.last_name) == app.last_name.lower()
+    same = same & (func.lower(Application.first_name) == app.first_name.lower())
+    if app.email:
+        same = or_(same, func.lower(Application.email) == app.email.lower())
+    total = db.execute(select(func.count()).where(Application.id != app.id, same)).scalar_one()
+    if not total:
+        return None
+    visible = db.execute(
+        select(Application.number)
+        .where(Application.id != app.id, same, application_condition(principal, "application.list_summary"))
+        .order_by(Application.received_at.desc())
+        .limit(10)
+    ).scalars()
+    return DuplicateHint(count=total, numbers=list(visible))
+
+
+def _workflow(db: Session, principal: Principal, app: Application) -> WorkflowOut:
+    def can(perm: str) -> bool:
+        return can_application(db, principal, perm, app.id)
+
+    own_ids = {a.id for a in engine.own_assignments(db, principal, app.id)}
+    decisions = list(
+        db.execute(select(Decision).where(Decision.application_id == app.id).order_by(Decision.created_at)).scalars()
+    )
+    current = {d.assignment_id: d for d in decisions if d.superseded_at is None and d.assignment_id}
+    assignments = []
+    for a in db.execute(
+        select(Assignment).where(Assignment.application_id == app.id).order_by(Assignment.assigned_at)
+    ).scalars():
+        unit = db.get(OrgUnit, a.org_unit_id) if a.org_unit_id else None
+        by = db.get(User, a.assigned_by) if a.assigned_by else None
+        members = [] if a.user_id else [_person(db, u.id) for u in engine.assignment_users(db, a)]
+        assignments.append(
+            AssignmentOut(
+                id=a.id,
+                org_unit_id=a.org_unit_id,
+                org_unit_name=unit.name if unit else None,
+                person=_person(db, a.user_id),
+                members=[m for m in members if m][:12],
+                state=a.state,
+                due_at=a.due_at,
+                note=a.note,
+                assigned_by=by.display_name if by else None,
+                assigned_at=a.assigned_at,
+                revoked_at=a.revoked_at,
+                is_mine=a.id in own_ids,
+                decision=_decision_out(db, current[a.id]) if a.id in current else None,
+            )
+        )
+    follow_ups = [
+        FollowUpOut(
+            id=f.id,
+            due_date=f.due_date,
+            reason=f.reason,
+            responsible=_person(db, f.responsible_user_id),
+            status=f.status,
+            created_at=f.created_at,
+        )
+        for f in db.execute(
+            select(FollowUp).where(FollowUp.application_id == app.id).order_by(FollowUp.created_at.desc())
+        ).scalars()
+    ]
+    is_hr = can("application.transition")
+    notes = None
+    if can("application.notes.read"):
+        stmt = select(Note).where(Note.application_id == app.id)
+        if not is_hr:
+            stmt = stmt.where(Note.visibility == "alle_beteiligten")
+        notes = [
+            NoteOut(
+                id=n.id,
+                author=_person(db, n.author_id),
+                text=n.text,
+                visibility=n.visibility,
+                created_at=n.created_at,
+                edited_at=n.edited_at,
+                is_mine=n.author_id == principal.user.id,
+            )
+            for n in db.execute(stmt.order_by(Note.created_at.desc())).scalars()
+        ]
+    ratings = [
+        RatingOut(
+            user=_person(db, r.user_id),
+            criteria=r.criteria,
+            comment=r.comment,
+            updated_at=r.updated_at,
+            is_mine=r.user_id == principal.user.id,
+        )
+        for r in db.execute(select(Rating).where(Rating.application_id == app.id).order_by(Rating.created_at)).scalars()
+    ]
+    pending = app.pending_transition
+    settings = get_system_settings(db)
+    return WorkflowOut(
+        transitions=[
+            TransitionOption(
+                key=t.key, label=t.label, targets=list(t.targets), kind=t.kind, coupled=t.coupled, needs=list(t.needs)
+            )
+            for t in engine.available_transitions(db, principal, app)
+        ],
+        pending_transition={**pending, "to_label": STATUS_LABELS.get(pending.get("to", ""), "")} if pending else None,
+        responsible_hr=_person(db, app.responsible_hr_user_id),
+        assignments=assignments,
+        decisions=[_decision_out(db, d) for d in decisions],
+        follow_ups=follow_ups,
+        notes=notes,
+        ratings=ratings,
+        rating_criteria=settings.rating_criteria,
+        duplicates=_duplicates(db, principal, app) if can("application.read") else None,
+        can_edit=can("application.edit") and app.status not in CLOSED_STATUSES,
+        can_assign=can("application.assign"),
+        can_write_notes=can("application.notes.write"),
+        can_write_hr_notes=can("application.notes.write") and is_hr,
+        can_rate=can("application.ratings.write"),
+        can_upload=can("application.documents.upload") and app.status not in CLOSED_STATUSES,
+        can_decide=bool(own_ids) and can("application.decide") and app.status in ("im_fachbereich", "zurueckgestellt"),
+        can_send_direct=bool(own_ids) and can("application.send_direct"),
+        can_cancel_pending=bool(pending)
+        and (can("application.release") or (pending or {}).get("initiated_by") == str(principal.user.id)),
+        rejection_without_email=settings.rejection_without_email_enabled,
+    )
+
+
+def _summary(a: Application, readable: bool = False, responsible: str | None = None) -> ApplicationSummary:
     return ApplicationSummary(
         id=a.id,
         number=a.number,
@@ -157,6 +410,11 @@ def _summary(a: Application) -> ApplicationSummary:
         source=a.source,
         received_at=a.received_at,
         due_at=a.due_at,
+        version=a.version,
+        overdue=bool(a.due_at and a.due_at < utcnow() and a.status not in CLOSED_STATUSES),
+        pending=bool(a.pending_transition),
+        applicant_name=f"{a.last_name}, {a.first_name}" if readable else None,
+        responsible_name=responsible,
     )
 
 
@@ -164,25 +422,49 @@ def _summary(a: Application) -> ApplicationSummary:
 def list_applications(
     status: str | None = None,
     job_posting_id: uuid.UUID | None = None,
+    org_unit_id: uuid.UUID | None = None,
+    responsible: str | None = None,
+    overdue: bool = False,
+    include_closed: bool = True,
     q: str | None = None,
     principal: Principal = Depends(require_object_permission("application.list_summary")),
     db: Session = Depends(get_db),
 ) -> list[ApplicationSummary]:
-    stmt = select(Application).where(application_condition(principal, "application.list_summary"))
+    readable = application_condition(principal, "application.read")
+    stmt = select(Application, readable.label("readable"), User).outerjoin(
+        User, User.id == Application.responsible_hr_user_id
+    )
+    stmt = stmt.where(application_condition(principal, "application.list_summary"))
     if status:
-        stmt = stmt.where(Application.status == status)
+        stmt = stmt.where(Application.status.in_(status.split(",")))
+    if not include_closed:
+        stmt = stmt.where(Application.status.notin_(CLOSED_STATUSES))
     if job_posting_id:
         stmt = stmt.where(Application.job_posting_id == job_posting_id)
+    if org_unit_id:
+        unit = db.get(OrgUnit, org_unit_id)
+        if unit is not None:
+            stmt = stmt.where(
+                Application.owning_org_unit_id.in_(select(OrgUnit.id).where(OrgUnit.path.startswith(unit.path)))
+            )
+    if responsible == "me":
+        stmt = stmt.where(Application.responsible_hr_user_id == principal.user.id)
+    if overdue:
+        stmt = stmt.where(Application.due_at < utcnow(), Application.status.notin_(CLOSED_STATUSES))
     if q and q.strip():
         term = f"%{q.strip().lower()}%"
+        # Namenssuche nur in Akten, die die Person lesen darf
+        name = func.lower(Application.last_name + " " + Application.first_name)
         stmt = stmt.where(
             or_(
                 func.lower(Application.number).like(term),
                 func.lower(Application.job_title).like(term),
+                readable
+                & (name.like(term) | func.lower(Application.first_name + " " + Application.last_name).like(term)),
             )
         )
-    rows = db.execute(stmt.order_by(Application.received_at.desc()).limit(500)).scalars()
-    return [_summary(a) for a in rows]
+    rows = db.execute(stmt.order_by(Application.received_at.desc()).limit(500)).all()
+    return [_summary(a, bool(r), u.display_name if u else None) for a, r, u in rows]
 
 
 def _detail(db: Session, principal: Principal, app: Application) -> ApplicationDetail:
@@ -215,7 +497,8 @@ def _detail(db: Session, principal: Principal, app: Application) -> ApplicationD
             to_status=h.to_status,
             to_label=STATUS_LABELS[h.to_status],
             transition_key=h.transition_key,
-            actor_name=u.display_name if u else None,
+            actor_name=u.display_name if u else ("System" if h.actor_type == "system" else None),
+            reason=h.reason,
             created_at=h.created_at,
         )
         for h, u in db.execute(
@@ -256,11 +539,11 @@ def _detail(db: Session, principal: Principal, app: Application) -> ApplicationD
         owning_org_unit_name=unit.name if unit else "",
         privacy_notice_version=notice.version if notice else None,
         privacy_acknowledged_at=app.privacy_acknowledged_at,
-        version=app.version,
         documents=docs,
         history=history,
         messages=messages,
         can_requeue=can_application(db, principal, "application.communication.send", app.id),
+        workflow=_workflow(db, principal, app),
     )
 
 
@@ -456,3 +739,6 @@ def create_manual(
     db.commit()
     trigger(MAIL, SCAN)
     return _summary(app)
+
+
+ApplicationDetail.model_rebuild()

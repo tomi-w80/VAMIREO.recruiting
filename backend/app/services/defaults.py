@@ -1,7 +1,7 @@
 """Standarddaten, die nach jeder Migration vorhanden sein müssen (nur anlegen, nie überschreiben).
 
 - Datenschutzhinweise als deutlich gekennzeichneter Entwurf (OE-09)
-- E-Mail-Vorlagen für den Bewerbungseingang (editierbar)
+- E-Mail-Vorlagen für Bewerbungseingang und Bewerbungsworkflow (editierbar)
 - Leere, deaktivierte SMTP-Konfiguration
 """
 
@@ -79,6 +79,109 @@ TEMPLATES = (
         "Die Bewerbung finden Sie nach der Anmeldung unter:\n{{link}}\n\n"
         "Diese Nachricht wurde automatisch erzeugt und enthält bewusst keine Bewerberdaten.\n",
         ["bewerbungsnummer", "link"],
+    ),
+    (
+        "unterlagenanforderung",
+        "Anforderung fehlender Unterlagen",
+        "extern",
+        "Ihre Bewerbung {{bewerbungsnummer}}: Bitte reichen Sie Unterlagen nach",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "vielen Dank für Ihre Bewerbung „{{stellenbezeichnung}}“. Für die weitere Bearbeitung "
+        "benötigen wir noch folgende Unterlagen:\n\n{{angeforderte_unterlagen}}\n\n"
+        "Bitte senden Sie uns diese bis zum {{rueckmeldefrist}} zu. Geben Sie dabei bitte Ihre "
+        "Bewerbungsnummer {{bewerbungsnummer}} an.\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname", "bewerbungsnummer", "angeforderte_unterlagen", "rueckmeldefrist"],
+    ),
+    (
+        "einladung",
+        "Einladung zum Vorstellungsgespräch",
+        "extern",
+        "Einladung zum Vorstellungsgespräch – {{stellenbezeichnung}}",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "vielen Dank für Ihre Bewerbung. Wir freuen uns, Sie zu einem persönlichen Gespräch "
+        "einzuladen.\n\n"
+        "Termin: {{termin}}\n"
+        "Dauer: {{dauer}}\n"
+        "Ort: {{ort}}\n"
+        "Ihre Ansprechperson: {{ansprechpartner}}\n\n"
+        "Bitte bestätigen Sie den Termin kurz per Antwort auf diese E-Mail. Sollte der Termin "
+        "nicht passen, melden Sie sich bitte bei uns.\n\n"
+        "Ihre Bewerbungsnummer: {{bewerbungsnummer}}\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname", "termin", "ort"],
+    ),
+    (
+        "absage",
+        "Absage",
+        "extern",
+        "Ihre Bewerbung {{bewerbungsnummer}}",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "vielen Dank für Ihr Interesse an einer Mitarbeit in unserem Unternehmen und die Zeit, "
+        "die Sie in Ihre Bewerbung „{{stellenbezeichnung}}“ investiert haben.\n\n"
+        "Nach sorgfältiger Prüfung müssen wir Ihnen leider mitteilen, dass wir Ihre Bewerbung "
+        "nicht berücksichtigen können. Diese Entscheidung ist keine Bewertung Ihrer Person.\n\n"
+        "Wir wünschen Ihnen für Ihren weiteren Weg alles Gute.\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname"],
+    ),
+    (
+        "zwischenbescheid",
+        "Zwischenbescheid",
+        "extern",
+        "Ihre Bewerbung {{bewerbungsnummer}}: Zwischenstand",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "vielen Dank für Ihre Geduld. Ihre Bewerbung „{{stellenbezeichnung}}“ ist weiterhin in "
+        "Bearbeitung. Wir melden uns, sobald eine Entscheidung getroffen wurde.\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname"],
+    ),
+    (
+        "interne_weiterleitung",
+        "Interne Weiterleitung an den Fachbereich",
+        "intern",
+        "Bewerbung {{bewerbungsnummer}} zur Sichtung",
+        "Guten Tag,\n\n"
+        "Ihnen wurde in VAMIREO.recruiting eine Bewerbung zur Sichtung weitergeleitet.\n\n"
+        "Bewerbungsnummer: {{bewerbungsnummer}}\n"
+        "Stelle: {{stellenbezeichnung}}\n"
+        "Bearbeitungsfrist: {{frist}}\n\n"
+        "Die Bewerbung finden Sie nach der Anmeldung unter:\n{{link}}\n\n"
+        "Diese Nachricht enthält bewusst keine Bewerberdaten und keine Unterlagen.\n",
+        ["bewerbungsnummer", "link"],
+    ),
+    (
+        "erinnerung",
+        "Erinnerung an eine Aufgabe",
+        "intern",
+        "Erinnerung: {{aufgabe}} ({{bewerbungsnummer}})",
+        "Guten Tag,\n\n"
+        "in VAMIREO.recruiting ist eine Aufgabe offen:\n\n"
+        "Aufgabe: {{aufgabe}}\n"
+        "Bewerbungsnummer: {{bewerbungsnummer}}\n"
+        "Frist: {{frist}}\n\n"
+        "{{link}}\n\n"
+        "Diese Nachricht wurde automatisch erzeugt und enthält bewusst keine Bewerberdaten.\n",
+        ["aufgabe"],
+    ),
+    (
+        "eskalation",
+        "Eskalation einer überfälligen Aufgabe",
+        "intern",
+        "Eskalation Stufe {{stufe}}: {{aufgabe}} ({{bewerbungsnummer}})",
+        "Guten Tag,\n\n"
+        "eine Aufgabe in VAMIREO.recruiting ist überfällig und wurde an Sie eskaliert.\n\n"
+        "Aufgabe: {{aufgabe}}\n"
+        "Bewerbungsnummer: {{bewerbungsnummer}}\n"
+        "Eskalationsstufe: {{stufe}}\n"
+        "Frist: {{frist}}\n\n"
+        "{{link}}\n\n"
+        "Diese Nachricht wurde automatisch erzeugt und enthält bewusst keine Bewerberdaten.\n",
+        ["aufgabe", "stufe"],
     ),
 )
 

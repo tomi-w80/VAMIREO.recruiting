@@ -11,7 +11,7 @@ from app.db.base import Base
 from app.models._types import check_in, created_at, updated_at, uuid_pk
 
 SMTP_SECURITY = ("starttls", "tls", "none_internal_relay")
-MESSAGE_STATUSES = ("ausstehend", "wird_gesendet", "an_smtp_uebergeben", "fehlgeschlagen")
+MESSAGE_STATUSES = ("ausstehend", "wird_gesendet", "an_smtp_uebergeben", "fehlgeschlagen", "abgebrochen")
 AUDIENCES = ("extern", "intern")
 
 

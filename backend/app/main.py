@@ -4,8 +4,19 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.openapi.utils import get_openapi
 
 from app.api import health
-from app.api.internal import applications, auth, jobs, work
-from app.api.internal.admin import audit, intake_config, ldap, org, roles, settings, smtp, system, users
+from app.api.internal import applications, auth, dashboard, jobs, work, workflow
+from app.api.internal.admin import (
+    audit,
+    intake_config,
+    ldap,
+    org,
+    roles,
+    settings,
+    smtp,
+    system,
+    users,
+    workflow_config,
+)
 from app.api.public import branding, portal
 from app.authn.deps import require_system
 from app.authz.principal import Principal
@@ -33,6 +44,8 @@ def create_app() -> FastAPI:
     for module in (
         auth,
         applications,
+        workflow,
+        dashboard,
         jobs,
         work,
         users,
@@ -44,6 +57,7 @@ def create_app() -> FastAPI:
         intake_config,
         audit,
         system,
+        workflow_config,
     ):
         internal.include_router(module.router)
 

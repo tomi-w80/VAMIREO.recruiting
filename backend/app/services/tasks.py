@@ -27,7 +27,13 @@ TASK_PERMISSION: dict[str, str] = {
     "eingang_pruefen": "application.transition",
     "versand_fehlgeschlagen": "application.communication.send",
     "dokument_pruefung_fehlgeschlagen": "application.documents.quarantine",
+    "freigabe_einladung": "application.release",
+    "freigabe_absage": "application.release",
+    "widerspruch_klaeren": "application.transition",
+    "unterlagen_ausstehend": "application.transition",
 }
+# Aufgaben eines Fachbereichs (Zuweisung an eine Organisationseinheit): sichtbar für deren Mitglieder
+UNIT_MEMBER_TASKS = frozenset({"fachbereich_sichten"})
 TASK_TITLES: dict[str, str] = {
     "eingang_pruefen": "Neue Bewerbung prüfen",
     "versand_fehlgeschlagen": "E-Mail konnte nicht zugestellt werden",

@@ -5,7 +5,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import exists, or_, select, update
+from sqlalchemy import ColumnElement, exists, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.authn.deps import authenticated, require_object_permission
@@ -16,14 +16,14 @@ from app.core.time import utcnow
 from app.db.session import get_db
 from app.models import Application, Notification, OrgUnit, Task, User
 from app.services import audit
-from app.services.tasks import TASK_PERMISSION
+from app.services.tasks import TASK_PERMISSION, UNIT_MEMBER_TASKS
 
 router = APIRouter(tags=["Arbeitsbereich"])
 _user = authenticated()
 
 # Aufgaben, die Personen direkt als erledigt markieren dürfen. Andere erledigen sich durch den Vorgang
 # selbst (z. B. „Neue Bewerbung prüfen“ mit dem Übergang in die Prüfung, Phase 3).
-MANUALLY_COMPLETABLE = {"versand_fehlgeschlagen", "dokument_pruefung_fehlgeschlagen"}
+MANUALLY_COMPLETABLE = {"versand_fehlgeschlagen", "dokument_pruefung_fehlgeschlagen", "wiedervorlage"}
 
 
 class TaskOut(BaseModel):
@@ -40,7 +40,14 @@ class TaskOut(BaseModel):
 
 
 def _visible_tasks(principal: Principal):  # noqa: ANN202
-    conds = [Task.assignee_user_id == principal.user.id]
+    # Persönliche Aufgaben, auch die vertretener Personen (Vertretung, ROLLEN_RECHTE)
+    conds: list[ColumnElement[bool]] = [Task.assignee_user_id.in_({principal.user.id, *principal.deputized_user_ids})]
+    units = principal.member_unit_ids | principal.deputized_member_unit_ids
+    if units and principal.holds("application.read"):
+        # Zuweisungen an einen Fachbereich: sichtbar für dessen Mitglieder
+        conds.append(
+            Task.type.in_(UNIT_MEMBER_TASKS) & Task.assignee_user_id.is_(None) & Task.assignee_org_unit_id.in_(units)
+        )
     for task_type, permission in TASK_PERMISSION.items():
         if principal.holds(permission):
             conds.append(

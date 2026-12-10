@@ -30,10 +30,28 @@ class SystemSettings(BaseModel):
     initiative_enabled: bool = False
     initiative_org_unit_id: uuid.UUID | None = None
     intake_due_business_days: int = Field(default=3, ge=1, le=30)
+    # Bewerbungsworkflow (Phase 3)
+    # T26: Absage ohne E-Mail dokumentieren (Post/Telefon/persönlich) – Standard aus (OE-15)
+    rejection_without_email_enabled: bool = False
+    # Kriterien für menschliche Bewertungen (Skala 1–5); keine automatische Bewertung
+    rating_criteria: list[str] = Field(
+        default_factory=lambda: ["Fachliche Qualifikation", "Berufserfahrung", "Persönlicher Eindruck"],
+        max_length=10,
+    )
     # Verknüpfungen zu anderen VAMIREO-Anwendungen im App-Umschalter (leer = nicht angezeigt)
     link_doku_url: str = Field(default="", max_length=200)
     link_erp_url: str = Field(default="", max_length=200)
     link_project_url: str = Field(default="", max_length=200)
+
+    @field_validator("rating_criteria")
+    @classmethod
+    def _criteria(cls, v: list[str]) -> list[str]:
+        cleaned = [c.strip() for c in v if c.strip()]
+        if len({c.lower() for c in cleaned}) != len(cleaned):
+            raise ValueError("Kriterien müssen eindeutig sein")
+        if any(len(c) > 80 for c in cleaned):
+            raise ValueError("Kriterien dürfen höchstens 80 Zeichen lang sein")
+        return cleaned
 
     @field_validator("branding_primary_color")
     @classmethod

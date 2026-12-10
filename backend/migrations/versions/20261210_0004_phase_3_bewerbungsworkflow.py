@@ -283,6 +283,12 @@ def upgrade() -> None:
     )
     op.drop_constraint(op.f("ck_tasks_type"), "tasks", type_="check")
     op.create_check_constraint("type", "tasks", "type IN (" + ", ".join(f"'{t}'" for t in TASK_TYPES) + ")")
+    op.drop_constraint(op.f("ck_email_messages_status"), "email_messages", type_="check")
+    op.create_check_constraint(
+        "status",
+        "email_messages",
+        "status IN ('ausstehend', 'wird_gesendet', 'an_smtp_uebergeben', 'fehlgeschlagen', 'abgebrochen')",
+    )
     _seed()
 
 
