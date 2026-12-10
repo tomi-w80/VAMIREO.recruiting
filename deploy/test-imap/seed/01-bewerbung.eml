@@ -1,0 +1,33 @@
+From: Tilda Testfrau <tilda.testfrau@example.org>
+To: bewerbung@example.org
+Subject: Bewerbung als E2E-Fachkraft Wohnen (m/w/d)
+Date: Mon, 07 Dec 2026 09:15:00 +0100
+Message-ID: <e2e-bewerbung-1@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="grenze"
+
+--grenze
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Sehr geehrte Damen und Herren,
+
+anbei sende ich Ihnen meine Bewerbung (fiktive Testnachricht).
+
+Mit freundlichen Grüßen
+Tilda Testfrau
+
+--grenze
+Content-Type: application/pdf; name="Lebenslauf Tilda Testfrau.pdf"
+Content-Disposition: attachment; filename="Lebenslauf Tilda Testfrau.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iaiA8PCAvVHlwZSAvQ2F0YWxvZyA+PiBlbmRvYmoKdHJhaWxlciA8PCAv
+Um9vdCAxIDAgUiA+PgolJUVPRgo=
+--grenze
+Content-Type: application/zip; name="Fotos.zip"
+Content-Disposition: attachment; filename="Fotos.zip"
+Content-Transfer-Encoding: base64
+
+UEsFBgAAAAAAAAAAAAAAAAAAAAAAAA==
+--grenze--

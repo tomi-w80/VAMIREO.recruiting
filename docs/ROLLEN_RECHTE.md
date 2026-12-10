@@ -78,6 +78,7 @@ Rechte der Art „System“ sind objektunabhängig. Rechte der Art „Objekt“ 
 | `system.roles.manage` | System | Rollen anlegen, Einzelrechte konfigurieren, Rollen zuweisen/entziehen |
 | `system.ldap.manage` | System | LDAP-Konfiguration inkl. Verbindungs-, Benutzer- und Gruppentest |
 | `system.smtp.manage` | System | SMTP-Konfiguration und Testversand |
+| `system.mail_intake.manage` | System | Bewerbungspostfach (IMAP): Verbindung, Verbindungstest, sofortiger Abruf – ohne Einsicht in Nachrichten (seit 0.5.2) |
 | `system.org.manage` | System | Organisationsstruktur, Verantwortliche, Stellvertreter |
 | `system.settings.manage` | System | Upload-Grenzwerte, Nummernkreise, Sitzungs- und MFA-Richtlinie, Corporate Design, Logo |
 | `system.holidays.manage` | System | Feiertage |
@@ -107,6 +108,7 @@ Rechte der Art „System“ sind objektunabhängig. Rechte der Art „Objekt“ 
 | `application.list_summary` | Objekt | Übersicht mit eingeschränkten Feldern (Nummer, Stelle, Status, Eingangsdatum) ohne Kontaktdaten/Dokumente |
 | `application.read` | Objekt | Bewerberakte lesen (Stammdaten, Zeitleiste) |
 | `application.create_manual` | Objekt | Manuelle Erfassung (BW-04) |
+| `application.mail_intake` | Objekt | E-Mail-Eingang: Nachrichten des Bewerbungspostfachs sichten, übernehmen, zuordnen, verwerfen (seit 0.5.2). Nicht nach Geltungsbereich getrennt, da eingehende E-Mails noch keiner Einheit zugeordnet sind (OE-52); Übernehmen erfordert zusätzlich `application.create_manual`, Zuordnen `application.documents.upload` für die Ziel-Bewerbung |
 | `application.edit` | Objekt | Stammdaten ergänzen/korrigieren, Stelle/Einheit zuordnen, Fristen |
 | `application.assign` | Objekt | Zuweisen an Fachbereiche/Personen, Zuweisung ändern oder entziehen |
 | `application.transition` | Objekt | Statusübergänge der Personalabteilung (siehe Workflow-Matrix) |
@@ -159,7 +161,7 @@ Legende: ● = enthalten, ○ = nicht enthalten (per Rollenkonfiguration zuschal
 | `job.manage`, `job.publish`, `job.archive` | ○ | ● | ○ | ○ | ○ | ○ | ○ |
 | `application.list_summary` | ○ | ● | ● | ● | ● | ● | ● |
 | `application.read` | ○ | ● | ● | ● | ○ | ● | ○ |
-| `application.create_manual`, `.edit`, `.assign`, `.transition`, `.release` | ○ | ● | ○ | ○ | ○ | ○ | ○ |
+| `application.create_manual`, `.mail_intake`, `.edit`, `.assign`, `.transition`, `.release` | ○ | ● | ○ | ○ | ○ | ○ | ○ |
 | `application.decide` | ○ | ● | ● | ○ | ○ | ○ | ○ |
 | `application.send_direct` | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | `application.followup.manage` | ○ | ● | ● | ○ | ○ | ○ | ○ |

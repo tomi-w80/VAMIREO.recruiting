@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phasen 1 bis 5) |
+| Version | 0.5.2 (Phasen 1 bis 5, Korrektur 2) |
 | Stand | 10.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
-| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht. |
+| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht; ab 0.5.2 E-Mail-Eingang (Bewerbungen aus dem Bewerbungspostfach übernehmen). |
 
 Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutz und Impressum, Feiertage, Fristen und Eskalation, Aufbewahrungsfristen, Beteiligungsregeln) beschreibt `ADMINISTRATION.md` (Administrationshandbuch). Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder neuen Version fortgeschrieben.
 
@@ -161,6 +161,30 @@ Ab Version 0.3.0 ist die Detailansicht die Bewerberakte mit allen Bearbeitungssc
 6. Optional „Eingangsbestätigung senden“ (nur mit E-Mail-Adresse).
 
 Nach dem Speichern öffnet sich die neue Bewerbung.
+
+### 4.5 E-Mail-Eingang (ab 0.5.2)
+
+Bewerbungen, die an das Bewerbungspostfach (z. B. `bewerbung@meine-lebenshilfe.de`) geschickt werden, holt die Anwendung alle zwei Minuten selbst ab – sofern die Administration den Abruf eingerichtet hat (Administrationshandbuch, Abschnitt 20). Sie müssen die E-Mail nicht mehr abschreiben, entscheiden aber weiterhin selbst, was eine Bewerbung ist. Die Anwendung legt **keine** Bewerbung automatisch an, bewertet keine Inhalte und verschickt bei abgeholten E-Mails nichts von sich aus.
+
+**Arbeitsbereich → E-Mail-Eingang** (Recht `application.mail_intake`, ab Werk Personalabteilung). Liegen unbearbeitete Nachrichten vor, weist auch die Startseite darauf hin.
+
+- **Offen:** alle abgeholten, noch nicht bearbeiteten Nachrichten mit Absender, Betreff, Eingang und Anzahl der Anhänge.
+- **Verworfen:** Nachrichten, die als „keine Bewerbung“ markiert wurden; sie lassen sich 30 Tage lang zurückholen.
+
+Ein Klick auf den Betreff öffnet die Nachricht mit Text und Anhängen. Anhänge werden wie alle Unterlagen auf Viren geprüft; öffnen lassen sich nur geprüfte Dateien. Nicht zulässige Anhänge (z. B. ZIP-Archive oder zu große Dateien) werden gar nicht erst übernommen und unter **„Nicht übernommen“** mit Grund aufgeführt – bitten Sie die Person in diesem Fall um die Unterlagen in einem zulässigen Format. Jeder Aufruf einer Nachricht wird protokolliert.
+
+Für jede Nachricht gibt es drei Möglichkeiten:
+
+1. **Als neue Bewerbung übernehmen** (zusätzlich Recht `application.create_manual`): öffnet die manuelle Erfassung (4.4), vorbelegt mit Herkunft „E-Mail“, Eingangszeitpunkt, Name und E-Mail-Adresse aus dem Absender, dem Text der E-Mail als persönliche Nachricht und – wenn der Betreff oder Text genau eine veröffentlichte Stelle nennt – dieser Stelle. **Prüfen und ergänzen Sie alle Angaben**, wählen Sie unter „Anhänge übernehmen“ die Unterlagen aus und ordnen Sie jeder eine Art zu (Lebenslauf, Anschreiben, Zeugnis …). Mit dem Speichern entsteht die Bewerbung wie bei jeder manuellen Erfassung, einschließlich Aufgabe „Eingang prüfen“ und – wenn angekreuzt – Eingangsbestätigung. Wer per E-Mail schickt, hat die Datenschutzhinweise im Portal nicht gesehen. Wie bei jeder manuellen Erfassung bestätigen Sie deshalb, dass sie übermittelt wurden – etwa durch einen Hinweis auf die Seite „Datenschutz“ des Karriereportals in der Eingangsbestätigung (Vorlage „Eingangsbestätigung“, siehe OE-52).
+2. **Einer bestehenden Bewerbung zuordnen** (zusätzlich Recht, Unterlagen zur Bewerbung hochzuladen): für nachgereichte Unterlagen. Die Anwendung schlägt offene Bewerbungen mit derselben Absenderadresse oder mit einer im Betreff genannten Bewerbungsnummer vor; andere finden Sie über die Suche. Die gewählten Anhänge erscheinen danach in der Akte unter „Unterlagen“. Der Status der Bewerbung ändert sich dadurch nicht (OE-36).
+3. **Verwerfen:** für Werbung, Spam, Rückfragen oder doppelte Zusendungen. Wählen Sie einen Grund („Keine Bewerbung“, „Spam oder Werbung“, „Doppelt“). Verworfene Nachrichten werden nach 30 Tagen endgültig gelöscht und lassen sich bis dahin unter „Verworfen“ mit **Zurückholen** wieder in „Offen“ stellen.
+
+Gut zu wissen:
+
+- Nach dem Übernehmen oder Zuordnen werden Text und nicht ausgewählte Anhänge der Nachricht gelöscht; die gewählten Anhänge gehören dann zur Bewerbung und unterliegen deren Löschfrist. In der Anwendung bleibt nur ein Vermerk ohne Inhalt, damit dieselbe E-Mail nicht doppelt abgeholt wird.
+- Im Postfach selbst wird die E-Mail nach dem Abholen in den Ordner „VAMIREO-uebernommen“ verschoben (oder – je nach Einrichtung – gelöscht). Antworten an die Person schreiben Sie wie gewohnt aus der Akte (5.10).
+- Unterlagen mit Schadsoftware lassen sich weder übernehmen noch zuordnen; die Nachricht kann nur verworfen werden.
+- Der Eingang ist für alle Personen mit dem Recht gemeinsam: Eine Nachricht, die eine Kollegin übernimmt, verschwindet für alle anderen aus „Offen“.
 
 ## 5. Bewerbungen bearbeiten
 

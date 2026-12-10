@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.1 (Phasen 1 bis 5, Korrektur 1: Karriereportal im Stil der Website) |
+| Version | 0.5.2 (Phasen 1 bis 5, Korrektur 2: E-Mail-Eingang aus dem Bewerbungspostfach) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
-| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
+| Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit, SMTP-Testserver und IMAP-Testserver sind **Simulation**. Reale Tests gegen Mailserver und Bewerbungspostfach (Kopano) des Auftraggebers stehen aus (OE-03, OE-52); die AD-Anbindung hat der Auftraggeber bestätigt. **Die Anwendung ist nicht produktionsbereit.** |
 
 ## 1. Testumgebung
 
@@ -17,7 +17,8 @@
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.1` und `vamireo-recruiting-proxy:0.5.1` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| Bewerbungspostfach (IMAP) | **Simulation:** eigener IMAP-Testserver (`deploy/test-imap`, Python-Standardbibliothek) mit IMAPS und STARTTLS, Test-CA, `MOVE` und `UIDPLUS` abschaltbar; im E2E-Stack als Dienst `test-imap` mit zwei fiktiven Nachrichten. Kein Test gegen Kopano |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.2` und `vamireo-recruiting-proxy:0.5.2` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -26,18 +27,18 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **220 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **232 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 182 bestanden (darunter 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 194 bestanden (darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (109 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (113 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **31 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1) auf frischem Stack, mit den Images 0.5.1 |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **33 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2) auf frischem Stack, mit den Images 0.5.2 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -46,6 +47,24 @@
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
+
+### 3.0000 Korrektur 0.5.2: E-Mail-Eingang aus dem Bewerbungspostfach
+
+Nachweise in `backend/tests/api/test_mail_intake.py` und `e2e/tests/release-0.5.2.spec.ts`. **Alle IMAP-Nachweise sind Simulation** (IMAP-Testserver); der Abruf aus dem Kopano-Postfach des Auftraggebers ist ein Abnahmeschritt (Administrationshandbuch §20, OE-52).
+
+| Prüfgegenstand | Ist-Ergebnis | Status |
+|---|---|---|
+| Abruf über IMAPS mit eigener CA; Verschieben nach „VAMIREO-uebernommen“ | Nachrichten gespeichert und im Postfach verschoben; Ordner bei Bedarf angelegt | bestanden (S) |
+| Abruf über STARTTLS ohne `MOVE`; Modus „Löschen“ | Ersatz über `COPY`/`\Deleted`/`EXPUNGE`; im Löschmodus Postfach danach leer | bestanden (S) |
+| Kein doppelter Abruf | erneuter Durchgang und erneut eingelieferte Nachricht mit gleicher Message-ID werden übersprungen | bestanden (S) |
+| Fehlerfälle | fremde CA, falsches Passwort, fehlender Ordner: verständliche Meldung ohne Passwort; nichts gespeichert | bestanden (S) |
+| Anhänge | ZIP abgelehnt und mit Grund vermerkt; übergroße Nachricht nur mit Absender und Betreff; Virenfund (EICAR in DOCX) gesperrt und nicht übernehmbar | bestanden (S) |
+| Audit | Eingang und Bearbeitung protokolliert, ohne Absender, Betreff oder Dateinamen | bestanden |
+| Rechte | Administration richtet ein, sieht aber keine Nachrichten (403); Personalabteilung kann das Postfach nicht einrichten (403); Übernahme ohne `application.mail_intake` abgewiesen | bestanden |
+| Übernahme per Klick | Formular vorbelegt (Herkunft, Eingang, Name, E-Mail, Nachricht, Stelle); gewählter Anhang als Lebenslauf in der Akte; Nachrichteninhalt danach gelöscht; zweite Übernahme abgewiesen | bestanden (S) |
+| Zuordnung zu bestehender Bewerbung | Vorschlag nach Absenderadresse; Anhang in der Akte; Status unverändert | bestanden |
+| Verwerfen, Zurückholen, Bereinigung | Verwerfen mit Grund, Zurückholen innerhalb der Frist; Bereinigung löscht nach 30 Tagen samt Dateien | bestanden |
+| Oberfläche | sys → E-Mail-Eingang (Postfach): Einrichten, Verbindung testen, Abruf; E-Mail-Eingang mit Hinweis auf der Startseite, Übernahme, Verwerfen (axe auf allen Seiten) | bestanden (S) |
 
 ### 3.000 Korrektur 0.5.1: Karriereportal im Stil der Website
 
@@ -177,11 +196,17 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 0.5.1: sys → Einstellungen: Überschrift, Einleitung mit dem Editor, zu helle Leistenfarbe abgelehnt, Portal-Logo hochgeladen (axe) | bestanden |
 | 0.5.1: Karriereportal hell, mobil: Einleitung, Portal-Logo, Stelle per Tastatur auf- und zuklappen, Datenschutz-Leiste, Fußzeile, „Jetzt bewerben“ (axe) | bestanden |
 | 0.5.1: dasselbe im dunklen Farbschema (axe) | bestanden |
+| 0.5.2: sys → E-Mail-Eingang (Postfach): IMAPS mit Test-CA einrichten, Verbindung testen, Jetzt abrufen, zwei Nachrichten abgeholt; Administration sieht keine Nachrichten (axe) | bestanden (S) |
+| 0.5.2: Personalabteilung: Hinweis auf der Startseite, E-Mail-Eingang, Nachricht mit geprüftem Anhang, Übernahme mit vorbelegten Angaben und Lebenslauf in der Akte, Werbung als Spam verwerfen, Liste „Verworfen“ (axe) | bestanden (S) |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.2 (Browser-Test): Nach „Jetzt abrufen“ zeigte die Statuskarte weiter das Ergebnis des vorherigen Verbindungstests statt der Bestätigung des Abrufs | Statuskarte zeigt das Ergebnis der zuletzt ausgelösten Aktion |
+| 0.5.2 (Browser-Test, Fehler im Test): Der Menüpunkt „E-Mail-Eingang“ liegt in der eingeklappten Gruppe „Bewerbungen“ | Test klappt die Gruppe auf |
+| 0.5.2 (Entwicklung): Eine transaktionsbezogene Sperre gegen parallele Abrufe wäre mit dem Commit je Nachricht freigegeben worden | sitzungsbezogene Advisory-Sperre auf eigener Verbindung |
+| 0.5.2 (Entwicklung, Fehler im Test): Zertifikatserzeugung für den IMAP-Testserver in einem noch nicht angelegten Verzeichnis; EICAR hinter einem PDF-Kopf wurde von ClamAV nicht als Fund gewertet | Verzeichnis wird angelegt; Testdatei wie in den übrigen Tests als DOCX |
 | 0.5.1 (CI, Lauf 48548455323): Nach dem Speichern der Einstellungen verschwand die Meldung „Gespeichert …“ sofort, weil das Formular mit der neuen Version neu aufgebaut wurde (Zustand ging verloren). Lokal blieb sie wegen langsamerer Antworten kurz sichtbar, in der CI nicht | Hinweiszustand liegt auf der Seite statt im Formular; Browser-Test prüft die Meldung nach dem Speichern |
 | 0.5.1 (Browser-Test, axe): Links im Portal (`#1f6fd6`) erreichten auf dem warmgrauen Hintergrund nur 4,04 : 1 | eigene Linkfarbe `#165a8a` (6,1 : 1) im Portal |
 | 0.5.1 (Browser-Test, axe): Farbmuster mit Beispieltext neben der Farbwahl war bei zu heller Farbe selbst nicht lesbar | Muster entfernt; die Prüfung erfolgt beim Speichern mit Meldung am Feld |
@@ -256,6 +281,7 @@ Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Da
 9. AT-31 vollständig mit Backup und Restore (Phase 6).
 10. Aufbewahrungsfristen außer der Absage, Einwilligungstext für den Bewerberpool, Umfang der Datenauskunft und `DATENSCHUTZ.md` durch die Datenschutzbeauftragte prüfen (OE-08, OE-46, OE-48).
 11. Tägliche Löschroutine: Auslösung um 02:17 Uhr im laufenden Betrieb beobachten (nicht automatisiert geprüft). Vor dem Update auf 0.5.0 die Löschübersicht beachten: Bereits beendete Verfahren erhalten ein Löschdatum.
+12. E-Mail-Eingang: Abruf aus dem Kopano-Postfach des Auftraggebers mit fiktiver Test-E-Mail (Administrationshandbuch §20); Aufbewahrung im Ordner „VAMIREO-uebernommen“ und Hinweis auf die Datenschutzhinweise in der Eingangsbestätigung klären (OE-52).
 
 ## 9. Rückmeldungen des Auftraggebers aus der realen Umgebung
 
