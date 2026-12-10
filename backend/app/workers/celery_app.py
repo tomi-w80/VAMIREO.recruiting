@@ -4,10 +4,11 @@ Phase 1: LDAP-Nachprüfung aktiver Sitzungen sowie Bereinigung abgelaufener Sitz
 Anmeldeversuche. Phase 2: E-Mail-Versand (Outbox), Virenprüfung, Bereinigung nicht abgesendeter
 Uploads, zeitgesteuerte Stellenveröffentlichung. Phase 3: Wiedervorlagen und Eskalationen (stündlich).
 0.3.1: Update-Mitteilung an alle Mitarbeitenden, einmal je Version.
-Löschung folgt in Phase 5.
+0.5.0: tägliche Löschroutine (Fristen, Pool-Einwilligungen, Löschsperren).
 """
 
 from celery import Celery
+from celery.schedules import crontab
 from celery.signals import worker_ready
 
 from app.core.config import get_settings
@@ -40,6 +41,8 @@ celery_app.conf.update(
         "workflow-hourly": {"task": "recruiting.workflow_hourly", "schedule": 3600.0},
         # Update-Mitteilung bei neuer Version (einmal je Version; wartet, bis SMTP aktiv ist)
         "release-notify": {"task": "recruiting.release_notify", "schedule": 300.0},
+        # DS-01: tägliche Löschroutine (Europe/Berlin); verpasste Läufe holt der nächste Lauf nach
+        "retention-daily": {"task": "recruiting.retention_daily", "schedule": crontab(hour=2, minute=17)},
     },
 )
 

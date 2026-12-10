@@ -51,6 +51,8 @@ class Settings(BaseSettings):
 
     # Ablage der Bewerbungsunterlagen (Docker-Volume, nicht öffentlich erreichbar)
     documents_dir: Path = Path("/data/documents")
+    # Löschjournal außerhalb der Datenbank (DS-01, AT-31); eigenes Volume, nicht Teil der DB-Wiederherstellung
+    deletion_journal_dir: Path = Path("/data/journal")
 
     # Virenscanner (clamd, INSTREAM-Protokoll) im internen Netz
     clamav_host: str = "clamav"

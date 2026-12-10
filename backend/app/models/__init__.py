@@ -29,6 +29,17 @@ from app.models.intake import FormField, NumberRange, PrivacyNotice
 from app.models.jobs import JobPosting
 from app.models.mail import EmailMessage, EmailTemplate, SmtpConfig
 from app.models.org import OrgUnit, OrgUnitMember
+from app.models.privacy import (
+    ApplicationFact,
+    ApprovalRequest,
+    ApprovalRule,
+    Consent,
+    DeletionLog,
+    LegalHold,
+    PoolEntry,
+    PoolMatch,
+    RetentionRule,
+)
 
 __all__ = [
     "Application",
@@ -68,4 +79,13 @@ __all__ = [
     "UserSession",
     "OrgUnit",
     "OrgUnitMember",
+    "ApplicationFact",
+    "ApprovalRequest",
+    "ApprovalRule",
+    "Consent",
+    "DeletionLog",
+    "LegalHold",
+    "PoolEntry",
+    "PoolMatch",
+    "RetentionRule",
 ]

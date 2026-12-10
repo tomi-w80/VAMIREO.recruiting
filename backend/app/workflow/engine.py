@@ -33,7 +33,7 @@ from app.models import (
     Task,
     User,
 )
-from app.services import audit, outbox, templates
+from app.services import approvals, audit, outbox, retention, templates
 from app.services.calendar import add_business_days
 from app.services.settings import get_system_settings
 from app.services.task_rules import get_rule
@@ -131,7 +131,22 @@ def _required(field_errors: dict[str, str]) -> None:
         raise bad_request("Bitte prüfen Sie die markierten Eingaben.", field_errors)
 
 
-def lock_application(db: Session, principal: Principal, permission: str, application_id: uuid.UUID) -> Application:
+def ensure_not_restricted(app: Application) -> None:
+    """Einschränkung der Verarbeitung (DS-02): keine Bearbeitung außer Berichtigung und Aufhebung."""
+    if app.restricted_at is not None:
+        raise conflict(
+            "Die Verarbeitung dieser Bewerbung ist eingeschränkt. Bitte heben Sie die Einschränkung zuerst auf."
+        )
+
+
+def lock_application(
+    db: Session,
+    principal: Principal,
+    permission: str,
+    application_id: uuid.UUID,
+    *,
+    allow_restricted: bool = False,
+) -> Application:
     app = db.execute(
         select(Application)
         .where(Application.id == application_id, application_condition(principal, permission))
@@ -143,6 +158,8 @@ def lock_application(db: Session, principal: Principal, permission: str, applica
         if can_application(db, principal, "application.read", application_id):
             raise forbidden()
         raise not_found()
+    if not allow_restricted:
+        ensure_not_restricted(app)
     return app
 
 
@@ -241,14 +258,34 @@ def complete_tasks(db: Session, application_id: uuid.UUID, types: tuple[str, ...
     )
 
 
+def complete_tasks_by_source(
+    db: Session, source_type: str, source_prefix: str, user_id: uuid.UUID | None, *, cancel: bool = False
+) -> None:
+    db.execute(
+        update(Task)
+        .where(
+            Task.source_type == source_type,
+            Task.source_id.startswith(source_prefix, autoescape=True),
+            Task.status == "offen",
+        )
+        .values(
+            status="aufgehoben" if cancel else "erledigt",
+            completed_at=utcnow(),
+            completed_by=None if cancel else user_id,
+        )
+    )
+
+
 def _cancel_tasks(db: Session, where) -> None:  # noqa: ANN001
     db.execute(update(Task).where(where, Task.status == "offen").values(status="aufgehoben", completed_at=utcnow()))
 
 
 def _close(db: Session, app: Application) -> None:
-    """Abschlussaktionen bei Eintritt in einen beendeten Status (§1, AT-45)."""
+    """Abschlussaktionen bei Eintritt in einen beendeten Status (§1, AT-45); Löschdatum berechnen (DS-01)."""
     now = utcnow()
     app.closed_at = now
+    retention.compute_retention(db, app)
+    approvals.withdraw_open(db, app.id, audit.SYSTEM)
     _cancel_tasks(db, Task.application_id == app.id)
     for iv in interviews.planned(db, app.id):
         # Kein Gespräch mehr nach Abschluss; Bewerbende werden über den Abschluss selbst informiert.
@@ -397,6 +434,9 @@ def _base_values(db: Session, app: Application) -> dict[str, str | None]:
     }
 
 
+base_values = _base_values  # öffentlich für Pool-Einwilligung und Beteiligung (Phase 5)
+
+
 def _validate_appointment(db: Session, a: AppointmentInput | None) -> AppointmentInput:
     return interviews.validate(db, a)
 
@@ -535,6 +575,10 @@ def available_transitions(db: Session, principal: Principal, app: Application) -
             continue
         if t.key in ("T12", "T14", "T20", "T21") and not app.email:
             continue
+        if t.key == "T21" and approvals.missing_for(db, app.id, "T21"):
+            continue  # Zusage erst nach erteilten Freigaben (BET-01); die Akte zeigt den Stand
+        if app.restricted_at is not None:
+            continue  # eingeschränkte Verarbeitung (DS-02)
         if t.key in ("T17", "T18"):
             current = [iv for iv in interviews.planned(db, app.id) if not iv.invitation_pending]
             if not current or (t.key == "T17" and current[0].starts_at > utcnow()):
@@ -658,6 +702,15 @@ def execute(
             inp.appointment = _validate_appointment(db, inp.appointment)
         if key == "T21" and inp.start_date is not None and inp.start_date < berlin_today():
             _required({"start_date": "Das Eintrittsdatum darf nicht in der Vergangenheit liegen"})
+        if key == "T21":
+            missing = approvals.missing_for(db, app.id, "T21")
+            if missing:
+                raise conflict(
+                    "Vor der Zusage fehlen erforderliche Freigaben: "
+                    + ", ".join(
+                        f"{r.rule_name} ({'verweigert' if r.status == 'verweigert' else 'offen'})" for r in missing
+                    )
+                )
         _start_coupled(db, app, t, inp, actor, sent_directly=False)
     elif key == "T17":
         _record_interview(db, app, inp, actor)
@@ -670,6 +723,7 @@ def execute(
         _set_status(db, app, "in_pruefung", key, actor, reason=inp.reason.strip())
     elif key == "T19":
         _set_status(db, app, "in_entscheidungsfindung", key, actor)
+        approvals.create_requests(db, app, actor)
     elif key == "T22":
         if inp.start_date is None:
             _required({"start_date": "Pflichtfeld"})
@@ -914,7 +968,7 @@ def _cancel_pending_message(db: Session, app: Application, actor: audit.Actor) -
 
 
 def cancel_pending(db: Session, principal: Principal, application_id: uuid.UUID, expected_version: int) -> Application:
-    app = lock_application(db, principal, "application.read", application_id)
+    app = lock_application(db, principal, "application.read", application_id, allow_restricted=True)
     pending = app.pending_transition
     if not pending:
         raise conflict("Es ist kein Versand ausstehend.")
@@ -1775,3 +1829,6 @@ def resend_message(db: Session, principal: Principal, application_id: uuid.UUID,
         details={"copy": str(new_id)},
     )
     return new_id
+
+
+notify_hr = _notify_hr  # öffentlich für die Beteiligung (Phase 5)

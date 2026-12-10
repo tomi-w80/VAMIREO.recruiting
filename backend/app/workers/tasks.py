@@ -121,3 +121,14 @@ def workflow_hourly() -> dict[str, int]:
     with get_sessionmaker()() as db:
         escalations = escalation.run(db)
     return {"follow_ups": follow_ups, "escalations": escalations}
+
+
+@celery_app.task(name="recruiting.retention_daily")
+def retention_daily() -> dict[str, int]:
+    """Löschroutine (DS-01): Einwilligungen ablaufen lassen, Sperren vorlegen, fällige Bewerbungen löschen."""
+    from app.services import retention
+
+    with get_sessionmaker()() as db:
+        result = retention.run_daily(db)
+    log.info("Löschroutine abgeschlossen", extra={"counts": result})
+    return result

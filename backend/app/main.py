@@ -4,12 +4,13 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.openapi.utils import get_openapi
 
 from app.api import health
-from app.api.internal import applications, auth, dashboard, jobs, work, workflow
+from app.api.internal import applications, auth, dashboard, jobs, privacy, stats, work, workflow
 from app.api.internal.admin import (
     audit,
     intake_config,
     ldap,
     org,
+    privacy_config,
     roles,
     settings,
     smtp,
@@ -17,7 +18,7 @@ from app.api.internal.admin import (
     users,
     workflow_config,
 )
-from app.api.public import branding, portal
+from app.api.public import branding, consent, portal
 from app.authn.deps import require_system
 from app.authz.principal import Principal
 from app.core.config import get_settings
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     public = APIRouter(prefix=PUBLIC_PREFIX)
     public.include_router(branding.router)
     public.include_router(portal.router)
+    public.include_router(consent.router)
     app.include_router(public)
 
     internal = APIRouter(prefix=INTERNAL_PREFIX)
@@ -58,6 +60,9 @@ def create_app() -> FastAPI:
         audit,
         system,
         workflow_config,
+        privacy,
+        stats,
+        privacy_config,
     ):
         internal.include_router(module.router)
 

@@ -27,6 +27,7 @@ x-backend: &backend
   tmpfs: [/tmp]
   volumes:
     - documents:/data/documents
+    - deletion_journal:/data/journal
   security_opt: [no-new-privileges:true]
   cap_drop: [ALL]
   logging: &logging
@@ -187,6 +188,8 @@ volumes:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_redis_data
   documents:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_documents
+  deletion_journal:
+    name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_deletion_journal
   clamav_db:
     name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}_clamav_db
 

@@ -65,8 +65,16 @@ def test_application_endpoints_use_object_permissions():
     for method, path, route in _routes():
         if path.startswith("/api/internal/v1/applications"):
             markers = _markers(route.dependant)
-            # Gesprächsendpunkte prüfen objektbezogen das Gesprächsrecht (interview.*) an der Bewerbung
-            allowed = ("object:application.", "object:interview.")
+            # Gesprächsendpunkte prüfen objektbezogen das Gesprächsrecht (interview.*) an der Bewerbung,
+            # Datenschutz-, Pool- und Beteiligungsendpunkte das jeweilige Fachrecht (seit 0.5.0).
+            allowed = (
+                "object:application.",
+                "object:interview.",
+                "object:pool.",
+                "object:approval.",
+                "object:dsr.",
+                "object_any:application.",
+            )
             assert any(m.startswith(allowed) for m in markers), f"{method} {path}: {markers}"
 
 
