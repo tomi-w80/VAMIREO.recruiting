@@ -128,6 +128,7 @@ flowchart LR
 | P4-03 | Kommunikationshistorie mit Versandstatus, manueller Neuversand | EM-01 |
 | P4-04 | Zusage, Einstellung, Abschlussentscheidung | WF-06 |
 | P4-05 | Dokumentation | §32 |
+| P4-06 | **Wunsch des Auftraggebers (10.12.2026):** E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird. Stand 0.3.1: Bei der Weiterleitung an Fachbereiche geht bereits eine E-Mail an die zugewiesenen Personen (Vorlage „Interne Weiterleitung“, nur bei gesetzter Basisadresse); es fehlen die Übernahme der Zuständigkeit in der Personalabteilung durch eine andere Person und ein Hinweis in sys, wenn die Basisadresse fehlt und deshalb keine Mail versendet wird | WF-03, EM-01 |
 
 **Abnahme Phase 4:** AT-16, AT-17 (vollständig), AT-39, AT-43 (Regression).
 
