@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Aktueller Projektstatus | **Phase 3 – Bewerbungsworkflow: umgesetzt als Version 0.3.0** (Phase 1 als 0.1.0, Phase 2 als 0.2.0). Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 4 – Kommunikation. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 3 – Bewerbungsworkflow: umgesetzt als Version 0.3.0, Korrekturversion 0.3.1** mit Ergänzungen des Auftraggebers (Software-Info, Handbuch, Editor für formatierten Text, Impressum und Firmenkopf im Karriereportal). Phase 1 als 0.1.0, Phase 2 als 0.2.0. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 4 – Kommunikation. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -107,6 +107,16 @@ flowchart LR
 | P3-10 | Dokumentation: Benutzerhandbuch (Akte, Workflow, Dashboard) | §32 | umgesetzt |
 
 **Abnahme Phase 3:** AT-09 bis AT-15, AT-26, AT-27, AT-40, AT-45; AT-16/AT-17 im Kern (Versand über Outbox). Das Löschdatum aus AT-17 folgt mit den Aufbewahrungsfristen in Phase 5.
+
+### 6.1 Korrekturversion 0.3.1 – Ergänzungen des Auftraggebers (10.12.2026)
+
+| ID | Aufgabe | Bezug | Status |
+|---|---|---|---|
+| P3-11 | Software-Info in sys: Version, Projektstatus, Changelog je Version; für alle angemeldeten Personen | EX-01, AD-01 (System- und Versionsinformationen) | umgesetzt |
+| P3-12 | Editor für formatierten Text mit serverseitiger Positivliste: Stellentexte, persönliche Nachricht (manuelle Erfassung), Datenschutzhinweise, Impressum | EX-02, ST-01.2 | umgesetzt |
+| P3-13 | Fortlaufendes Handbuch in sys (Benutzer- und Administrationshandbuch aus `docs/`), Pflege bei jeder Änderung | EX-03, LF-03 | umgesetzt |
+| P3-14 | Impressum und Datenschutzhinweise im Karriereportal, frei pflegbar und versioniert | EX-04, DS-02 | umgesetzt (Texte des Auftraggebers fehlen, OE-09) |
+| P3-15 | Firmenkopf im Karriereportal aus der Organisation (Anschrift, Kontakt) | EX-05, ORG-01 | umgesetzt |
 
 ## 7. Phase 4 – Kommunikation
 

@@ -3,23 +3,34 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import { useAction } from "../../api/hooks";
 import { formatDateTime } from "../../components/format";
+import { RichText } from "../../components/RichText";
+import { RichTextField } from "../../components/RichTextField";
 import { Alert, ErrorAlert, Field, Loading, fieldError, useConfirm } from "../../components/ui";
 
 interface Notice {
   id: string;
-  scope: "portal" | "manual" | "pool_consent";
+  scope: "portal" | "manual" | "pool_consent" | "imprint";
   version: number;
   title: string;
   text: string;
+  /** Bereinigtes HTML (ältere Fassungen aus reinem Text umgewandelt). */
+  html: string;
   is_draft_text: boolean;
   published_at: string | null;
   current: boolean;
 }
 
 const SCOPES = {
-  portal: "Onlineportal",
-  manual: "Schriftliche und persönliche Bewerbungen",
+  portal: "Datenschutzhinweise im Karriereportal",
+  manual: "Datenschutzhinweise bei schriftlichen und persönlichen Bewerbungen",
+  imprint: "Impressum des Karriereportals",
 } as const;
+
+const DEFAULT_TITLES: Record<keyof typeof SCOPES, string> = {
+  portal: "Datenschutzhinweise für Bewerberinnen und Bewerber",
+  manual: "Datenschutzhinweise bei manuell erfassten Bewerbungen",
+  imprint: "Impressum",
+};
 
 export function PrivacyNoticesPage() {
   const q = useQuery({
@@ -32,10 +43,11 @@ export function PrivacyNoticesPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Datenschutzhinweise</h1>
+          <h1>Datenschutz und Impressum</h1>
           <p className="muted">
             Jede Änderung wird als neue Fassung veröffentlicht. Frühere Fassungen bleiben erhalten; zu jeder
-            Bewerbung ist dokumentiert, welche Fassung bereitgestellt wurde.
+            Bewerbung ist dokumentiert, welche Datenschutzfassung bereitgestellt wurde. Impressum und
+            Datenschutzhinweise sind im Karriereportal über die Fußzeile jeder Seite erreichbar.
           </p>
         </div>
       </div>
@@ -64,13 +76,14 @@ function ScopeCard({
   current?: Notice;
   history: Notice[];
 }) {
-  const [title, setTitle] = useState(current?.title ?? "Datenschutzhinweise für Bewerberinnen und Bewerber");
-  const [text, setText] = useState(current?.text ?? "");
-  const [draft, setDraft] = useState(current?.is_draft_text ?? true);
+  const initialText = current?.html ?? "";
+  const [title, setTitle] = useState(current?.title ?? DEFAULT_TITLES[scope]);
+  const [text, setText] = useState(initialText);
+  const [draft, setDraft] = useState(current?.is_draft_text ?? scope !== "imprint");
   const { confirm, element } = useConfirm();
   const publish = useAction((b: object) => api.post("/admin/privacy-notices", b), [["privacy-notices"]]);
   const changed =
-    !current || title !== current.title || text !== current.text || draft !== current.is_draft_text;
+    !current || title !== current.title || text !== initialText || draft !== current.is_draft_text;
   return (
     <section className="card" aria-labelledby={`ds-${scope}`}>
       {element}
@@ -80,7 +93,10 @@ function ScopeCard({
           Aktuelle Fassung {current.version}, veröffentlicht {formatDateTime(current.published_at)}
         </p>
       ) : (
-        <Alert kind="warn">Noch keine Fassung veröffentlicht.</Alert>
+        <Alert kind="warn">
+          Noch keine Fassung veröffentlicht.
+          {scope === "imprint" && " Bis dahin zeigt das Karriereportal keinen Link zum Impressum."}
+        </Alert>
       )}
       {current?.is_draft_text && (
         <Alert kind="warn">
@@ -96,13 +112,14 @@ function ScopeCard({
         onChange={(e) => setTitle(e.target.value)}
         error={fieldError(publish.error, "title")}
       />
-      <div className="field">
-        <label htmlFor={`ds-text-${scope}`}>Text</label>
-        <textarea id={`ds-text-${scope}`} rows={12} value={text} onChange={(e) => setText(e.target.value)} />
-        {fieldError(publish.error, "text") && (
-          <span className="error">{fieldError(publish.error, "text")}</span>
-        )}
-      </div>
+      <RichTextField
+        label="Text"
+        rows={14}
+        value={text}
+        onChange={setText}
+        error={fieldError(publish.error, "text")}
+        hint="Mindestens 50 Zeichen. Formatierung über die Werkzeugleiste; Bilder und Tabellen sind nicht möglich."
+      />
       <label className="check">
         <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} />
         <span>Als Entwurf kennzeichnen (nicht freigegebener Text)</span>
@@ -125,8 +142,14 @@ function ScopeCard({
               .filter((n) => !n.current)
               .map((n) => (
                 <li key={n.id}>
-                  Fassung {n.version} – {formatDateTime(n.published_at)}
-                  {n.is_draft_text && " (Entwurf)"}
+                  <details>
+                    <summary>
+                      Fassung {n.version} – {formatDateTime(n.published_at)}
+                      {n.is_draft_text && " (Entwurf)"}
+                    </summary>
+                    <h3>{n.title}</h3>
+                    <RichText html={n.html} />
+                  </details>
                 </li>
               ))}
           </ul>

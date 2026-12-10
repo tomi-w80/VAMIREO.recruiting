@@ -5,6 +5,32 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.3.1] – 2026-12-10
+
+Korrekturversion zu Phase 3 mit Ergänzungen des Auftraggebers. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachweise weiterhin als Simulation (siehe `docs/TESTREPORT.md`).
+
+### Hinzugefügt
+
+- **Software-Info** (sys → Info): aktuelle Version, Projektstatus aus dem Entwicklungsplan und alle Änderungen je Version aus diesem Changelog. Für alle angemeldeten Personen sichtbar.
+- **Handbuch** (sys → Info): Benutzer- und Administrationshandbuch mit Inhaltsverzeichnis, beim Build aus `docs/BENUTZERHANDBUCH.md` und `docs/ADMINISTRATION.md` erzeugt. Das Handbuch wird mit jeder Änderung fortgeschrieben (Regel in `CLAUDE.md`).
+- **Editor für formatierten Text (WYSIWYG)** für Stellentexte (Aufgaben und Beschreibung, Anforderungen), die persönliche Nachricht bei der manuellen Erfassung, Datenschutzhinweise und Impressum: Überschriften, fett, kursiv, unterstrichen, Aufzählungen, nummerierte Listen, Zitate, Links. Der Server übernimmt nur diese Formate (Positivliste, Bibliothek `nh3`); Skripte, Stile, Bilder und eingebettete Inhalte werden entfernt.
+- **Impressum** des Karriereportals, frei pflegbar und versioniert wie die Datenschutzhinweise (sys → Datenschutz und Impressum, Recht `config.privacy_notices.manage`).
+- **Karriereportal:** Fußzeile mit Links „Impressum“ und „Datenschutz“ auf jeder Seite; eigene Seiten `/karriere/impressum` und `/karriere/datenschutz`.
+- **Firmenkopf im Karriereportal:** Name, Anschrift und Kontakt der Gesellschaft aus der Organisation. Organisationseinheiten haben dafür die neuen Felder Straße, PLZ, Ort, Telefon, E-Mail und Internetseite; welche Gesellschaft angezeigt wird, steht unter sys → Einstellungen → Karriereportal (ohne Auswahl die erste aktive Gesellschaft).
+- Migration `20261210_0005`.
+- Tests: 10 API-/Unit-Tests (Bereinigung, Impressum, Firmenkopf), 2 Frontend-Unit-Tests, 4 Browser-Tests mit axe.
+
+### Geändert
+
+- Der Bereich **„sys“** ist jetzt für alle angemeldeten Personen sichtbar. Wer keine Verwaltungsrechte hat, sieht dort nur die Gruppe „Info“ (Software-Info, Handbuch).
+- „Datenschutzhinweise“ in sys heißt jetzt **„Datenschutz und Impressum“**.
+- Vorhandene Stellentexte und Motivationstexte werden bei der Migration in gleichwertiges, maskiertes HTML umgewandelt. Bereits veröffentlichte Datenschutzfassungen bleiben unverändert gespeichert (Nachweis je Bewerbung) und werden erst bei der Anzeige umgewandelt.
+- Bewerbende geben die persönliche Nachricht im Portal weiterhin als reinen Text ein; sie wird maskiert gespeichert.
+
+### Nicht geändert (bewusst)
+
+- E-Mail-Vorlagen bleiben reiner Text, weil E-Mails als Text versendet werden. Kurze interne Felder (Notizen, Begründungen, Hinweise in Dialogen) bleiben einfache Textfelder.
+
 ## [0.3.0] – 2026-12-10
 
 Phase 3: Bewerbungsworkflow. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachweise wurden als Simulation erbracht (Mailpit, SMTP-Testserver, Samba-Testcontainer); die realen Tests und die Abnahme durch den Auftraggeber stehen aus (siehe `docs/TESTREPORT.md`).

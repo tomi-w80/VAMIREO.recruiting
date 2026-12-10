@@ -2,8 +2,8 @@
 
 Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: eine eigenständige, selbst gehostete Docker-Webanwendung. Sie bildet den Bewerbungsprozess von der Stellenausschreibung bis zur Einstellung, Ablehnung oder sonstigen Beendigung digital ab.
 
-> **Version 0.3.0 – Phase 3 (Bewerbungsworkflow).**
-> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2) sowie die interne Bearbeitung: Bewerberakte, Prüfung, Weiterleitung an Fachbereiche, Entscheidungen, Freigabe mit versandgekoppeltem Status, Wiedervorlagen, Fristen und Eskalationen, Kennzahlen, Tafel und Kalender (Phase 3) – im Design der VAMIREO-Anwendungen. Gesprächstermine, Zusage und Einstellung folgen mit Phase 4.
+> **Version 0.3.1 – Phase 3 (Bewerbungsworkflow), Korrekturversion 1.**
+> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2) sowie die interne Bearbeitung: Bewerberakte, Prüfung, Weiterleitung an Fachbereiche, Entscheidungen, Freigabe mit versandgekoppeltem Status, Wiedervorlagen, Fristen und Eskalationen, Kennzahlen, Tafel und Kalender (Phase 3) – im Design der VAMIREO-Anwendungen. Version 0.3.1 ergänzt Software-Info und Handbuch in „sys“, einen Editor für formatierte Texte sowie Impressum, Datenschutzseite und Firmenkopf im Karriereportal. Gesprächstermine, Zusage und Einstellung folgen mit Phase 4.
 > Die Anwendung ist **nicht produktionsbereit** und darf erst nach erfolgreicher Abnahme und Freigabe durch den Auftraggeber produktiv eingesetzt werden.
 
 ## Dokumentation

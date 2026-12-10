@@ -221,9 +221,17 @@ test("Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code 
   await page.getByLabel("Zuständige Organisationseinheit *").selectOption({ label: "Musterträger gGmbH (fiktiv)" });
   await page.getByLabel("Arbeitsort *").fill("Musterstadt");
   await page.getByLabel("Beschäftigungsumfang *").fill("Teilzeit, 30 Stunden");
-  await page.getByLabel("Aufgaben und Beschreibung *").fill(
-    "Begleitung und Förderung von Menschen mit Beeinträchtigung im Alltag.\nDokumentation und Teamarbeit.",
-  );
+  // WYSIWYG-Editor (0.3.1): Absatz und Aufzählung über die Werkzeugleiste
+  const description = page.getByRole("textbox", { name: "Aufgaben und Beschreibung" });
+  await description.click();
+  await page.keyboard.type("Begleitung und Förderung von Menschen mit Beeinträchtigung im Alltag.");
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("toolbar", { name: "Formatierung: Aufgaben und Beschreibung" })
+    .getByRole("button", { name: "Aufzählung" })
+    .click();
+  await page.keyboard.type("Dokumentation und Teamarbeit");
+  await axe(page, "Stellenformular mit Editor");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name: JOB_TITLE })).toBeVisible();
   await expect(page.getByText("Entwurf").first()).toBeVisible();
@@ -253,6 +261,7 @@ test("Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Be
   await axe(page, "Stellenliste");
   await page.getByRole("link", { name: JOB_TITLE }).click();
   await expect(page.getByRole("heading", { name: JOB_TITLE })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Dokumentation und Teamarbeit" })).toBeVisible();
   await axe(page, "Stellenseite");
   await page.getByRole("link", { name: /bewerben/i }).click();
 

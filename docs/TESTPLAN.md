@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phasen 1 bis 3) |
+| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
 | Stand | 10.12.2026 |
 | Bezug | Pflichtenheft §30, `ANFORDERUNGSMATRIX.md` |
 | Ergebnisse | `TESTREPORT.md` |
@@ -176,7 +176,17 @@ Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/te
 | ZT-UI-01.5 | Logo konfigurierbar, dunkles Design | `test_settings_and_custom_logo`, E2E „Abmelden … dunkles Design“ |
 | ZT-DS-02.5 | Demodaten fiktiv, in Produktion gesperrt | `test_seed_demo_only_fictitious_and_idempotent`, `test_seed_demo_refused_in_production` |
 
-## 6. Bekannte Lücken (Stand 0.3.0)
+## 5.1 Ergänzende Tests 0.3.1
+
+| ID | Prüfung | Test |
+|---|---|---|
+| ZT-EX-01 | Software-Info zeigt Version, Projektstatus und Changelog aus dem Repository | `info.test.ts`, E2E „Administration: … Software-Info und Handbuch“ |
+| ZT-EX-02 | Editor-HTML wird serverseitig per Positivliste bereinigt (Skripte, Ereignisattribute, Stile, Bilder, `javascript:`-Links entfernt); Pflichttext braucht sichtbaren Inhalt; Portal-Eingaben werden maskiert | `test_sanitize_allowlist`, `test_plain_to_html_escapes`, `test_job_texts_are_sanitized_internally_and_in_portal`, `test_job_description_needs_visible_text`, `test_portal_motivation_is_plain_text_and_escaped`, `test_manual_motivation_is_sanitized`; E2E Stellenformular und Impressum mit Werkzeugleiste (axe) |
+| ZT-EX-03 | Handbuch mit Inhaltsverzeichnis und Sprungmarken | `info.test.ts`, E2E (axe) |
+| ZT-EX-04 | Impressum versioniert, nur mit Recht pflegbar, öffentlich abrufbar; Datenschutzseite; Altfassungen unverändert | `test_imprint_lifecycle_and_public_pages`, `test_legal_unknown_kind`; E2E Portal mobil (axe) |
+| ZT-EX-05 | Firmenkopf aus der Organisation, Auswahl der Gesellschaft, URL-Prüfung | `test_portal_company_from_organisation`, `test_portal_company_setting`; E2E Portal mobil |
+
+## 6. Bekannte Lücken (Stand 0.3.1)
 
 | Lücke | Geplant |
 |---|---|
@@ -189,3 +199,4 @@ Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/te
 | AT-14/AT-15: Auslösung des stündlichen Zeitplans im laufenden Worker nicht automatisiert geprüft (die Jobfunktionen sind getestet) | Betriebstest in der Abnahmeumgebung |
 | Inhalt der internen Weiterleitungs-E-Mail (Link, keine Anhänge) ohne eigenen Test | Phase 4 mit den übrigen Vorlagen |
 | Ziehen auf der Tafel (Maus) nicht im Browser-Test; geprüft ist die gleichwertige Bedienung über „Status ändern“ | – |
+| Editor: Einfügen aus Word/Outlook nur über die serverseitige Bereinigung geprüft, nicht im Browser; Screenreader-Bedienung der Werkzeugleiste offen | manueller Test vor der Abnahme |

@@ -2,23 +2,24 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phasen 1 bis 3) |
+| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
 | Stand | 10.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf. Löschregeln folgen mit Phase 5. |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info und Handbuch. Löschregeln folgen mit Phase 5. |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
 ## 0. Bereich „sys“
 
-Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungsumschalter oben in der Seitennavigation). Er ist in drei aufklappbare Gruppen gegliedert:
+Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungsumschalter oben in der Seitennavigation). Er ist in vier aufklappbare Gruppen gegliedert:
 
 | Gruppe | Seiten |
 |---|---|
 | Benutzer und Rechte | Benutzer, Rollen und Rechte, Organisation, LDAP / Active Directory |
-| Bewerbungseingang | Formularfelder, Datenschutzhinweise, E-Mail-Vorlagen, Fristen und Eskalation |
+| Bewerbungseingang | Formularfelder, Datenschutz und Impressum, E-Mail-Vorlagen, Fristen und Eskalation |
 | System | Einstellungen, E-Mail-Versand, Feiertage, Audit-Protokoll, Systeminformationen |
+| Info | Software-Info, Handbuch |
 
-Jede Person sieht nur die Seiten, für die sie das Recht hat. Wer kein Verwaltungs- oder Konfigurationsrecht hat, sieht den Bereich „sys“ nicht. Die Rechte werden zusätzlich bei jedem Aufruf serverseitig geprüft.
+Jede Person sieht nur die Seiten, für die sie das Recht hat. Die Gruppe **Info** sehen alle angemeldeten Personen; wer keine Verwaltungs- oder Konfigurationsrechte hat, sieht in „sys“ nur diese Gruppe (seit 0.3.1). Die Rechte werden zusätzlich bei jedem Aufruf serverseitig geprüft.
 
 ## 1. Grundsätze
 
@@ -87,6 +88,7 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 - Eskalationsziel je Einheit: Empfänger der dritten Eskalationsstufe. Fehlt es, wird die übergeordnete Einheit herangezogen, zuletzt die Personalabteilung.
 - Mitglieder einer Einheit erhalten bei einer Weiterleitung an die Einheit die Aufgabe „Zur Sichtung“. Damit sie die Bewerbung öffnen und entscheiden können, brauchen sie zusätzlich eine Rolle mit Geltungsbereich „Nur zugewiesene Bewerbungen“ (z. B. Fachbereichsleitung).
 - Einheiten ohne verantwortliche oder zuständige Person werden in der Übersicht markiert.
+- **Anschrift und Kontakt** (seit 0.3.1): Straße, PLZ, Ort, Telefon, E-Mail und Internetseite (nur `http(s)://`). Bei Gesellschaften erscheinen diese Angaben im Kopf des Karriereportals (siehe 6, „Gesellschaft im Karriereportal“). Leere Felder werden nicht angezeigt.
 
 ## 5. LDAP/Active Directory
 
@@ -140,6 +142,7 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Maximale Gesamtgröße je Bewerbung | 50 MB | 1–200 MB (der Proxy begrenzt eine einzelne Anfrage auf 52 MB) |
 | Maximale Anzahl Dateien | 10 | 1–30 |
 | Mindestausfüllzeit des Formulars | 5 s | 0–120 s; schneller abgesendete Formulare gelten als automatisiert und werden abgewiesen |
+| Gesellschaft im Karriereportal | automatisch | Gesellschaft, deren Name, Anschrift und Kontakt im Kopf des Karriereportals stehen (Daten aus 4). Ohne Auswahl die erste aktive Gesellschaft in alphabetischer Reihenfolge. Nur Einheiten vom Typ „Gesellschaft“ sind wählbar. |
 | Initiativbewerbungen | aus | Nur möglich, wenn eine zuständige Organisationseinheit gewählt ist (OE-31) |
 | Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Wochenenden und hinterlegte Feiertage zählen nicht |
 | Absage anderweitig mitgeteilt | aus | Erlaubt den Abschluss als „Abgelehnt“ ohne E-Mail, wenn die Absage per Post, Telefon oder persönlich mitgeteilt wurde (T26) |
@@ -196,13 +199,16 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 - Ob ein Lebenslauf Pflicht ist, wird je Stelle festgelegt.
 - Zulässige Dateitypen: PDF, DOCX, JPEG und PNG. Der Typ wird am Dateiinhalt geprüft, nicht an der Endung. Jede Datei wird von ClamAV geprüft; befallene Dateien landen in Quarantäne und sind nicht abrufbar. Nicht abgesendete Uploads werden nach 6 Stunden gelöscht.
 
-## 12. Datenschutzhinweise
+## 12. Datenschutz und Impressum
 
-**Administration → Datenschutzhinweise** (Recht `config.privacy_notices.manage`; Standardrolle Datenschutzbeauftragter)
+**sys → Bewerbungseingang → Datenschutz und Impressum** (Recht `config.privacy_notices.manage`; Standardrolle Datenschutzbeauftragter. Administratoren und Personalabteilung haben das Recht standardmäßig nicht; es kann einer Rolle unter „Rollen und Rechte“ hinzugefügt werden.)
 
-- Getrennte Texte für das Bewerberportal und für die manuelle Erfassung.
-- Jede Veröffentlichung ist eine neue, unveränderliche Version. Jede Bewerbung speichert, welche Version angezeigt wurde.
-- Ein Text kann als „Entwurf – nicht freigegeben“ gekennzeichnet werden. Das Portal zeigt den Hinweis dann sichtbar an. Bis der Auftraggeber den endgültigen Text liefert (OE-09), ist nur ein solcher Entwurf hinterlegt.
+- Drei getrennte Texte: **Datenschutzhinweise im Karriereportal**, **Datenschutzhinweise bei schriftlichen und persönlichen Bewerbungen** (manuelle Erfassung) und **Impressum des Karriereportals**.
+- Bearbeitet wird im Editor (siehe 15). Mindestens 50 Zeichen.
+- Jede Veröffentlichung ist eine neue, unveränderliche Fassung. Frühere Fassungen lassen sich unter „Frühere Fassungen“ aufklappen und lesen. Jede Bewerbung speichert, welche Datenschutzfassung angezeigt wurde.
+- Ein Text kann als „Entwurf – nicht freigegeben“ gekennzeichnet werden. Das Portal zeigt den Hinweis dann sichtbar an. Bis der Auftraggeber den endgültigen Datenschutztext liefert (OE-09), ist nur ein solcher Entwurf hinterlegt.
+- **Karriereportal:** Die Fußzeile jeder Portalseite verlinkt „Impressum“ (`/karriere/impressum`) und „Datenschutz“ (`/karriere/datenschutz`, aktuelle Portalfassung). Solange kein Impressum veröffentlicht ist, fehlt der Link „Impressum“; die Seite weist darauf hin. **Vor dem Produktivbetrieb ein Impressum veröffentlichen.**
+- Fassungen von vor 0.3.1 waren reiner Text. Sie bleiben unverändert gespeichert und werden bei der Anzeige in Absätze umgewandelt.
 
 ## 13. Feiertage
 
@@ -229,3 +235,20 @@ Je Aufgabenart (z. B. Eingang prüfen, Zur Sichtung, Einladung freigeben, Wieder
 - Die Stufen zählen ab Anlage der Aufgabe und müssen aufsteigend sein.
 - Ein stündlicher Hintergrundjob prüft offene Aufgaben und fällige Wiedervorlagen. Jede Stufe wird je Aufgabe genau einmal ausgelöst, auch wenn der Job wiederholt läuft. Erledigte Aufgaben und beendete Verfahren lösen nichts mehr aus.
 - Erinnerungen erscheinen als Benachrichtigung und, wenn SMTP eingerichtet und die öffentliche Adresse gesetzt ist, als interne E-Mail mit Link.
+
+## 15. Editor für formatierten Text
+
+Seit 0.3.1 gibt es für längere Texte einen Editor mit Werkzeugleiste: Stellentexte (Aufgaben und Beschreibung, Anforderungen), die persönliche Nachricht bei der manuellen Erfassung, Datenschutzhinweise und Impressum.
+
+- Formate: Überschrift, Zwischenüberschrift, fett, kursiv, unterstrichen, Aufzählung, nummerierte Liste, Zitat, Link (`https://`, `http://`, `mailto:`), Rückgängig/Wiederholen. Tastenkürzel wie Strg+B (fett) und Strg+I (kursiv) funktionieren.
+- **Serverseitige Bereinigung:** Gespeichert wird nur, was die Positivliste erlaubt (Bibliothek `nh3`). Skripte, Ereignisattribute, Stile, Farben, Bilder, Tabellen und eingebettete Inhalte werden entfernt, auch wenn sie per Kopieren und Einfügen oder direkt über die Schnittstelle kommen. Links erhalten `rel="noopener noreferrer nofollow"`.
+- Bewerbende geben ihre Nachricht im Portal weiterhin als reinen Text ein; sie wird maskiert gespeichert und kann kein HTML enthalten.
+- E-Mail-Vorlagen bleiben reiner Text, weil E-Mails als Text versendet werden.
+
+## 16. Software-Info und Handbuch
+
+**sys → Info** (für alle angemeldeten Personen)
+
+- **Software-Info:** installierte Version, Projektstatus und die Änderungen je Version. Quelle sind `VERSION`, `docs/ENTWICKLUNGSPLAN.md` und `CHANGELOG.md` im Repository; die Inhalte werden beim Bau des Images übernommen und passen damit immer zur installierten Version.
+- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text.
+- Die technische Seite **Systeminformationen** (Recht `system.info.read`) bleibt davon getrennt.

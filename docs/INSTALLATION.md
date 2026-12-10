@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phasen 1 bis 3) |
+| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
 | Stand | 10.12.2026 |
 | Status | Grundinstallation für Test- und Abnahmeumgebungen. **Nicht für den Produktivbetrieb freigegeben.** Backup, Restore, Update und Deinstallation folgen in Phase 6 (`BACKUP_RESTORE.md`, `UPDATE.md`). |
 
@@ -11,7 +11,7 @@
 | Komponente | Anforderung |
 |---|---|
 | Betriebssystem | Linux-Server (x86_64) mit Docker Engine ≥ 24 und Docker Compose v2 |
-| Ressourcen (0.3.0) | 2 vCPU, 6 GB RAM (davon bis 2 GB für ClamAV), 20 GB freier Speicher zuzüglich Platz für Bewerbungsunterlagen (Referenzumgebung für spätere Lasttests: OE-05) |
+| Ressourcen (0.3.1) | 2 vCPU, 6 GB RAM (davon bis 2 GB für ClamAV), 20 GB freier Speicher zuzüglich Platz für Bewerbungsunterlagen (Referenzumgebung für spätere Lasttests: OE-05) |
 | Netzwerk | Ein externer Reverse-Proxy (z. B. vorhandener Nginx, Traefik, HAProxy) übernimmt TLS und leitet auf den veröffentlichten Port weiter. Ausgehend: LDAPS/STARTTLS zum Domänencontroller, SMTP zum Mailserver, HTTPS zu den ClamAV-Signaturservern (`database.clamav.net`) oder einem internen Spiegel (OE-13). |
 | Build | Zugriff auf Docker Hub, PyPI und npm beim Erstellen der Images (oder vorab gebaute Images aus einer internen Registry, OE-30) |
 
@@ -100,11 +100,11 @@ Beim Bauen werden die Systempakete der Basis-Images aktualisiert (Debian-Spiegel
 Hinter einem TLS-prüfenden Proxy kann beim Bauen eine zusätzliche CA übergeben werden. Sie wird nur während des Builds verwendet und gelangt nicht ins Image:
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.3.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.3.1 .
 ```
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.3.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.3.1 .
 ```
 
 Kontrolle:

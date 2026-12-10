@@ -138,7 +138,11 @@ test("Benutzer anlegen, Rolle mit Begründung zuweisen, Erstanmeldung mit Passwo
   await expect(other.getByRole("heading", { name: /Willkommen, Erna/ })).toBeVisible();
   await expect(other.getByText("Geschäftsführung", { exact: true }).first()).toBeVisible();
   await expect(other.getByRole("link", { name: "Benutzer", exact: true })).toHaveCount(0);
-  await expect(other.getByRole("navigation", { name: "Anwendungen" }).getByRole("link", { name: "sys" })).toHaveCount(0);
+  // Seit 0.3.1 sieht jede Person „sys“ mit Software-Info und Handbuch, aber keine Verwaltungsseiten
+  await expect(other.getByRole("navigation", { name: "Anwendungen" }).getByRole("link", { name: "sys" })).toHaveAttribute(
+    "href",
+    "/app/admin/software-info",
+  );
 
   // AT-59: Entzug wirkt bei der nächsten Anfrage
   await page.getByRole("button", { name: "Entziehen" }).click();

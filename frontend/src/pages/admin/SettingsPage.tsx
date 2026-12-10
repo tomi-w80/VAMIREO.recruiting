@@ -171,6 +171,28 @@ function SettingsForm({ s }: { s: SystemSettings }) {
         </div>
       </fieldset>
       <fieldset>
+        <legend>Karriereportal</legend>
+        <SelectField
+          label="Gesellschaft im Kopf des Karriereportals"
+          value={f.portal_company_id ?? ""}
+          onChange={(v) => {
+            setF({ ...f, portal_company_id: v || null });
+            setSaved(false);
+          }}
+          error={err("portal_company_id")}
+          hint="Name, Anschrift und Kontakt kommen aus sys → Organisation. Ohne Auswahl wird die erste aktive Gesellschaft angezeigt."
+          options={[
+            { value: "", label: "Automatisch (erste aktive Gesellschaft)" },
+            ...(units.data ?? [])
+              .filter((u) => u.type === "gesellschaft")
+              .map((u) => ({ value: u.id, label: u.name })),
+          ]}
+        />
+        <p className="hint muted">
+          Impressum und Datenschutzhinweise des Portals pflegen Sie unter sys → Datenschutz und Impressum.
+        </p>
+      </fieldset>
+      <fieldset>
         <legend>Bewerbungseingang</legend>
         <div className="grid grid-2">
           <Field

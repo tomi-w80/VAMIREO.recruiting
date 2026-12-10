@@ -4,11 +4,11 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Implementierungsstand | Version 0.3.0 (Phasen 1 bis 3). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.3.1 (Phasen 1 bis 3, Korrekturversion 1). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
-- **ID:** Anforderungs-ID aus dem Pflichtenheft, für die Nachverfolgbarkeit in Teilanforderungen zerlegt (`AUTH-01.7` = 7. Teilanforderung von AUTH-01). IDs mit Präfix `TA` (Technische Architektur, §4) und `LF` (Lieferumfang, §32) sind ergänzt, weil das Pflichtenheft für diese Abschnitte keine IDs vergibt.
+- **ID:** Anforderungs-ID aus dem Pflichtenheft, für die Nachverfolgbarkeit in Teilanforderungen zerlegt (`AUTH-01.7` = 7. Teilanforderung von AUTH-01). IDs mit Präfix `TA` (Technische Architektur, §4) und `LF` (Lieferumfang, §32) sind ergänzt, weil das Pflichtenheft für diese Abschnitte keine IDs vergibt. `EX` = Ergänzung des Auftraggebers außerhalb des Pflichtenhefts (ab 0.3.1).
 - **Aufgabe:** Entwicklungsaufgabe aus `ENTWICKLUNGSPLAN.md`.
 - **Tests:** `AT-xx` = verbindlicher Abnahmetest (§30). `ZT-<ID>` = ergänzender Test zur jeweiligen Teilanforderung (z. B. `ZT-AUTH-01.15`). Er wird in `TESTPLAN.md` ausformuliert und ist bei Testebene A/I/U/E automatisiert.
 - **Ebene:** U = Unit, I = Integration (echte Dienste), A = API, E = End-to-End (Playwright), L = Last, M = manuell / Review, R = reale Infrastruktur des Auftraggebers.
@@ -323,11 +323,23 @@
 |---|---|---|---|---|
 | LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | in Arbeit |
 | LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | umgesetzt |
-| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md und BENUTZERHANDBUCH.md auf Stand 0.3.0; weitere Phasen folgen) |
+| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P3-13, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md und BENUTZERHANDBUCH.md auf Stand 0.3.1, in der Anwendung unter sys → Info → Handbuch; weitere Phasen folgen) |
 | LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | offen |
-| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand Phase 2) |
+| LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand 0.3.1) |
 | LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | umgesetzt |
 | LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | in Arbeit |
+
+### EX – Ergänzungen des Auftraggebers (0.3.1)
+
+Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur allgemein enthalten sind (vgl. §23 „System- und Versionsinformationen“, §32 Handbücher).
+
+| ID | Anforderung | Aufgabe | Tests | Ebene | Status |
+|---|---|---|---|---|---|
+| EX-01 | Software-Info in sys: Entwicklungsstand (Version, Projektstatus, Änderungen je Version) für alle Mitarbeitenden | P3-11 | ZT-EX-01 | U, E | getestet (bestanden) |
+| EX-02 | Editor für formatierten Text (WYSIWYG) für Stellenausschreibungen, persönliche Nachricht bei der manuellen Erfassung und weitere lange Texte; sichere Speicherung | P3-12 | ZT-EX-02 | U, A, E | getestet (bestanden) (Umfang siehe OE-40; Screenreader-Test offen) |
+| EX-03 | Fortlaufendes Handbuch, in sys verlinkt, bei jeder Änderung ergänzt | P3-13 | ZT-EX-03 | U, E, M | getestet (bestanden) (Pflege als Regel in `CLAUDE.md`) |
+| EX-04 | Impressum und Datenschutzhinweis auf der Karriereseite, frei eingebbar | P3-14 | ZT-EX-04, AT-41 (axe) | A, E | getestet (bestanden) (Texte des Auftraggebers fehlen: OE-09, OE-37) |
+| EX-05 | Firma im Kopf der Karriereseite, Daten aus der Organisation | P3-15 | ZT-EX-05 | A, E | getestet (bestanden) (Auswahl bei mehreren Gesellschaften: OE-38) |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 

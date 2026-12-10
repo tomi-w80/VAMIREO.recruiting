@@ -88,7 +88,7 @@ Rechte der Art „System“ sind objektunabhängig. Rechte der Art „Objekt“ 
 | `config.form.manage` | System | Formularfelder und Pflichtfelder des Bewerbungsformulars |
 | `config.escalation.manage` | System | Bearbeitungsfristen und Eskalationsregeln |
 | `config.retention.manage` | System | Aufbewahrungs- und Löschregeln |
-| `config.privacy_notices.manage` | System | Datenschutzhinweise und Einwilligungstexte versionieren |
+| `config.privacy_notices.manage` | System | Datenschutzhinweise, Einwilligungstexte und Impressum versionieren (Impressum seit 0.3.1) |
 | `config.approvals.manage` | System | Beteiligungs- und Freigaberegeln |
 
 ### 4.2 Stellen

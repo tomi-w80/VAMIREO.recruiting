@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { useAction } from "../../api/hooks";
 import type { ApplicationDetail, TransitionOption } from "../../api/types";
 import { MAIL_STATUS, SCAN_STATUS, formatBytes, formatDate, formatDateTime } from "../../components/format";
+import { RichText } from "../../components/RichText";
 import { Alert, ErrorAlert, Loading } from "../../components/ui";
 import { AssignDialog } from "./workflow/AssignDialog";
 import { PersonChip } from "./workflow/PersonChip";
@@ -178,7 +179,7 @@ export function ApplicationDetailPage() {
         {a.motivation_text && (
           <>
             <h3>Persönliche Nachricht</h3>
-            <p className="pre-line">{a.motivation_text}</p>
+            <RichText html={a.motivation_text} />
           </>
         )}
       </section>

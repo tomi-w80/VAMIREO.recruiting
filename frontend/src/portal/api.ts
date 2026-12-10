@@ -35,12 +35,35 @@ export interface FormConfig {
   job: JobDetail | null;
   initiative: boolean;
   fields: FormFieldDef[];
-  privacy: { id: string; version: number; title: string; text: string; is_draft_text: boolean };
+  privacy: LegalText;
   form_token: string;
   max_file_mb: number;
   max_total_mb: number;
   max_files: number;
   categories: Record<string, string>;
+}
+/** Rechtstext mit bereinigtem HTML vom Server. */
+export interface LegalText {
+  id: string;
+  version: number;
+  title: string;
+  html: string;
+  is_draft_text: boolean;
+}
+export interface Company {
+  name: string;
+  street: string | null;
+  postal_code: string | null;
+  city: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+}
+export interface PortalInfo {
+  initiative_enabled: boolean;
+  company: Company | null;
+  imprint_available: boolean;
+  privacy_available: boolean;
 }
 export interface Uploaded {
   token: string;
@@ -57,7 +80,9 @@ export interface PublicBranding {
 
 export const portalApi = {
   branding: () => request<PublicBranding>("GET", "/api/public/v1/branding"),
-  info: () => request<{ initiative_enabled: boolean }>("GET", `${PORTAL}/info`),
+  info: () => request<PortalInfo>("GET", `${PORTAL}/info`),
+  legal: (kind: "impressum" | "datenschutz") =>
+    request<LegalText & { published_at: string }>("GET", `${PORTAL}/legal/${kind}`),
   jobs: () => request<JobSummary[]>("GET", `${PORTAL}/jobs`),
   job: (slug: string) => request<JobDetail>("GET", `${PORTAL}/jobs/${encodeURIComponent(slug)}`),
   form: (slug: string | null) =>

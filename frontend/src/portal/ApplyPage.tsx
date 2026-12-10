@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
+import { RichText } from "../components/RichText";
 import { Alert, ErrorAlert, Field, Loading } from "../components/ui";
 import { portalApi, type FormConfig, type FormFieldDef, type Uploaded } from "./api";
 
@@ -327,7 +328,7 @@ function ApplyForm({
             <summary>
               {cfg.privacy.title} (Fassung {cfg.privacy.version}) lesen
             </summary>
-            <div className="pre-line privacy-text">{cfg.privacy.text}</div>
+            <RichText className="privacy-text" html={cfg.privacy.html} />
           </details>
           <div className="check" id="f-privacy">
             <input

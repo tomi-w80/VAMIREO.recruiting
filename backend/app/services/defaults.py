@@ -193,7 +193,8 @@ def ensure_defaults(conn: Connection) -> None:
     ):
         conn.execute(
             text(
-                "INSERT INTO privacy_notices (id, scope, version, title, text, text_format, is_draft_text, published_at) "
+                "INSERT INTO privacy_notices "
+                "(id, scope, version, title, text, text_format, is_draft_text, published_at) "
                 "SELECT :i, CAST(:s AS varchar), 1, :t, :x, 'text', true, now() "
                 "WHERE NOT EXISTS (SELECT 1 FROM privacy_notices WHERE scope = CAST(:s AS varchar))"
             ),

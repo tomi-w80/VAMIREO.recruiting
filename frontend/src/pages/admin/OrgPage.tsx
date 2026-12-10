@@ -3,7 +3,7 @@ import { api } from "../../api/client";
 import { useAction, useOrgUnits, useUserOptions } from "../../api/hooks";
 import type { OrgUnit } from "../../api/types";
 import { MEMBER_FUNCTIONS, UNIT_TYPES } from "../../components/format";
-import { Alert, ErrorAlert, Field, Loading, SelectField, useConfirm } from "../../components/ui";
+import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError, useConfirm } from "../../components/ui";
 
 const typeOptions = Object.entries(UNIT_TYPES).map(([value, label]) => ({ value, label }));
 
@@ -123,6 +123,15 @@ function descendants(units: OrgUnit[], id: string): Set<string> {
   return out;
 }
 
+const CONTACT_FIELDS = [
+  ["street", "Straße und Hausnummer", "text"],
+  ["postal_code", "Postleitzahl", "text"],
+  ["city", "Ort", "text"],
+  ["phone", "Telefon", "tel"],
+  ["email", "E-Mail", "email"],
+  ["website", "Internetseite (https://…)", "url"],
+] as const;
+
 function UnitForm({
   unit,
   parentId,
@@ -142,6 +151,12 @@ function UnitForm({
     parent_id: unit ? (unit.parent_id ?? "") : (parentId ?? ""),
     escalation_target_user_id: unit?.escalation_target_user_id ?? "",
     active: unit?.active ?? true,
+    street: unit?.street ?? "",
+    postal_code: unit?.postal_code ?? "",
+    city: unit?.city ?? "",
+    phone: unit?.phone ?? "",
+    email: unit?.email ?? "",
+    website: unit?.website ?? "",
   });
   const [saved, setSaved] = useState(false);
   const save = useAction(
@@ -160,6 +175,7 @@ function UnitForm({
       code: form.code || null,
       parent_id: form.parent_id || null,
       escalation_target_user_id: form.escalation_target_user_id || null,
+      ...Object.fromEntries(CONTACT_FIELDS.map(([k]) => [k, form[k].trim() || null])),
       ...(unit ? { version: unit.version, active: form.active } : {}),
     };
     const r = await save.mutateAsync(body).catch(() => null);
@@ -211,6 +227,25 @@ function UnitForm({
           ...(people.data ?? []).map((o) => ({ value: o.id, label: o.label })),
         ]}
       />
+      <fieldset>
+        <legend>Anschrift und Kontakt</legend>
+        <p className="hint muted">
+          Bei Gesellschaften erscheinen diese Angaben im Kopf des Karriereportals (siehe sys → Einstellungen →
+          Karriereportal).
+        </p>
+        <div className="grid grid-2">
+          {CONTACT_FIELDS.map(([k, label, type]) => (
+            <Field
+              key={k}
+              label={label}
+              type={type}
+              value={form[k]}
+              onChange={(e) => setForm({ ...form, [k]: e.target.value })}
+              error={fieldError(save.error, k)}
+            />
+          ))}
+        </div>
+      </fieldset>
       {unit && (
         <label className="check">
           <input

@@ -123,6 +123,12 @@ export interface OrgUnit {
   code: string | null;
   parent_id: string | null;
   escalation_target_user_id: string | null;
+  street: string | null;
+  postal_code: string | null;
+  city: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
   active: boolean;
   version: number;
   members: OrgMember[];
@@ -179,6 +185,7 @@ export interface SystemSettings {
   form_min_fill_seconds: number;
   initiative_enabled: boolean;
   initiative_org_unit_id: string | null;
+  portal_company_id: string | null;
   intake_due_business_days: number;
   rejection_without_email_enabled: boolean;
   rating_criteria: string[];

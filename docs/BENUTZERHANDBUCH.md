@@ -2,12 +2,12 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phasen 1 bis 3) |
+| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
 | Stand | 10.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
-| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen. Gesprächstermine mit Ergebnis, Zusage und Einstellung (Übergänge T17–T22) folgen mit Phase 4. |
+| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch. Gesprächstermine mit Ergebnis, Zusage und Einstellung (Übergänge T17–T22) folgen mit Phase 4. |
 
-Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutzhinweise, Feiertage, Fristen und Eskalation) beschreibt `ADMINISTRATION.md`.
+Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutz und Impressum, Feiertage, Fristen und Eskalation) beschreibt `ADMINISTRATION.md` (Administrationshandbuch). Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder neuen Version fortgeschrieben.
 
 ## 1. Anmeldung und Startseite
 
@@ -31,7 +31,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 
 **Seitennavigation**
 
-- Oben der **Anwendungsumschalter**: „recruiting“ ist der fachliche Bereich, „sys“ die Verwaltung (nur sichtbar, wenn Sie Verwaltungs- oder Konfigurationsrechte haben). Hat die Administration die Adressen von VAMIREO.doku, VAMIREO.erp oder VAMIREO.project hinterlegt, erscheinen diese Anwendungen ebenfalls.
+- Oben der **Anwendungsumschalter**: „recruiting“ ist der fachliche Bereich, „sys“ die Verwaltung. In „sys“ sehen alle die Gruppe **Info** mit Software-Info und Handbuch (siehe 1.3); Verwaltungsseiten nur mit dem jeweiligen Recht. Hat die Administration die Adressen von VAMIREO.doku, VAMIREO.erp oder VAMIREO.project hinterlegt, erscheinen diese Anwendungen ebenfalls.
 - Darunter die Menüpunkte. **Bewerbungen** und **Stellen** sind Gruppen, die sich per Klick auf- und zuklappen lassen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
 - Auf schmalen Bildschirmen (Smartphone) ist die Navigation eingeklappt und öffnet sich über die Schaltfläche „Navigation“ links in der Kopfzeile.
 
@@ -44,9 +44,33 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 - **Darstellung:** helles oder dunkles Design. Die Einstellung gilt für diesen Browser. Kopfzeile und Seitennavigation bleiben immer im VAMIREO-Design.
 - **Passwort ändern** (nur lokale Konten) und **Zwei-Faktor-Anmeldung**.
 
+### 1.3 Software-Info und Handbuch
+
+Unter **sys → Info**, für alle angemeldeten Personen:
+
+- **Software-Info:** installierte Version, aktueller Entwicklungsstand und was sich in jeder Version geändert hat (neueste Version aufgeklappt).
+- **Handbuch:** dieses Benutzerhandbuch und das Administrationshandbuch, jeweils mit Inhaltsverzeichnis zum Springen. Das Handbuch passt immer zur installierten Version.
+
+### 1.4 Texte formatieren (Editor)
+
+Längere Texte – Stellenausschreibungen, die persönliche Nachricht bei der manuellen Erfassung sowie Datenschutzhinweise und Impressum – bearbeiten Sie in einem Editor mit Werkzeugleiste:
+
+| Schaltfläche | Wirkung |
+|---|---|
+| F, K, U | fett, kursiv, unterstrichen (auch Strg+B, Strg+I, Strg+U) |
+| große und kleine Überschrift | Überschrift bzw. Zwischenüberschrift |
+| Aufzählung, nummerierte Liste | Listen; Tab rückt einen Listenpunkt ein, Umschalt+Tab aus |
+| „“ | Zitat |
+| Link | Adresse eingeben (`https://…` oder `mailto:…`) und „Übernehmen“; „Link ×“ entfernt ihn |
+| ↶ ↷ | Rückgängig, Wiederholen |
+
+Mit der Tab-Taste gelangen Sie aus der Werkzeugleiste in das Textfeld. Text aus Word oder E-Mails kann eingefügt werden; Farben, Schriftarten, Bilder und Tabellen werden dabei bewusst entfernt, damit alle Texte einheitlich und sicher dargestellt werden.
+
 ## 2. Bewerberportal (Sicht der Bewerbenden)
 
 Das Portal ist ohne Anmeldung unter `https://<Adresse>/karriere/` erreichbar und auf Smartphones bedienbar.
+
+Im Kopf jeder Seite stehen Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation). Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
 
 1. **Stellenangebote:** Liste aller veröffentlichten Stellen mit Suche und Filter nach Ort. Ist die Initiativbewerbung eingeschaltet, erscheint darunter „Initiativ bewerben“.
 2. **Stellenseite:** Aufgaben, Anforderungen, Eckdaten (Ort, Umfang, Vertragsart, Beginn, Bewerbungsfrist) und Ansprechpartner. Jede Stelle hat eine feste Adresse, die auch im QR-Code steckt.
@@ -64,7 +88,7 @@ Auf eine Stelle, deren Frist abgelaufen ist oder die nicht mehr veröffentlicht 
 ### 3.1 Anlegen und bearbeiten
 
 - **Neue Stelle:** Stellenbezeichnung, Zuordnung (Gesellschaft, Einrichtung, Fachbereich), Arbeitsort, Beschäftigungsumfang, Vertragsart, Eintrittstermin (als Datum oder Text wie „nach Vereinbarung“), Bewerbungsfrist, Ansprechpartner, Text der Ausschreibung und ob ein Lebenslauf Pflicht ist.
-- Der Ausschreibungstext ist reiner Text. Leerzeilen trennen Absätze; Formatierungen wie Fettdruck sind in dieser Version nicht möglich.
+- „Aufgaben und Beschreibung“ und „Anforderungen“ formatieren Sie im Editor (siehe 1.4), z. B. mit Zwischenüberschriften und Aufzählungen. Das Portal zeigt die Formatierung genauso an.
 - **Duplizieren** legt eine Kopie als Entwurf an, z. B. für eine ähnliche Stelle an einem anderen Standort.
 
 ### 3.2 Status und Veröffentlichung
@@ -124,7 +148,7 @@ Ab Version 0.3.0 ist die Detailansicht die Bewerberakte mit allen Bearbeitungssc
 
 1. Stelle wählen oder „Initiativbewerbung“ ankreuzen und die zuständige Organisationseinheit wählen.
 2. Herkunft (E-Mail, Post, persönliche Übergabe, Personalvermittlung, externes Jobportal, Sonstige; optional mit Erläuterung) und Eingangsdatum angeben. Das Eingangsdatum ist mit dem aktuellen Zeitpunkt vorbelegt und darf nicht in der Zukunft liegen.
-3. Persönliche Angaben erfassen. Die E-Mail-Adresse ist optional.
+3. Persönliche Angaben erfassen. Die E-Mail-Adresse ist optional. Ein Anschreiben oder die Nachricht aus der E-Mail können Sie unter „Anschreiben / persönliche Nachricht“ einfügen; Absätze und Aufzählungen bleiben dabei erhalten (Editor, siehe 1.4).
 4. Unterlagen hochladen (gescannt oder aus der E-Mail gespeichert).
 5. Bestätigen, dass die Datenschutzhinweise ausgehändigt bzw. übermittelt wurden.
 6. Optional „Eingangsbestätigung senden“ (nur mit E-Mail-Adresse).
