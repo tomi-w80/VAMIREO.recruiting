@@ -135,6 +135,7 @@ def lock_application(db: Session, principal: Principal, permission: str, applica
         select(Application)
         .where(Application.id == application_id, application_condition(principal, permission))
         .with_for_update()
+        .execution_options(populate_existing=True)
     ).scalar_one_or_none()
     if app is None:
         # Ohne Leserecht ist die Bewerbung nicht existent (404); mit Leserecht fehlt nur das Handlungsrecht.
@@ -770,7 +771,10 @@ def complete_pending(db: Session, msg: EmailMessage) -> None:
     if not msg.linked_transition or not msg.application_id:
         return
     app = db.execute(
-        select(Application).where(Application.id == msg.application_id).with_for_update()
+        select(Application)
+        .where(Application.id == msg.application_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     ).scalar_one_or_none()
     if app is None:
         return
@@ -805,7 +809,10 @@ def pending_failed(db: Session, msg: EmailMessage) -> None:
     if not msg.application_id:
         return
     app = db.execute(
-        select(Application).where(Application.id == msg.application_id).with_for_update()
+        select(Application)
+        .where(Application.id == msg.application_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     ).scalar_one_or_none()
     if app is not None and app.pending_transition and app.pending_transition.get("message_id") == str(msg.id):
         app.pending_transition = {**app.pending_transition, "failed": True}
