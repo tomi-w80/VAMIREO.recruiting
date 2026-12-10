@@ -116,6 +116,12 @@ class Application(Base):
     due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Berechnetes Löschdatum (DS-01, seit 0.5.0): gesetzt beim Abschluss nach der Aufbewahrungsregel
+    retention_until: Mapped[date | None] = mapped_column(Date, index=True)
+    retention_rule: Mapped[str | None] = mapped_column(String(20))
+    # Einschränkung der Verarbeitung (DS-02, Art. 18 DSGVO): keine Bearbeitung außer Aufhebung
+    restricted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    restriction_reason: Mapped[str | None] = mapped_column(String(1000))
     # Versandgekoppelter Übergang, der auf die SMTP-Übergabe wartet (WORKFLOW_STATUSMATRIX §3)
     pending_transition: Mapped[dict | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = created_at()

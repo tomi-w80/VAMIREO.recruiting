@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { portalApi, type Company } from "./api";
+import { ConsentPage } from "./ConsentPage";
 import { LegalPage } from "./LegalPage";
 import { ApplyPage } from "./ApplyPage";
 import { JobListPage } from "./JobListPage";
@@ -49,6 +50,7 @@ export function PortalApp() {
           <Route path="initiativbewerbung" element={<ApplyPage initiative />} />
           <Route path="impressum" element={<LegalPage kind="impressum" />} />
           <Route path="datenschutz" element={<LegalPage kind="datenschutz" />} />
+          <Route path="einwilligung/:token" element={<ConsentPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

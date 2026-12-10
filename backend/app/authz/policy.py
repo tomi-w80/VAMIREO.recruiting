@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.authz.principal import Principal
 from app.core.errors import not_found
-from app.models import Application, Assignment, JobPosting, OrgUnit
+from app.models import Application, ApprovalRequest, Assignment, JobPosting, OrgUnit
 
 _INACTIVE_ASSIGNMENT_STATES = ("entzogen", "beendet")
 
@@ -23,6 +23,7 @@ def _org_subtree(path: str):  # noqa: ANN202
 def application_condition(principal: Principal, permission: str) -> ColumnElement[bool]:
     conditions: list[ColumnElement[bool]] = []
     assigned = False
+    participation_roles: set[uuid.UUID] = set()
     for grant in principal.grants_for(permission):
         if grant.scope_type == "global":
             return true()
@@ -30,7 +31,19 @@ def application_condition(principal: Principal, permission: str) -> ColumnElemen
             conditions.append(Application.owning_org_unit_id.in_(_org_subtree(grant.org_unit_path)))
         elif grant.scope_type == "assigned":
             assigned = True
-        # "participation" wird mit den Beteiligungsprozessen in Phase 5 umgesetzt und gewährt bis dahin nichts.
+        elif grant.scope_type == "participation":
+            participation_roles.add(grant.role_id)
+    if participation_roles:
+        # Beteiligung (BET-01): nur solange eine offene Anfrage an eine Rolle der Person besteht.
+        conditions.append(
+            exists(
+                select(ApprovalRequest.id).where(
+                    ApprovalRequest.application_id == Application.id,
+                    ApprovalRequest.status == "offen",
+                    ApprovalRequest.approver_role_id.in_(participation_roles),
+                )
+            )
+        )
     if assigned:
         users = {principal.user.id, *principal.deputized_user_ids}
         units = principal.member_unit_ids | principal.deputized_member_unit_ids

@@ -3,6 +3,7 @@
 - Datenschutzhinweise als deutlich gekennzeichneter Entwurf (OE-09)
 - E-Mail-Vorlagen für Bewerbungseingang und Bewerbungsworkflow (editierbar)
 - Leere, deaktivierte SMTP-Konfiguration
+- Entwurf der Pool-Einwilligung und Standard-Aufbewahrungsfristen (seit 0.5.0, OE-08)
 """
 
 from sqlalchemy import Connection, text
@@ -35,6 +36,33 @@ zuständigen Fachbereiche. Eine automatisierte Bewertung oder Entscheidung finde
 Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Widerspruch und Beschwerde bei
 einer Aufsichtsbehörde.
 """
+
+POOL_CONSENT_DRAFT = """ENTWURF – NICHT FREIGEGEBEN
+
+Dieser Text ist ein technischer Entwurf. Er ersetzt nicht die vom Auftraggeber und der/dem
+Datenschutzbeauftragten freizugebende Einwilligungserklärung (offene Entscheidung OE-09).
+
+Einwilligung in die Aufnahme in den Bewerberpool
+
+Ich bin damit einverstanden, dass meine Bewerbungsdaten und -unterlagen über das abgeschlossene
+Bewerbungsverfahren hinaus gespeichert werden, damit ich bei künftigen passenden Stellen
+berücksichtigt und angesprochen werden kann.
+
+Die Einwilligung ist freiwillig. Eine Ablehnung hat keine Nachteile. Die Einwilligung gilt für die
+angegebene Dauer und kann jederzeit ohne Angabe von Gründen mit Wirkung für die Zukunft widerrufen
+werden – über den Link in der E-Mail oder formlos gegenüber der Personalabteilung. Nach Widerruf
+oder Ablauf werden die Daten gelöscht, soweit keine andere Rechtsgrundlage besteht.
+
+[Vom Auftraggeber zu ergänzen: Verantwortliche Stelle, Rechtsgrundlage, Empfänger]
+"""
+
+RETENTION_DEFAULTS = (
+    ("abgelehnt", 6, "Sechs Monate nach der Absage (vom Auftraggeber am 10.12.2026 bestätigt)"),
+    ("zurueckgezogen", 6, "Sechs Monate nach dem Rückzug"),
+    ("abgeschlossen", 6, "Sechs Monate nach dem administrativen Abschluss"),
+    ("eingestellt", 3, "Drei Monate nach dem Eintritt (Übergabe in die Personalakte außerhalb des Systems)"),
+    ("pool", 12, "Gültigkeit einer Einwilligung in den Bewerberpool"),
+)
 
 TEMPLATES = (
     (
@@ -258,6 +286,36 @@ TEMPLATES = (
         "Diese Nachricht enthält bewusst keine Bewerberdaten und keine Unterlagen.\n",
         ["bewerbungsnummer", "termin"],
     ),
+    (
+        "pool_einwilligung",
+        "Bitte um Einwilligung in den Bewerberpool",
+        "extern",
+        "Ihre Bewerbung {{bewerbungsnummer}}: Aufnahme in unseren Bewerberpool",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "vielen Dank für Ihr Interesse an einer Mitarbeit in unserem Unternehmen. Gern würden wir Sie bei "
+        "künftigen passenden Stellen berücksichtigen. Dafür benötigen wir Ihre freiwillige Einwilligung, Ihre "
+        "Bewerbung in unserem Bewerberpool zu speichern.\n\n"
+        "Über den folgenden persönlichen Link können Sie die Einwilligungserklärung lesen und zustimmen oder "
+        "ablehnen:\n{{einwilligungslink}}\n\n"
+        "Der Link ist bis {{gueltig_bis}} gültig. Wenn Sie nichts unternehmen, wird Ihre Bewerbung nach Ablauf "
+        "der Aufbewahrungsfrist gelöscht. Eine erteilte Einwilligung können Sie über denselben Link jederzeit "
+        "widerrufen.\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["einwilligungslink", "gueltig_bis"],
+    ),
+    (
+        "beteiligung_anfrage",
+        "Beteiligungs- bzw. Freigabeanfrage (intern)",
+        "intern",
+        "Freigabe erbeten: {{freigabe}} zu {{bewerbungsnummer}}",
+        "Guten Tag,\n\n"
+        "zur Bewerbung {{bewerbungsnummer}} ({{stellenbezeichnung}}) wird Ihre Beteiligung bzw. Freigabe "
+        "erbeten: {{freigabe}}.\n\n"
+        "{{link}}\n\n"
+        "Diese Nachricht enthält bewusst keine Bewerberdaten und keine Unterlagen.\n",
+        ["bewerbungsnummer", "link"],
+    ),
 )
 
 
@@ -265,6 +323,7 @@ def ensure_defaults(conn: Connection) -> None:
     for scope, title in (
         ("portal", "Datenschutzhinweise für Bewerberinnen und Bewerber"),
         ("manual", "Datenschutzhinweise bei manuell erfassten Bewerbungen"),
+        ("pool_consent", "Einwilligung in die Aufnahme in den Bewerberpool"),
     ):
         conn.execute(
             text(
@@ -273,8 +332,22 @@ def ensure_defaults(conn: Connection) -> None:
                 "SELECT :i, CAST(:s AS varchar), 1, :t, :x, 'text', true, now() "
                 "WHERE NOT EXISTS (SELECT 1 FROM privacy_notices WHERE scope = CAST(:s AS varchar))"
             ),
-            {"i": uuid7(), "s": scope, "t": title, "x": PRIVACY_DRAFT},
+            {
+                "i": uuid7(),
+                "s": scope,
+                "t": title,
+                "x": POOL_CONSENT_DRAFT if scope == "pool_consent" else PRIVACY_DRAFT,
+            },
         )
+    if conn.dialect.has_table(conn, "retention_rules"):
+        for closure_type, months, description in RETENTION_DEFAULTS:
+            conn.execute(
+                text(
+                    "INSERT INTO retention_rules (closure_type, months, description, version) "
+                    "VALUES (:c, :m, :d, 1) ON CONFLICT (closure_type) DO NOTHING"
+                ),
+                {"c": closure_type, "m": months, "d": description},
+            )
     for key, name, audience, subject, body, required in TEMPLATES:
         conn.execute(
             text(

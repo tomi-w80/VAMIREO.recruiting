@@ -267,6 +267,9 @@ class DuplicateHint(BaseModel):
 
 class WorkflowOut(BaseModel):
     transitions: list[TransitionOption]
+    # Einschränkung der Verarbeitung (DS-02) und Löschdatum (DS-01), seit 0.5.0
+    restricted: bool = False
+    retention_until: date | None = None
     pending_transition: dict[str, Any] | None
     responsible_hr: PersonRef | None
     assignments: list[AssignmentOut]
@@ -408,7 +411,10 @@ def _workflow(db: Session, principal: Principal, app: Application) -> WorkflowOu
     ]
     pending = app.pending_transition
     settings = get_system_settings(db)
+    restricted = app.restricted_at is not None
     return WorkflowOut(
+        restricted=restricted,
+        retention_until=app.retention_until,
         transitions=[
             TransitionOption(
                 key=t.key, label=t.label, targets=list(t.targets), kind=t.kind, coupled=t.coupled, needs=list(t.needs)
@@ -426,10 +432,10 @@ def _workflow(db: Session, principal: Principal, app: Application) -> WorkflowOu
         duplicates=_duplicates(db, principal, app) if can("application.read") else None,
         can_edit=can("application.edit") and app.status not in CLOSED_STATUSES,
         can_assign=can("application.assign"),
-        can_write_notes=can("application.notes.write"),
-        can_write_hr_notes=can("application.notes.write") and is_hr,
-        can_rate=can("application.ratings.write"),
-        can_upload=can("application.documents.upload") and app.status not in CLOSED_STATUSES,
+        can_write_notes=can("application.notes.write") and not restricted,
+        can_write_hr_notes=can("application.notes.write") and is_hr and not restricted,
+        can_rate=can("application.ratings.write") and not restricted,
+        can_upload=can("application.documents.upload") and app.status not in CLOSED_STATUSES and not restricted,
         can_decide=bool(own_ids) and can("application.decide") and app.status in ("im_fachbereich", "zurueckgestellt"),
         can_send_direct=bool(own_ids) and can("application.send_direct"),
         can_cancel_pending=bool(pending)
@@ -701,6 +707,7 @@ def requeue(
     db: Session = Depends(get_db),
 ) -> MessageOut:
     app = get_application(db, principal, "application.communication.send", application_id)
+    engine.ensure_not_restricted(app)
     msg = db.execute(
         select(EmailMessage).where(EmailMessage.id == message_id, EmailMessage.application_id == app.id)
     ).scalar_one_or_none()

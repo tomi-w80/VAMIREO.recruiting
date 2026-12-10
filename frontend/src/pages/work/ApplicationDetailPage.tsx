@@ -19,6 +19,7 @@ import {
   RatingsPanel,
   UploadForm,
 } from "./workflow/panels";
+import { ApprovalsPanel, DataProtectionPanel, PoolPanel } from "./privacy/PrivacyPanels";
 
 const scan = (s: string) => SCAN_STATUS[s] ?? { label: s, kind: "" };
 
@@ -76,6 +77,12 @@ export function ApplicationDetailPage() {
         )}
       </div>
       <PendingBanner a={a} refresh={refresh} />
+      {w.restricted && (
+        <Alert kind="warn">
+          Die Verarbeitung dieser Bewerbung ist eingeschränkt. Statuswechsel, Notizen, Bewertungen und Versand
+          sind bis zur Aufhebung gesperrt (Abschnitt „Datenschutz und Löschung“).
+        </Alert>
+      )}
       {w.duplicates && (
         <Alert kind="info">
           Möglicher Doppeleingang: {w.duplicates.count} weitere Bewerbung(en) mit gleicher E-Mail-Adresse (
@@ -161,6 +168,7 @@ export function ApplicationDetailPage() {
           </dl>
         </section>
       </div>
+      <ApprovalsPanel id={a.id} onChanged={refresh} />
       <AssignmentsPanel a={a} refresh={refresh} />
       <InterviewsPanel a={a} refresh={refresh} />
       <FollowUpsPanel a={a} />
@@ -235,6 +243,8 @@ export function ApplicationDetailPage() {
       <MessagesPanel a={a} refresh={refresh} />
       <NotesPanel a={a} refresh={refresh} />
       <RatingsPanel key={`r${a.version}`} a={a} refresh={refresh} />
+      <PoolPanel id={a.id} onChanged={refresh} />
+      <DataProtectionPanel id={a.id} onChanged={refresh} />
       <section className="card" aria-labelledby="verlauf">
         <h2 id="verlauf">Statusverlauf</h2>
         <ol>

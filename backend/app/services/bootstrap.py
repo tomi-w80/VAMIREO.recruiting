@@ -23,6 +23,9 @@ def grant_runtime_privileges(conn: Connection, role: str) -> None:
     conn.execute(text(f"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {q}"))
     # Audit-Log: nur Einfügen und Lesen (SI-02); Alembic-Versionstabelle nur lesen.
     conn.execute(text(f"REVOKE UPDATE, DELETE, TRUNCATE ON audit_log FROM {q}"))
+    # Löschnachweis (DS-01): ebenfalls nur Einfügen und Lesen
+    if inspect(conn).has_table("deletion_log"):
+        conn.execute(text(f"REVOKE UPDATE, DELETE, TRUNCATE ON deletion_log FROM {q}"))
     conn.execute(text(f"REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON alembic_version FROM {q}"))
 
 

@@ -2,8 +2,8 @@
 
 Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: eine eigenständige, selbst gehostete Docker-Webanwendung. Sie bildet den Bewerbungsprozess von der Stellenausschreibung bis zur Einstellung, Ablehnung oder sonstigen Beendigung digital ab.
 
-> **Version 0.3.1 – Phase 3 (Bewerbungsworkflow), Korrekturversion 1.**
-> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2) sowie die interne Bearbeitung: Bewerberakte, Prüfung, Weiterleitung an Fachbereiche, Entscheidungen, Freigabe mit versandgekoppeltem Status, Wiedervorlagen, Fristen und Eskalationen, Kennzahlen, Tafel und Kalender (Phase 3) – im Design der VAMIREO-Anwendungen. Version 0.3.1 ergänzt Software-Info und Handbuch in „sys“, einen Editor für formatierte Texte sowie Impressum, Datenschutzseite und Firmenkopf im Karriereportal. Gesprächstermine, Zusage und Einstellung folgen mit Phase 4.
+> **Version 0.5.0 – Phase 5 (Weitere Funktionen).**
+> Umgesetzt sind lokale und LDAP/AD-Anmeldung, Zwei-Faktor-Anmeldung, interne Rollen und Rechte, Organisationsstruktur, Administration und Audit-Protokoll (Phase 1) sowie Stellenverwaltung, öffentliches Bewerberportal, Uploads mit Virenprüfung, Eingangsbestätigung per E-Mail, manuelle Erfassung, Aufgaben und Benachrichtigungen (Phase 2) sowie die interne Bearbeitung: Bewerberakte, Prüfung, Weiterleitung an Fachbereiche, Entscheidungen, Freigabe mit versandgekoppeltem Status, Wiedervorlagen, Fristen und Eskalationen, Kennzahlen, Tafel und Kalender (Phase 3) – im Design der VAMIREO-Anwendungen. Version 0.3.1 ergänzt Software-Info und Handbuch in „sys“, einen Editor für formatierte Texte sowie Impressum, Datenschutzseite und Firmenkopf im Karriereportal. Phase 4 (0.4.0) brachte Vorstellungsgespräche mit Kalenderdatei, Zusage, Einstellung und den Kommunikationsverlauf; Phase 5 (0.5.0) Bewerberpool mit Einwilligung, Auswertungen, Beteiligung und Freigaben, das Löschkonzept mit täglicher Löschroutine und die Betroffenenrechte. Als Nächstes folgt Phase 6 (Qualitätssicherung und Abnahme).
 > Die Anwendung ist **nicht produktionsbereit** und darf erst nach erfolgreicher Abnahme und Freigabe durch den Auftraggeber produktiv eingesetzt werden.
 
 ## Dokumentation
@@ -20,11 +20,12 @@ Digitales Bewerbermanagement für die Lebenshilfe Harzkreis-Quedlinburg gGmbH: e
 | [Offene Entscheidungen](docs/OFFENE_ENTSCHEIDUNGEN.md) | Vor der Produktivfreigabe zu klärende Punkte |
 | [Installation](docs/INSTALLATION.md) | Voraussetzungen, Secrets, Start, erster Administrator, Reverse-Proxy |
 | [Administration](docs/ADMINISTRATION.md) | Benutzer, Rollen, Organisation, LDAP/AD, E-Mail, Vorlagen, Formular, Datenschutzhinweise, Einstellungen, Audit |
-| [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md) | Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung |
+| [Benutzerhandbuch](docs/BENUTZERHANDBUCH.md) | Bewerberportal, Stellen, Bewerbungseingang, Bearbeitung, Gespräche, Pool, Auswertungen, Löschung |
+| [Datenschutz](docs/DATENSCHUTZ.md) | Datenkategorien, Zugriff, Aufbewahrung und Löschung, Betroffenenrechte (Entwurf) |
 | [Testplan](docs/TESTPLAN.md) / [Testreport](docs/TESTREPORT.md) | Teststrategie, Zuordnung der Abnahmetests, Ergebnisse |
 | [Changelog](CHANGELOG.md) | Änderungen je Version |
 
-Datenschutz-, Sicherheits-, Backup- und Update-Dokumentation entstehen mit den weiteren Phasen (siehe Entwicklungsplan).
+Sicherheits-, Backup- und Update-Dokumentation entstehen mit Phase 6 (siehe Entwicklungsplan).
 
 ## Technologie-Stack
 

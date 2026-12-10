@@ -19,6 +19,8 @@ const PATHS = {
   menu: "M4 6h16M4 12h16M4 18h16",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01",
   theme: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  stats: "M4 20V10M10 20V4M16 20v-7M2 20h20",
+  shield: "M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM9 12l2 2 4-4",
 } as const;
 
 export type IconName = keyof typeof PATHS;

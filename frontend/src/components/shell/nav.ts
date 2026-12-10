@@ -37,6 +37,7 @@ export const WORK_NAV: NavEntry[] = [
       { to: "/bewerbungen?view=tafel", label: "Tafel", perm: "application.list_summary" },
       { to: "/kalender", label: "Kalender", perm: "application.list_summary" },
       { to: "/bewerbungen/erfassen", label: "Bewerbung erfassen", perm: "application.create_manual" },
+      { to: "/pool", label: "Bewerberpool", perm: "pool.read" },
     ],
   },
   {
@@ -53,6 +54,8 @@ export const WORK_NAV: NavEntry[] = [
       { to: "/stellen/neu", label: "Neue Stelle", perm: "job.manage" },
     ],
   },
+  { to: "/auswertungen", label: "Auswertungen", icon: "stats", perm: "stats.read" },
+  { to: "/loeschuebersicht", label: "Löschübersicht", icon: "shield", perm: "retention.read" },
 ];
 
 /** Systembereich „sys“: Verwaltung und Konfiguration (keine fachlichen Rechte, CLAUDE.md Regel 5). */
@@ -82,6 +85,15 @@ export const SYS_NAV: NavGroup[] = [
       { to: "/admin/datenschutz", label: "Datenschutz und Impressum", perm: "config.privacy_notices.manage" },
       { to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" },
       { to: "/admin/fristen", label: "Fristen und Eskalation", perm: "config.escalation.manage" },
+    ],
+  },
+  {
+    id: "datenschutz",
+    label: "Datenschutz",
+    icon: "shield",
+    items: [
+      { to: "/admin/aufbewahrung", label: "Aufbewahrung und Löschung", perm: "config.retention.manage" },
+      { to: "/admin/beteiligung", label: "Beteiligung und Freigaben", perm: "config.approvals.manage" },
     ],
   },
   {

@@ -193,6 +193,8 @@ export interface SystemSettings {
   link_erp_url: string;
   link_project_url: string;
   release_mail_enabled: boolean;
+  stats_min_group_size: number;
+  audit_retention_months: number;
   logo_custom: boolean;
   /** Zuletzt per E-Mail gemeldete Version (nur lesend). */
   release_notification: { version: string; notified_at: string; recipients: number } | null;
@@ -431,6 +433,8 @@ export interface TransitionOption {
   needs: string[];
 }
 export interface Workflow {
+  restricted: boolean;
+  retention_until: string | null;
   transitions: TransitionOption[];
   pending_transition: {
     key: string;
@@ -532,4 +536,140 @@ export interface AppNotification {
   application_id: string | null;
   read_at: string | null;
   created_at: string;
+}
+
+// --------------------------------------------------------------------------- Phase 5: Datenschutz, Pool, Beteiligung
+
+export interface LegalHold {
+  id: string;
+  reason: string | null;
+  review_at: string;
+  created_at: string;
+  created_by_name: string | null;
+}
+export interface ConsentInfo {
+  id: string;
+  state: string;
+  channel: string | null;
+  channel_label: string | null;
+  requested_at: string | null;
+  request_expires_at: string | null;
+  granted_at: string | null;
+  valid_until: string | null;
+  withdrawn_at: string | null;
+  declined_at: string | null;
+  expired_at: string | null;
+  notice_version: number | null;
+}
+export interface PoolEntryInfo {
+  id: string;
+  tags: string[];
+  remark: string | null;
+  added_at: string;
+  added_by_name: string | null;
+  matches: { job_posting_id: string; job_title: string; matched_at: string }[];
+}
+export interface ApprovalInfo {
+  id: string;
+  rule_name: string;
+  required: boolean;
+  status: string;
+  role_name: string | null;
+  requested_at: string;
+  decided_at: string | null;
+  decided_by_name: string | null;
+  comment: string | null;
+  can_decide: boolean;
+}
+export interface PrivacyInfo {
+  number: string;
+  status: string;
+  status_label: string;
+  closed: boolean;
+  retention_until: string | null;
+  retention_rule: string | null;
+  retention_rule_label: string | null;
+  blockers: string[];
+  holds: LegalHold[];
+  restricted_at: string | null;
+  restriction_reason: string | null;
+  consents: ConsentInfo[];
+  pool_entry: PoolEntryInfo | null;
+  pool_possible: boolean;
+  approvals: ApprovalInfo[];
+  can: { manage_holds: boolean; restrict: boolean; delete: boolean; export: boolean; pool_manage: boolean };
+}
+export interface PoolItem {
+  application_id: string;
+  number: string;
+  name: string;
+  job_title: string | null;
+  tags: string[];
+  remark: string | null;
+  added_at: string;
+  valid_until: string | null;
+  matches: number;
+}
+export interface StatsCell {
+  label: string;
+  count: number | null;
+}
+export interface StatsData {
+  k: number;
+  generated_at: string;
+  totals: StatsCell[];
+  averages: { label: string; value: number | null; cases: number | null }[];
+  by_month: StatsCell[];
+  by_job: StatsCell[];
+  by_facility: StatsCell[];
+  by_unit: StatsCell[];
+  by_source: StatsCell[];
+  by_status: StatsCell[];
+  includes_deleted: number | null;
+}
+export interface RetentionRule {
+  closure_type: string;
+  label: string;
+  months: number;
+  description: string;
+  updated_at: string;
+  version: number;
+}
+export interface UpcomingDeletion {
+  application_id: string;
+  number: string;
+  status_label: string;
+  retention_until: string;
+  retention_rule_label: string | null;
+  blockers: string[];
+  restricted: boolean;
+}
+export interface DeletionLogEntry {
+  id: string;
+  application_number: string;
+  deleted_at: string;
+  kind: string;
+  rule: string;
+  rule_label: string | null;
+  executed_by_name: string | null;
+  items: Record<string, number>;
+}
+export interface ApprovalRuleItem {
+  id: string;
+  name: string;
+  trigger_transition: string;
+  approver_role_id: string;
+  approver_role_name: string;
+  org_unit_id: string | null;
+  org_unit_name: string | null;
+  required: boolean;
+  active: boolean;
+  description: string;
+  version: number;
+  open_requests: number;
+}
+export interface ApprovalRulesData {
+  rules: ApprovalRuleItem[];
+  roles: { id: string; name: string }[];
+  units: { id: string; name: string; type: string }[];
 }

@@ -71,6 +71,14 @@ export interface Uploaded {
   size_bytes: number;
   category: string;
 }
+export interface ConsentView {
+  state: "angefordert" | "erteilt" | "abgelehnt" | "widerrufen" | "abgelaufen";
+  company: string | null;
+  job_title: string | null;
+  valid_months: number;
+  valid_until: string | null;
+  notice: LegalText;
+}
 export interface PublicBranding {
   product_name: string;
   primary_color: string;
@@ -99,5 +107,9 @@ export const portalApi = {
   },
   discard: (token: string, submissionKey: string) =>
     request<null>("POST", `${PORTAL}/uploads/discard`, { token, submission_key: submissionKey }),
+  consent: (token: string) =>
+    request<ConsentView>("GET", `/api/public/v1/pool-consent/${encodeURIComponent(token)}`),
+  consentAction: (token: string, action: "grant" | "decline" | "withdraw") =>
+    request<ConsentView>("POST", `/api/public/v1/pool-consent/${encodeURIComponent(token)}/${action}`),
   submit: (body: unknown) => request<{ number: string }>("POST", `${PORTAL}/applications`, body),
 };

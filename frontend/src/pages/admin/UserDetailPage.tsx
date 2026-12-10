@@ -372,8 +372,11 @@ function AssignRoleDialog(props: { open: boolean; onClose: () => void; userId: s
           label="Geltungsbereich"
           value={form.scope_type}
           onChange={(v) => setForm({ ...form, scope_type: v })}
-          hint="Systemrechte (Administration) gelten unabhängig vom Geltungsbereich."
-          options={["org_unit", "assigned", "global"].map((s) => ({ value: s, label: SCOPE_LABELS[s] ?? s }))}
+          hint="Systemrechte (Administration) gelten unabhängig vom Geltungsbereich. „Beteiligung“: Zugriff nur, solange eine Beteiligungsanfrage an diese Rolle offen ist."
+          options={["org_unit", "assigned", "participation", "global"].map((s) => ({
+            value: s,
+            label: SCOPE_LABELS[s] ?? s,
+          }))}
         />
         {form.scope_type === "org_unit" && (
           <SelectField

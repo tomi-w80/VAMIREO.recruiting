@@ -264,6 +264,7 @@ def documents_dir(tmp_path, monkeypatch):  # noqa: ANN001, ANN201
 
     target = tmp_path / "documents"
     monkeypatch.setattr(get_settings(), "documents_dir", target)
+    monkeypatch.setattr(get_settings(), "deletion_journal_dir", tmp_path / "journal")
     return target
 
 

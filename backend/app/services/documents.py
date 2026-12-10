@@ -346,3 +346,34 @@ def discard_staged(db: Session, doc: ApplicationDocument) -> None:
         return
     _path("incoming", doc.storage_key).unlink(missing_ok=True)
     db.delete(doc)
+
+
+def remove_file(status: str, key: str) -> None:
+    """Entfernt die Datei eines gelöschten Dokuments aus allen Bereichen (DS-01)."""
+    for area in {_area(status), "incoming", "clean", "quarantine"}:
+        _path(area, key).unlink(missing_ok=True)
+
+
+def remove_orphans(db: Session, min_age_seconds: int = 3600) -> int:
+    """Bereinigung: Dateien ohne Dokumentdatensatz (z. B. nach abgebrochener Löschung) werden entfernt."""
+    removed = 0
+    now = utcnow().timestamp()
+    for area in ("incoming", "clean", "quarantine"):
+        base = _root() / area
+        if not base.is_dir():
+            continue
+        files = [f for f in base.glob("*/*") if f.is_file() and now - f.stat().st_mtime > min_age_seconds]
+        for start in range(0, len(files), 500):
+            chunk = files[start : start + 500]
+            known = set(
+                db.execute(
+                    select(ApplicationDocument.storage_key).where(
+                        ApplicationDocument.storage_key.in_([f.name for f in chunk])
+                    )
+                ).scalars()
+            )
+            for f in chunk:
+                if f.name not in known:
+                    f.unlink(missing_ok=True)
+                    removed += 1
+    return removed

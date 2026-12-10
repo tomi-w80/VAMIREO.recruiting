@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Aktueller Projektstatus | **Phase 4 – Kommunikation: umgesetzt als Version 0.4.0** (Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf, Vorlagenvorschau, E-Mail bei neuer Zuständigkeit). Phase 1 als 0.1.0, Phase 2 als 0.2.0, Phase 3 als 0.3.0 mit Korrekturversion 0.3.1. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail-Nachweise als Simulation; die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (10.12.2026); weitere reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 5 – Weitere Funktionen. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 5 – Weitere Funktionen: umgesetzt als Version 0.5.0** (Bewerberpool mit Einwilligung per Link, Auswertungen mit Kleingruppenschutz, Beteiligung und Freigaben, Löschkonzept mit täglicher Löschroutine, Löschsperren und Löschjournal, Betroffenenrechte, Audit-Filter und -Export). Phase 1 als 0.1.0, Phase 2 als 0.2.0, Phase 3 als 0.3.0 mit Korrekturversion 0.3.1, Phase 4 als 0.4.0. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail-Nachweise als Simulation; die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (10.12.2026); weitere reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 6 – Qualitätssicherung und Abnahme. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -60,7 +60,7 @@ flowchart LR
 | P1-10 | LDAP-Konfiguration: Admin-API und -Oberfläche, TLS-Pflicht, CA-Verwaltung, Tests (Verbindung, Benutzer, Gruppe), Wirksamkeit ohne Neustart | AUTH-01 §5.1 | umgesetzt |
 | P1-11 | LDAP-Anmeldung: Suche, Kontostatus, Bind, Gruppenprüfung, Provisionierung ohne Rechte, Attributsync ohne Überschreiben interner Daten | AUTH-01 §5.2–5.3 | umgesetzt |
 | P1-12 | LDAP-Revalidierung: Job + synchrone Prüfung, Widerruf/Suspendierung | AUTH-01 §5.3 | umgesetzt |
-| P1-13 | Berechtigungskatalog, Standardrollen, individuelle Rollen, Rollenzuweisung mit Scope, Stellvertretungen, Policy-Engine | AUTH-02 | umgesetzt (Geltungsbereich „Beteiligung“ ab Phase 5) |
+| P1-13 | Berechtigungskatalog, Standardrollen, individuelle Rollen, Rollenzuweisung mit Scope, Stellvertretungen, Policy-Engine | AUTH-02 | umgesetzt (Geltungsbereich „Beteiligung“ seit 0.5.0) |
 | P1-14 | Benutzerverwaltung: Freischaltung, interne Deaktivierung, Rollen- und Org-Zuordnung, Schutzregeln (keine Selbstvergabe) | AUTH-02 | umgesetzt |
 | P1-15 | Organisationsstruktur: Baum, Mitglieder, Funktionen, Eskalationsziel, Hinweis auf fehlende Zuständige | ORG-01 | umgesetzt |
 | P1-16 | Minimales Bewerbungsmodell (Tabelle, geschützter Lese-Endpunkt, fiktive Seed-Daten) als Prüfobjekt für AT-42/AT-60. Wird in Phase 2 ausgebaut | AUTH-02 | umgesetzt |
@@ -126,7 +126,7 @@ flowchart LR
 | P4-01 | Vollständige Vorlagenverwaltung (alle Vorlagen aus §17.2), Platzhalter-Allowlist, Erkennung nicht auflösbarer Pflichtplatzhalter, Vorschau und Bearbeitung vor Versand | EM-01 | umgesetzt (Vorlagen Terminverschiebung, Terminabsage, Zusage, interne Zuweisung, interner Termin; Vorschau mit fiktiven Beispieldaten) |
 | P4-02 | Vorstellungsgespräche: Termine, Teilnehmer, Videolink, Notizen, Ergebnis, Verschiebung/Absage, ICS | VG-01 | umgesetzt (ICS mit stabiler UID und SEQUENCE; interne Teilnehmende mit eigener ICS ohne Bewerbernamen) |
 | P4-03 | Kommunikationshistorie mit Versandstatus, manueller Neuversand | EM-01 | umgesetzt (Text, Auslöser, erneutes Senden als Kopie, Einzelnachricht Zwischenbescheid) |
-| P4-04 | Zusage, Einstellung, Abschlussentscheidung | WF-06 | umgesetzt (T17–T22; Freigaberegeln BET-01 für T21 folgen mit Phase 5) |
+| P4-04 | Zusage, Einstellung, Abschlussentscheidung | WF-06 | umgesetzt (T17–T22; Freigaberegeln BET-01 für T21 seit 0.5.0) |
 | P4-05 | Dokumentation | §32 | umgesetzt (Benutzer- und Administrationshandbuch, Statusmatrix) |
 | P4-06 | **Wunsch des Auftraggebers (10.12.2026):** E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird. Stand 0.3.1: Bei der Weiterleitung an Fachbereiche geht bereits eine E-Mail an die zugewiesenen Personen (Vorlage „Interne Weiterleitung“, nur bei gesetzter Basisadresse); es fehlen die Übernahme der Zuständigkeit in der Personalabteilung durch eine andere Person und ein Hinweis in sys, wenn die Basisadresse fehlt und deshalb keine Mail versendet wird | WF-03, EM-01 | umgesetzt (Hinweis und E-Mail „Interne Zuweisung“ bei neuer Zuständigkeit; Warnung unter sys → Einstellungen) |
 
@@ -134,17 +134,17 @@ flowchart LR
 
 ## 8. Phase 5 – Weitere Funktionen
 
-| ID | Aufgabe | Anforderungen |
-|---|---|---|
-| P5-01 | Bewerberpool: Einwilligung per Token-Link, Textversion, Gültigkeit, Suche, Stellenzuordnung, Widerruf, Ablauf | BP-01 |
-| P5-02 | Statistiken: Kennzahlen, Filter, Diagramme, CSV/Excel-Export, anonymisierte Fakten, Kleingruppenschutz | ST-02 |
-| P5-03 | Beteiligungs- und Freigabeprozesse (Regeln, Anfragen, eingeschränkter Zugriff) | BET-01 |
-| P5-04 | Löschkonzept: Regeln, tägliche Löschroutine, Löschsperren, Löschjournal, Statistikanonymisierung | DS-01 |
-| P5-05 | Betroffenenrechte: Auskunft/Export, Berichtigung, Löschung, Einschränkung, Widerruf | DS-02 |
-| P5-06 | Audit-Ansicht, Protokollaufbewahrung | SI-02 |
-| P5-07 | Dokumentation: `DATENSCHUTZ.md` | §32 |
+| ID | Aufgabe | Anforderungen | Status |
+|---|---|---|---|
+| P5-01 | Bewerberpool: Einwilligung per Token-Link, Textversion, Gültigkeit, Suche, Stellenzuordnung, Widerruf, Ablauf | BP-01 | umgesetzt (Link 30 Tage, Einwilligung 12 Monate, Einwilligungstext als Entwurf: OE-46) |
+| P5-02 | Statistiken: Kennzahlen, Filter, Diagramme, CSV/Excel-Export, anonymisierte Fakten, Kleingruppenschutz | ST-02 | umgesetzt (k = 5, OE-26) |
+| P5-03 | Beteiligungs- und Freigabeprozesse (Regeln, Anfragen, eingeschränkter Zugriff) | BET-01 | umgesetzt (generische Regeln; welche Gremien wann: OE-10, OE-47) |
+| P5-04 | Löschkonzept: Regeln, tägliche Löschroutine, Löschsperren, Löschjournal, Statistikanonymisierung | DS-01 | umgesetzt (Absage 6 Monate vom Auftraggeber bestätigt; übrige Fristen Vorschlag OE-08; Backup-Integration Phase 6) |
+| P5-05 | Betroffenenrechte: Auskunft/Export, Berichtigung, Löschung, Einschränkung, Widerruf | DS-02 | umgesetzt (Umfang der Auskunft: OE-48) |
+| P5-06 | Audit-Ansicht, Protokollaufbewahrung | SI-02 | umgesetzt (Zeitraumfilter, CSV-Export, `purge-audit-log`: OE-49) |
+| P5-07 | Dokumentation: `DATENSCHUTZ.md` | §32 | umgesetzt (Entwurf zur Prüfung durch die Datenschutzbeauftragte) |
 
-**Abnahme Phase 5:** AT-21 bis AT-24, AT-29.
+**Abnahme Phase 5:** AT-21 bis AT-24, AT-29; dazu AT-17 vollständig (Löschdatum). Stand 0.5.0: AT-17, AT-21, AT-22, AT-23, AT-24 und AT-29 automatisiert bestanden (API-Tests, AT-21/AT-22 zusätzlich im Browser; E-Mails als Simulation). AT-31 ist für das Löschjournal automatisiert nachgewiesen; der vollständige Nachweis mit Backup und Restore folgt in Phase 6 (P6-04).
 
 ## 9. Phase 6 – Qualitätssicherung und Abnahme
 

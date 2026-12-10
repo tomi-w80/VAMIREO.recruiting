@@ -158,3 +158,16 @@ def require_any_system(*permissions: str) -> Callable[..., Principal]:
 
     dependency.__authz__ = f"system_any:{','.join(permissions)}"  # type: ignore[attr-defined]
     return dependency
+
+
+def require_any_object_permission(*permissions: str) -> Callable[..., Principal]:
+    """Mindestens eines der Objektrechte in einem Geltungsbereich; Objektprüfung zusätzlich über app.authz.policy."""
+    base = authenticated()
+
+    def dependency(principal: Principal = Depends(base)) -> Principal:
+        if not any(principal.holds(p) for p in permissions):
+            raise forbidden()
+        return principal
+
+    dependency.__authz__ = f"object_any:{','.join(permissions)}"  # type: ignore[attr-defined]
+    return dependency

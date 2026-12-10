@@ -2,20 +2,21 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phasen 1 bis 4) |
+| Version | 0.5.0 (Phasen 1 bis 5) |
 | Stand | 10.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit. Löschregeln folgen mit Phase 5. |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls. |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
 ## 0. Bereich „sys“
 
-Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungsumschalter oben in der Seitennavigation). Er ist in vier aufklappbare Gruppen gegliedert:
+Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungsumschalter oben in der Seitennavigation). Er ist in fünf aufklappbare Gruppen gegliedert:
 
 | Gruppe | Seiten |
 |---|---|
 | Benutzer und Rechte | Benutzer, Rollen und Rechte, Organisation, LDAP / Active Directory |
 | Bewerbungseingang | Formularfelder, Datenschutz und Impressum, E-Mail-Vorlagen, Fristen und Eskalation |
+| Datenschutz | Aufbewahrung und Löschung, Beteiligung und Freigaben (seit 0.5.0) |
 | System | Einstellungen, E-Mail-Versand, Feiertage, Audit-Protokoll, Systeminformationen |
 | Info | Software-Info, Handbuch |
 
@@ -73,7 +74,7 @@ Jede Rollenzuweisung hat einen Geltungsbereich:
 | Global | Alle Bewerbungen |
 | Organisationseinheit | Bewerbungen der gewählten Einheit und aller untergeordneten Einheiten |
 | Zugewiesen | Nur Bewerbungen, die der Person, ihrer Organisationseinheit oder einer vertretenen Person ausdrücklich zugewiesen sind |
-| Beteiligung | Wird mit den Beteiligungsprozessen in Phase 5 freigeschaltet und ist bis dahin nicht auswählbar |
+| Beteiligung (seit 0.5.0) | Nur Bewerbungen, zu denen eine **offene** Beteiligungsanfrage an eine der Rollen der Person besteht (siehe 19). Mit der Entscheidung oder dem Ende des Verfahrens entfällt der Zugriff. Gedacht für Interessenvertretung, Schwerbehindertenvertretung oder Geschäftsführung. |
 
 Für Rollen mit Zugriff auf Bewerberdaten ist eine **Begründung** Pflicht. Optional kann ein Ablaufdatum gesetzt werden. Vergabe und Entzug wirken bei der nächsten Anfrage der betroffenen Person; ein erneutes Anmelden ist nicht nötig.
 
@@ -147,6 +148,8 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Wochenenden und hinterlegte Feiertage zählen nicht |
 | Absage anderweitig mitgeteilt | aus | Erlaubt den Abschluss als „Abgelehnt“ ohne E-Mail, wenn die Absage per Post, Telefon oder persönlich mitgeteilt wurde (T26) |
 | Bewertungskriterien | Fachliche Qualifikation, Berufserfahrung, Persönlicher Eindruck (Vorschlag OE-34) | 1–10 eindeutige Kriterien, je höchstens 80 Zeichen; Skala 1–5 in der Akte, keine Gesamtpunktzahl |
+| Mindestgruppengröße in Auswertungen | 5 | 2–50; kleinere Werte erscheinen als „< k“, Durchschnitte erst ab k Fällen (OE-26) |
+| Aufbewahrung des Audit-Protokolls | 24 Monate | 6–120 Monate; Grundlage für `purge-audit-log` (siehe 7) |
 | Update-Mitteilungen | ein | Alle Mitarbeitenden bei einer neuen Version per E-Mail informieren (siehe 17). Darunter steht, welche Version zuletzt wann an wie viele Personen gemeldet wurde. |
 
 Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das bereitgestellte Original-Logo.
@@ -158,6 +161,16 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 - Erfasst u. a. Anmeldungen und Fehlversuche, Rollenvergaben und -entzüge, Benutzer-, Organisations-, LDAP- und Einstellungsänderungen sowie jeden Abruf einer Bewerbung.
 - Einträge enthalten Akteur, Zeitpunkt, Aktion und Objektverweis, aber keine Passwörter und keine Bewerberinhalte.
 - Einträge sind durch eine Hash-Kette verknüpft. Die Datenbankrolle der Anwendung darf Einträge nur anlegen, nicht ändern oder löschen. Die Schaltfläche „Integrität prüfen“ prüft die Kette. Auf der Kommandozeile geht das mit `recruiting-cli verify-audit`.
+- **Filter** (seit 0.5.0): Aktion, Objekt-ID und Zeitraum (von/bis, Ortszeit Deutschland).
+- **Export CSV** (Rechte `audit.read` und `audit.export`, ab Werk nur Datenschutzbeauftragte): exportiert die gefilterten Einträge, ohne Zeitraum die letzten 90 Tage, höchstens 100 000 Zeilen. Der Export selbst wird als `audit.exported` protokolliert.
+- **Aufbewahrung** (SI-02): Einträge älter als die eingestellte Frist (Standard 24 Monate, siehe 6) entfernt der Befehl
+
+  ```bash
+  docker compose run --rm migrate recruiting-cli purge-audit-log --dry-run
+  docker compose run --rm migrate recruiting-cli purge-audit-log
+  ```
+
+  `--dry-run` zeigt nur die Anzahl. Der Befehl braucht die Eigentümerrolle der Datenbank und läuft deshalb im Migrationscontainer. Er hinterlässt den Eintrag `audit.purged`; die Integritätsprüfung beginnt danach beim ältesten verbliebenen Eintrag. Die Löschung erfolgt bewusst manuell (OE-49).
 
 ## 8. Systeminformation
 
@@ -269,3 +282,49 @@ Seit 0.3.1 informiert VAMIREO.recruiting alle Mitarbeitenden per E-Mail, sobald 
 - **Abschalten:** sys → Einstellungen → „Update-Mitteilungen“. Wird die Option später wieder eingeschaltet, geht die Mitteilung für die laufende Version hinaus, falls diese noch nicht gemeldet wurde.
 - **Nachweis:** Die Nachrichten laufen wie alle E-Mails über die Versandwarteschlange mit Wiederholungen (9). Der Versand der Mitteilung wird im Audit-Protokoll als `release.notified` mit Version und Anzahl der Empfänger festgehalten.
 - **Erstes Update auf 0.3.1:** Da die Funktion mit 0.3.1 neu ist, erhalten alle Mitarbeitenden nach dem Einspielen von 0.3.1 die Mitteilung zu 0.3.1. Wer das nicht möchte, schaltet die Option **vor** dem Start der Hintergrunddienste ab – oder gleich nach dem Update, solange der Versand noch nicht aktiv ist.
+
+## 18. Aufbewahrung und Löschung
+
+**sys → Datenschutz → Aufbewahrung und Löschung** (Recht `config.retention.manage`, ab Werk Datenschutzbeauftragte)
+
+| Regel | Standard | Beginn der Frist |
+|---|---|---|
+| Nach Absage | 6 Monate | Absage (vom Auftraggeber am 10.12.2026 bestätigt, OE-08) |
+| Nach Rückzug | 6 Monate | Rückzug |
+| Nach administrativem Abschluss | 6 Monate | Abschluss |
+| Nach Einstellung | 3 Monate | Eintrittsdatum; die Unterlagen gehen außerhalb des Systems in die Personalakte |
+| Bewerberpool | 12 Monate | Erteilung der Einwilligung (Gültigkeit) |
+
+- Fristen 1–120 Monate, mit Beschreibung. Eine Änderung gilt für Verfahren, die **danach** abgeschlossen werden; bereits berechnete Löschdaten bleiben (OE-50). Jede Änderung steht im Audit-Protokoll.
+- **Tägliche Löschroutine** um 02:17 Uhr (Hintergrunddienst `beat` und `worker`): lässt abgelaufene Pool-Einwilligungen enden, legt fällige Löschsperren zur Prüfung vor (Aufgabe und Benachrichtigung) und löscht jede Bewerbung, deren Löschdatum erreicht ist, sofern keine Löschsperre und keine gültige Pool-Einwilligung besteht. Bewerbungen mit ausstehendem Versand werden übersprungen.
+- **Gelöscht werden** die Bewerbung mit Unterlagen (Dateien im Volume `documents`), Notizen, Bewertungen, Nachrichten, Terminen, Aufgaben, Einwilligungen und Pool-Eintrag. Erhalten bleiben ein **Löschnachweis** (Bewerbungsnummer, Zeitpunkt, Art, Regel, Anzahl gelöschter Elemente; OE-25) und anonymisierte Kennzahlen für die Auswertungen (Monat, Stelle, Einheit, Herkunft, Status, Dauer – ohne Namen oder Kontaktdaten).
+- **Löschjournal:** Jede Löschung wird zusätzlich in das Volume `deletion_journal` geschrieben (nur Kennung, Art, Zeitpunkt). Das Volume gehört **nicht** in dasselbe Backup wie die Datenbank. Nach einer Wiederherstellung aus einem Backup werden damit alle seither erfolgten Löschungen erneut angewendet (AT-31):
+
+  ```bash
+  docker compose exec backend recruiting-cli reapply-deletions
+  docker compose exec backend recruiting-cli run-retention
+  ```
+
+  `run-retention` führt die tägliche Routine sofort aus. Die vollständigen Backup- und Restore-Skripte folgen in Phase 6.
+- **Löschübersicht** (Menü recruiting, Recht `retention.read`): anstehende Löschungen und Löschnachweise, siehe Benutzerhandbuch 5.15.
+- **Update auf 0.5.0:** Die Migration setzt auch für bereits beendete Verfahren ein Löschdatum. Liegt es in der Vergangenheit, löscht die nächste Routine diese Bewerbungen. Vor dem Update bzw. vor 02:17 Uhr in der Löschübersicht (Zeitraum 30 Tage) prüfen und bei Bedarf eine Löschsperre anlegen.
+
+## 19. Beteiligung und Freigaben
+
+**sys → Datenschutz → Beteiligung und Freigaben** (Recht `config.approvals.manage`, ab Werk Personalabteilung)
+
+Eine Regel legt fest, welche Rolle vor der Zusage zu beteiligen ist (BET-01, OE-10):
+
+| Feld | Bedeutung |
+|---|---|
+| Bezeichnung | z. B. „Anhörung Betriebsrat“ |
+| Beteiligte Rolle | Nur Rollen mit dem Recht „Freigaben entscheiden“ (`approval.decide`), ab Werk Geschäftsführung und Interessenvertretung |
+| Gilt für | Gesamte Organisation oder eine Einheit einschließlich untergeordneter Einheiten (maßgeblich ist die Einheit der Bewerbung) |
+| Erforderlich | Die Zusage ist erst nach erteilter Freigabe möglich. Ohne Haken ist die Beteiligung nur Information. |
+| Aktiv | Inaktive Regeln erzeugen keine neuen Anfragen |
+
+- Die Anfragen entstehen beim Schritt **Entscheidungsfindung beginnen** (T19). Alle Personen der Rolle erhalten eine Benachrichtigung; entschieden wird von einer Person.
+- Damit Beteiligte die Bewerbung sehen, brauchen sie die Rolle mit dem Geltungsbereich **Beteiligung** (3.2) – oder einen weiteren Geltungsbereich, falls sie ohnehin Zugriff haben sollen.
+- Eine Regel, zu der schon Anfragen bestehen, lässt sich nicht löschen, nur deaktivieren.
+- Änderungen gelten für künftige Anfragen; bereits erzeugte Anfragen bleiben unverändert.
+

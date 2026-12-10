@@ -411,7 +411,8 @@ def edit(
     db: Session = Depends(get_db),
 ) -> ActionResult:
     """Stammdaten ergänzen und korrigieren, Verantwortliche, Frist und Stelle zuordnen (Audit nur mit Feldnamen)."""
-    app = engine.lock_application(db, principal, "application.edit", application_id)
+    # Berichtigung (DS-02) bleibt auch bei eingeschränkter Verarbeitung möglich.
+    app = engine.lock_application(db, principal, "application.edit", application_id, allow_restricted=True)
     engine.check_version(db, app, body.expected_version)
     if app.status in engine.CLOSED_STATUSES:
         raise conflict("Beendete Verfahren können nicht mehr bearbeitet werden.")
@@ -501,6 +502,7 @@ def add_note(
     db: Session = Depends(get_db),
 ) -> dict:
     app = get_application(db, principal, "application.notes.write", application_id)
+    engine.ensure_not_restricted(app)
     if body.visibility == "personal_hr" and not can_application(db, principal, "application.transition", app.id):
         raise forbidden("Nur die Personalabteilung kann Notizen ausschließlich für die Personalabteilung anlegen.")
     note = Note(application_id=app.id, author_id=principal.user.id, text=body.text.strip(), visibility=body.visibility)
@@ -527,6 +529,7 @@ def edit_note(
     db: Session = Depends(get_db),
 ) -> None:
     app = get_application(db, principal, "application.notes.write", application_id)
+    engine.ensure_not_restricted(app)
     note = db.execute(select(Note).where(Note.id == note_id, Note.application_id == app.id)).scalar_one_or_none()
     if note is None:
         raise not_found()
@@ -551,6 +554,7 @@ def rate(
 ) -> None:
     """Eigene, menschliche Bewertung anlegen oder ändern (keine automatische Bewertung, DS-02)."""
     app = get_application(db, principal, "application.ratings.write", application_id)
+    engine.ensure_not_restricted(app)
     allowed = get_system_settings(db).rating_criteria
     errors = {}
     for name, value in body.criteria.items():
@@ -596,6 +600,7 @@ def upload_document(
 ) -> dict:
     """Unterlagen nachreichen (z. B. per Post eingegangen). Die Datei wird wie jede andere geprüft."""
     app = get_application(db, principal, "application.documents.upload", application_id)
+    engine.ensure_not_restricted(app)
     if app.status in engine.CLOSED_STATUSES:
         raise conflict("Zu beendeten Verfahren können keine Unterlagen nachgereicht werden.")
     if category not in DOCUMENT_CATEGORIES:

@@ -15,7 +15,7 @@ from app.models import Deputy, OrgUnit, Role, User, UserRoleAssignment
 from app.services import audit
 from app.services.admin_guard import ensure_admin_remains
 
-ALLOWED_SCOPES = ("global", "org_unit", "assigned")  # "participation" folgt mit Phase 5 (BET-01)
+ALLOWED_SCOPES = ("global", "org_unit", "assigned", "participation")  # "participation" seit 0.5.0 (BET-01)
 
 
 def get_user(db: Session, user_id: uuid.UUID) -> User:

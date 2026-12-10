@@ -3,6 +3,9 @@
 recruiting-cli create-admin --username admin --first-name … --last-name …   (Passwort über Eingabe/STDIN)
 recruiting-cli verify-audit
 recruiting-cli seed-demo         (nur development/test; ausschließlich fiktive Daten)
+recruiting-cli reapply-deletions (nach einer Wiederherstellung: Löschjournal erneut anwenden, AT-31)
+recruiting-cli run-retention     (Löschroutine sofort ausführen)
+recruiting-cli purge-audit-log   (Audit-Einträge älter als die Aufbewahrungsfrist entfernen; Eigentümerrolle)
 """
 
 import argparse
@@ -100,6 +103,62 @@ def seed_demo(_: argparse.Namespace) -> int:
     return 0
 
 
+def reapply_deletions(_: argparse.Namespace) -> int:
+    from app.services import retention
+
+    with get_sessionmaker()() as db:
+        count = retention.reapply_journal(db)
+    print(f"Löschjournal angewendet: {count} Bewerbung(en) erneut gelöscht.")
+    return 0
+
+
+def run_retention(_: argparse.Namespace) -> int:
+    from app.services import retention
+
+    with get_sessionmaker()() as db:
+        result = retention.run_daily(db)
+    print(
+        "Löschroutine: {deleted} gelöscht, {consents_expired} Einwilligung(en) beendet, "
+        "{hold_reviews} Löschsperre(n) zur Prüfung vorgelegt, {orphans_removed} verwaiste Datei(en) entfernt.".format(
+            **result
+        )
+    )
+    return 0
+
+
+def purge_audit_log(args: argparse.Namespace) -> int:
+    """Entfernt Audit-Einträge älter als die Aufbewahrungsfrist (SI-02). Die Laufzeitrolle darf das nicht;
+    das Kommando nutzt die Eigentümerrolle der Datenbank (wie die Migration)."""
+    from datetime import timedelta
+
+    from sqlalchemy import create_engine, delete, func, text
+    from sqlalchemy.orm import Session
+
+    from app.models import AuditEntry
+    from app.services.settings import get_system_settings
+
+    s = get_settings()
+    engine = create_engine(s.migration_database_url, pool_pre_ping=True)
+    with Session(engine) as db:
+        months = get_system_settings(db).audit_retention_months
+        cutoff = utcnow() - timedelta(days=round(months * 30.44))
+        count = db.execute(
+            select(func.count()).select_from(AuditEntry).where(AuditEntry.occurred_at < cutoff)
+        ).scalar_one()
+        if args.dry_run:
+            print(f"{count} Audit-Einträge älter als {months} Monate (keine Änderung).")
+            return 0
+        # Der Schutz-Trigger lässt Löschungen nur im Wartungsmodus dieser Transaktion zu (Migration 0001).
+        db.execute(text("SET LOCAL recruiting.audit_maintenance = 'on'"))
+        db.execute(delete(AuditEntry).where(AuditEntry.occurred_at < cutoff))
+        db.execute(text("SET LOCAL recruiting.audit_maintenance = 'off'"))
+        audit.record(db, "audit.purged", audit.SYSTEM, details={"removed": count, "months": months}, system=True)
+        db.commit()
+    engine.dispose()
+    print(f"{count} Audit-Einträge älter als {months} Monate entfernt.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="recruiting-cli", description="VAMIREO.recruiting – Betriebskommandos")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -113,6 +172,13 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(func=create_admin)
     sub.add_parser("verify-audit", help="Hash-Kette des Audit-Protokolls prüfen").set_defaults(func=verify_audit)
     sub.add_parser("seed-demo", help="Fiktive Demodaten anlegen (nicht in Produktion)").set_defaults(func=seed_demo)
+    sub.add_parser("reapply-deletions", help="Löschjournal nach einer Wiederherstellung anwenden").set_defaults(
+        func=reapply_deletions
+    )
+    sub.add_parser("run-retention", help="Löschroutine sofort ausführen").set_defaults(func=run_retention)
+    p = sub.add_parser("purge-audit-log", help="Audit-Einträge nach Ablauf der Aufbewahrungsfrist entfernen")
+    p.add_argument("--dry-run", action="store_true", help="Nur zählen, nichts löschen")
+    p.set_defaults(func=purge_audit_log)
     args = parser.parse_args(argv)
     return args.func(args)
 

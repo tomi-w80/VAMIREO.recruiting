@@ -35,6 +35,10 @@ PLACEHOLDERS: dict[str, str] = {
     "gespraechsort": "Ort des Gesprächs (gleich {{ort}})",
     "videolink": "Link zur Videokonferenz, falls angegeben",
     "eintrittsdatum": "Vereinbartes Eintrittsdatum",
+    # seit 0.5.0
+    "einwilligungslink": "Persönlicher Link zur Pool-Einwilligung im Karriereportal",
+    "gueltig_bis": "Gültigkeit der Pool-Einwilligung bzw. Frist der Anfrage",
+    "freigabe": "Bezeichnung der Freigabe bzw. Beteiligung (nur interne Nachrichten)",
 }
 _PATTERN = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
 
@@ -56,7 +60,7 @@ def placeholders_in(text: str) -> set[str]:
 
 
 # Platzhalter, die nur in internen Nachrichten zulässig sind (keine internen Links an Bewerbende).
-INTERNAL_ONLY = frozenset({"link", "aufgabe", "frist", "stufe"})
+INTERNAL_ONLY = frozenset({"link", "aufgabe", "frist", "stufe", "freigabe"})
 
 
 def validate_template(subject: str, body: str, required: list[str], audience: str) -> None:

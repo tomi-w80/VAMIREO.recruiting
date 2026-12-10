@@ -273,6 +273,8 @@ Indizes: `status`, `owning_org_unit_id`, `job_posting_id`, `received_at`, `reten
 
 **`legal_holds`**: `id`, `application_id`, `reason` (Pflicht), `created_by`, `created_at`, `review_at` (Pflicht, befristet überprüfbar), `released_at` NULL, `released_by` NULL. Aktive Sperren verhindern die automatische Löschung (AT-24) und erzeugen bei Erreichen von `review_at` eine Prüfaufgabe.
 
+*Stand 0.5.0: `consents` ist mit Zustand (`state`: `angefordert`, `erteilt`, `abgelehnt`, `widerrufen`, `abgelaufen`), `token_hash` und `channel` umgesetzt; `pool_entries.end_reason` zusätzlich `einschraenkung`. Die beiden folgenden Tabellen `data_subject_requests` und `exports` sind **nicht** umgesetzt (siehe §5.3).*
+
 **`data_subject_requests`**: `id`, `type` (`auskunft`, `export`, `berichtigung`, `loeschung`, `einschraenkung`, `widerruf`), `application_ids uuid[]`, `received_at`, `due_at`, `status`, `handled_by`, `notes`, `export_id` NULL.
 
 **`exports`**: `id`, `type` (`dsr`, `statistik_csv`, `statistik_xlsx`), `requested_by`, `created_at`, `expires_at` (Standard 24 h), `storage_key`, `encrypted` (bool), `downloaded_at` NULL. Exportdateien werden nach Ablauf gelöscht.
@@ -404,3 +406,22 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `email_messages.ics_content` | neu, optional | Kalenderdatei als Anhang (`text/calendar`); bleibt für „Erneut senden“ erhalten |
 | `tasks.type` | zusätzlicher Wert `abschliessende_entscheidung` | Aufgabe nach dokumentiertem Gespräch |
 | `email_templates` | neue Vorlagen `terminverschiebung`, `terminabsage`, `zusage`, `interne_zuweisung`, `interner_termin` | EM-01, P4-06 |
+
+### 5.3 Änderungen in 0.5.0 (Migration `20261212_0007`)
+
+| Tabelle / Spalte | Änderung | Begründung |
+|---|---|---|
+| `retention_rules` | neu: `closure_type` (`abgelehnt`, `zurueckgezogen`, `abgeschlossen`, `eingestellt`, `pool`), `months` (1–120), `description`, `updated_by`, `version` | DS-01; vorbelegt mit den Werten aus OE-08 |
+| `legal_holds` | neu: Grund, Prüfdatum, Freigabe, `review_notified_on` | DS-01.3, AT-24 |
+| `consents`, `pool_entries`, `pool_matches` | neu (siehe §3.6) | BP-01 |
+| `approval_rules` | neu: `name`, `approver_role_id`, `org_unit_id` NULL, `transition_key` (`T21`), `required`, `active`, `description`, `version` | BET-01, OE-10 |
+| `approval_requests` | neu (siehe §3.6), zusätzlich `approver_role_id`, `rule_name` und `required` (Kopie, falls die Regel später geändert wird) | BET-01 |
+| `application_facts` | neu: `received_month`, `closed_month`, `job_posting_id`, `is_initiative`, `org_unit_id`, `source`, `final_status`, `interviews`, `days_to_first_decision`, `days_total` – ohne Bezug zur Bewerbung | ST-02.6; überdauert die Löschung |
+| `deletion_log` | neu: `application_id`, `application_number`, `deleted_at`, `kind` (`frist`, `vorzeitig`), `rule`, `executed_by`, `items` (Anzahl gelöschter Elemente) | Löschnachweis ohne Personendaten (OE-25) |
+| `applications.retention_until`, `retention_rule`, `restricted_at`, `restriction_reason` | neu | Löschdatum, Einschränkung der Verarbeitung (DS-02) |
+| `applications` (bestehende Daten) | Die Migration setzt für bereits beendete Verfahren `retention_until` (Einstellung: Eintritt bzw. Abschluss + 3 Monate, sonst Abschluss + 6 Monate) | Liegt das Datum in der Vergangenheit, löscht die nächste tägliche Routine diese Bewerbungen |
+| `settings` (Schlüssel `system`) | `stats_min_group_size`, `audit_retention_months` | OE-26, OE-49 |
+| `email_templates`, `privacy_notices` | Vorlage `pool_einwilligung`; Einwilligungstext (Geltungsbereich `pool_consent`) als Entwurf | BP-01, OE-46 |
+| Rechte | Geltungsbereich `participation` für Zuweisungen freigegeben | BET-01.3 |
+
+Nicht umgesetzt: `data_subject_requests` (Betroffenenanfragen werden über die Aktionen in der Akte und das Audit-Protokoll nachvollzogen) und `exports` (Datenauskunft und Statistikexport werden beim Abruf erzeugt und nicht gespeichert, Antwort mit `Cache-Control: no-store`). Das **Löschjournal** liegt außerhalb der Datenbank im Volume `deletion_journal` (eine JSON-Zeile je Löschung: Kennung, Art, Zeitpunkt).

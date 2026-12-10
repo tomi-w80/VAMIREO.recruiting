@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../../api/client";
 import type { AuditEntry } from "../../api/types";
+import { useAuth } from "../../auth/AuthContext";
 import { formatDateTime } from "../../components/format";
 import { Alert, ErrorAlert, Loading } from "../../components/ui";
 
@@ -10,6 +11,9 @@ const PAGE = 50;
 export function AuditPage() {
   const [action, setAction] = useState("");
   const [objectId, setObjectId] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const { can } = useAuth();
   const [offset, setOffset] = useState(0);
   const [verify, setVerify] = useState<{
     valid: boolean;
@@ -20,8 +24,13 @@ export function AuditPage() {
   const params = new URLSearchParams({ offset: String(offset), limit: String(PAGE) });
   if (action) params.set("action", action);
   if (objectId) params.set("object_id", objectId);
+  if (from) params.set("date_from", from);
+  if (to) params.set("date_to", to);
+  const exportParams = new URLSearchParams(params);
+  exportParams.delete("offset");
+  exportParams.delete("limit");
   const page = useQuery({
-    queryKey: ["audit", action, objectId, offset],
+    queryKey: ["audit", action, objectId, from, to, offset],
     queryFn: () => api.get<{ items: AuditEntry[]; total: number }>(`/admin/audit?${params}`),
   });
   return (
@@ -34,19 +43,26 @@ export function AuditPage() {
             Bewerbungen werden nicht protokolliert, nur Referenzen.
           </p>
         </div>
-        <button
-          className="btn"
-          onClick={async () => {
-            setVerifyError(null);
-            try {
-              setVerify(await api.post("/admin/audit/verify"));
-            } catch (e) {
-              setVerifyError(e);
-            }
-          }}
-        >
-          Integrität prüfen
-        </button>
+        <div className="row">
+          {can("audit.export") && (
+            <a className="btn" href={`/api/internal/v1/admin/audit/export?${exportParams}`}>
+              Export CSV
+            </a>
+          )}
+          <button
+            className="btn"
+            onClick={async () => {
+              setVerifyError(null);
+              try {
+                setVerify(await api.post("/admin/audit/verify"));
+              } catch (e) {
+                setVerifyError(e);
+              }
+            }}
+          >
+            Integrität prüfen
+          </button>
+        </div>
       </div>
       <ErrorAlert error={verifyError} />
       {verify &&
@@ -92,7 +108,40 @@ export function AuditPage() {
               }}
             />
           </div>
+          <div>
+            <label htmlFor="a-from" className="sr-only">
+              Von
+            </label>
+            <input
+              id="a-from"
+              type="date"
+              title="Von"
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                setOffset(0);
+              }}
+            />
+          </div>
+          <div>
+            <label htmlFor="a-to" className="sr-only">
+              Bis
+            </label>
+            <input
+              id="a-to"
+              type="date"
+              title="Bis"
+              value={to}
+              onChange={(e) => {
+                setTo(e.target.value);
+                setOffset(0);
+              }}
+            />
+          </div>
         </div>
+        {can("audit.export") && (
+          <p className="muted">Ohne Zeitraum umfasst der Export die letzten 90 Tage.</p>
+        )}
         <ErrorAlert error={page.error} />
         {page.isLoading ? (
           <Loading />

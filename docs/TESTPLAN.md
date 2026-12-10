@@ -181,6 +181,31 @@ Ergänzende Tests Phase 4:
 
 Hinweis zur lokalen Ausführung: Läuft neben dem Compose-Stack ein eigener Test-AD-Container auf Port 16636, bekommt das Test-AD des Stacks keinen Port, und die LDAP-Tests im Browser schlagen mit „Verzeichnisdienst nicht erreichbar“ fehl. Den separaten Container vor dem E2E-Lauf stoppen.
 
+## 4d. Abnahmetests Phase 5
+
+Backend: `tests/api/test_phase5.py` (19 Tests; E-Mails über den lokalen SMTP-Testserver). Browser: `e2e/tests/release-0.5.0.spec.ts` (4 Tests, Mailpit als SMTP-Simulation, axe auf allen neuen Seiten und Dialogen).
+
+| AT | Inhalt | Test | Simulation (S) / real ausstehend (R) |
+|---|---|---|---|
+| AT-17 | Absage freigegeben: Absage und Löschdatum dokumentiert | `test_rejection_documents_deletion_date` (6 Monate), dazu `test_rejection_closes_procedure_after_handover` | S, R |
+| AT-21 | Bewerberpool ohne Einwilligung: Aufnahme verhindert | `test_pool_requires_consent`; E2E „Rückzug, Einwilligung per Link …“ (Aufnahme erst nach Einwilligung) | – |
+| AT-22 | Einwilligung widerrufen: Pool-Zuordnung beendet, Löschung | `test_withdrawal_ends_pool_and_allows_deletion`, `test_pool_consent_expires`; E2E „Widerruf im Portal …“ | S |
+| AT-23 | Löschfrist erreicht: Daten, Dokumente, Kommunikation gelöscht | `test_due_application_is_deleted_completely` (alle abhängigen Tabellen, Datei im Volume, Löschnachweis, anonymisierter Fakt, Journal, Audit ohne Namen) | – |
+| AT-24 | Aktive Löschsperre verhindert Löschung, nachvollziehbar | `test_legal_hold_prevents_deletion_and_is_traceable` (inkl. Prüfaufgabe) | – |
+| AT-29 | Statistik nach Fachbereich, berechtigungskonform | `test_statistics_filter_and_scope`, `test_statistics_export_and_deleted_facts`; E2E „Auswertungen …“ | – |
+| AT-31 (Teil) | Löschungen nach Wiederherstellung erneut angewendet | `test_deletion_journal_is_reapplied_after_restore` (Datensatz wird nach Löschung wieder eingespielt und über das Journal erneut gelöscht); vollständiger Ablauf mit Backup und Restore in Phase 6 | R |
+
+Ergänzende Tests Phase 5:
+
+| ZT | Inhalt | Test |
+|---|---|---|
+| ZT-DS-01.1 | Regeländerung gilt für künftige Abschlüsse; Einstellung zählt ab Eintritt | `test_retention_rule_change_applies_to_new_closures`, `test_hired_retention_counts_from_start_date` |
+| ZT-DS-02.1 | Vorzeitige Löschung nur mit Bestätigung; Einschränkung sperrt Bearbeitung, erlaubt Berichtigung; Datenauskunft vollständig, ohne Hashes und technische Schlüssel | `test_manual_deletion_requires_confirmation`, `test_restriction_blocks_processing_but_allows_correction`, `test_data_subject_export`; E2E „Datenschutz: … vorzeitige Löschung“ |
+| ZT-BP-01.2 | Einwilligung über Portal-Link mit Textfassung, Ablauf und Widerruf | `test_pool_consent_via_portal_link`, E2E (axe auf der Portalseite) |
+| ZT-BET-01 | Erforderliche Freigabe sperrt die Zusage; Zugriff der Beteiligten nur bei offener Anfrage; Rückzug beendet offene Anfragen | `test_approval_rule_gates_offer_and_limits_access`, `test_open_approvals_end_with_the_procedure`; E2E „… Beteiligungsregel anlegen“ |
+| ZT-SI-02.4 | Audit-Filter nach Zeitraum, Export nur mit `audit.export`; Bereinigung hält die Hash-Kette gültig | `test_audit_view_filters_and_export`, `test_purge_audit_log_keeps_chain_valid` |
+| ZT-AUTH-02.6 | Jeder neue Endpunkt hat eine Policy | `test_policy_coverage.py` (erweitert um Pool-, Freigabe-, Datenschutz- und Statistikrechte) |
+
 ## 5. Ergänzende Tests Phase 1 (Auswahl)
 
 | ZT | Inhalt | Test |
@@ -213,7 +238,7 @@ Hinweis zur lokalen Ausführung: Läuft neben dem Compose-Stack ein eigener Test
 | ZT-EX-05 | Firmenkopf aus der Organisation, Auswahl der Gesellschaft, URL-Prüfung | `test_portal_company_from_organisation`, `test_portal_company_setting`; E2E Portal mobil |
 | ZT-EX-06 | Update-Mitteilung: alle aktiven Konten mit E-Mail, einmal je Version, übersprungene Versionen zusammengefasst, kein Versand bei Rückgriff, wartet auf aktiven SMTP-Versand, abschaltbar, Zustellung über die Outbox | `tests/api/test_release_notes.py` (7 Tests); E2E: Mitteilung in Mailpit genau einmal je Person, Versandstand in den Einstellungen (axe) |
 
-## 6. Bekannte Lücken (Stand 0.4.0)
+## 6. Bekannte Lücken (Stand 0.5.0)
 
 | Lücke | Geplant |
 |---|---|
@@ -229,3 +254,7 @@ Hinweis zur lokalen Ausführung: Läuft neben dem Compose-Stack ein eigener Test
 | Editor: Einfügen aus Word/Outlook nur über die serverseitige Bereinigung geprüft, nicht im Browser; Screenreader-Bedienung der Werkzeugleiste offen | manueller Test vor der Abnahme |
 | T17, T19, T21, T22 (Gespräch dokumentieren, Entscheidung, Zusage, Einstellung) nur per API getestet, nicht im Browser | Browser-Test in Phase 6 |
 | Kalenderdateien nur in Mailpit geprüft, nicht im Import von Outlook/Exchange | manueller Test mit dem Mailsystem des Auftraggebers (OE-03) |
+| Tägliche Löschroutine (02:17 Uhr): Auslösung durch den Zeitplaner im laufenden Betrieb nicht automatisiert geprüft; die Routine selbst ist getestet | Betriebstest in der Abnahmeumgebung |
+| AT-31 vollständig (Backup → Löschung → Restore → erneute Anwendung) | Phase 6 mit den Backup-Skripten (P6-04) |
+| Löschsperre, Einschränkung und Datenauskunft nur per API getestet; im Browser geprüft sind Pool, Auswertungen, Beteiligungsregel, vorzeitige Löschung und Audit-Export | Browser-Test in Phase 6 |
+| Excel-Export nur auf gültige Struktur geprüft, nicht mit Microsoft Excel geöffnet | manueller Test beim Auftraggeber |

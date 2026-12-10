@@ -45,6 +45,10 @@ def business_days_between(start: datetime, end: datetime, holidays: frozenset[da
     return count
 
 
+def start_of_day_berlin(day: date) -> datetime:
+    return datetime.combine(day, time(0, 0), tzinfo=BERLIN).astimezone(UTC)
+
+
 def end_of_day_berlin(day: date) -> datetime:
     return datetime.combine(day, time(23, 59, 59, 999999), tzinfo=BERLIN).astimezone(UTC)
 

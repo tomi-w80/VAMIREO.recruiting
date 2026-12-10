@@ -31,13 +31,19 @@ def test_admin_cannot_edit_role_they_hold(db, admin):
     assert r.status_code == 403
 
 
-def test_participation_scope_not_yet_available(db, admin):
+def test_participation_scope_available_since_phase_5(db, admin):
+    """Seit 0.5.0 ist der Geltungsbereich „Beteiligung“ (BET-01) vergebbar."""
     target = make_user(db, "ziel.person")
     r = admin.client.post(
         f"{API}/users/{target.id}/roles",
         json={"role_id": _role_id(db, "interessenvertretung"), "scope_type": "participation", "reason": "Test"},
     )
-    assert r.status_code == 400
+    assert r.status_code == 201
+    r = admin.client.post(
+        f"{API}/users/{target.id}/roles",
+        json={"role_id": _role_id(db, "interessenvertretung"), "scope_type": "unbekannt", "reason": "Test"},
+    )
+    assert r.status_code in (400, 422)
 
 
 def test_last_admin_is_protected(db, admin, client_factory):

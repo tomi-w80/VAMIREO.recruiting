@@ -46,6 +46,9 @@ class SystemSettings(BaseModel):
     link_doku_url: str = Field(default="", max_length=200)
     link_erp_url: str = Field(default="", max_length=200)
     link_project_url: str = Field(default="", max_length=200)
+    # Datenschutz (Phase 5): Kleingruppenschutz in Auswertungen (OE-26) und Aufbewahrung des Audit-Logs (OE-08)
+    stats_min_group_size: int = Field(default=5, ge=2, le=50)
+    audit_retention_months: int = Field(default=24, ge=6, le=120)
 
     @field_validator("rating_criteria")
     @classmethod

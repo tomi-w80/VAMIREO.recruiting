@@ -27,6 +27,11 @@ import { JobDetailPage } from "./pages/work/JobDetailPage";
 import { JobEditPage } from "./pages/work/JobEditPage";
 import { JobsPage } from "./pages/work/JobsPage";
 import { ManualIntakePage } from "./pages/work/ManualIntakePage";
+import { PoolPage } from "./pages/work/PoolPage";
+import { RetentionPage } from "./pages/work/RetentionPage";
+import { StatsPage } from "./pages/work/StatsPage";
+import { ApprovalRulesPage } from "./pages/admin/ApprovalRulesPage";
+import { RetentionRulesPage } from "./pages/admin/RetentionRulesPage";
 
 // Software-Info und Handbuch enthalten umfangreiche Texte und werden erst bei Bedarf geladen.
 const SoftwareInfoPage = lazy(() => import("./pages/info/SoftwareInfoPage"));
@@ -243,6 +248,46 @@ export function App() {
           element={
             <Guard perm="config.privacy_notices.manage">
               <PrivacyNoticesPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="pool"
+          element={
+            <Guard perm="pool.read">
+              <PoolPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="auswertungen"
+          element={
+            <Guard perm="stats.read">
+              <StatsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="loeschuebersicht"
+          element={
+            <Guard perm="retention.read">
+              <RetentionPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/aufbewahrung"
+          element={
+            <Guard perm="config.retention.manage">
+              <RetentionRulesPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/beteiligung"
+          element={
+            <Guard perm="config.approvals.manage">
+              <ApprovalRulesPage />
             </Guard>
           }
         />
