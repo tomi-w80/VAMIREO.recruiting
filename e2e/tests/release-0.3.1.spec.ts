@@ -16,6 +16,11 @@ const DSB_USER = "e2e.datenschutz";
 const DSB_PW = "Datenschutz-Passwort-E2E-2026";
 const COMPANY = "Musterträger gGmbH (fiktiv)";
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:18025";
+// laufende Version: Update-Mitteilung und Software-Info richten sich nach ihr, nicht nach 0.3.1
+const VERSION = readFileSync(
+  new URL("../../VERSION", import.meta.url),
+  "utf8",
+).trim();
 
 test.describe.configure({ mode: "serial" });
 
@@ -160,7 +165,7 @@ test("Administration: Anschrift der Gesellschaft, Datenschutzbeauftragte, Softwa
       messages: { Subject: string; To: { Address: string }[] }[];
     };
     return body.messages
-      .filter((m) => m.Subject === "VAMIREO.recruiting 0.3.1: Neuerungen")
+      .filter((m) => m.Subject === `VAMIREO.recruiting ${VERSION}: Neuerungen`)
       .map((m) => m.To[0]!.Address);
   };
   await expect
@@ -174,7 +179,7 @@ test("Administration: Anschrift der Gesellschaft, Datenschutzbeauftragte, Softwa
     group.getByRole("checkbox", { name: /bei einer neuen Version per E-Mail/ }),
   ).toBeChecked();
   await expect(
-    group.getByText(/Zuletzt gemeldet: Version 0\.3\.1/),
+    group.getByText(`Zuletzt gemeldet: Version ${VERSION}`, { exact: false }),
   ).toBeVisible();
   await axe(page, "Einstellungen mit Update-Mitteilungen");
 
@@ -183,7 +188,7 @@ test("Administration: Anschrift der Gesellschaft, Datenschutzbeauftragte, Softwa
   await expect(
     page.getByRole("heading", { name: "Software-Info", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText("0.3.1", { exact: true })).toBeVisible();
+  await expect(page.getByText(VERSION, { exact: true })).toBeVisible();
   await expect(page.getByText("Version 0.3.0", { exact: true })).toBeVisible();
   const sys = page.getByRole("navigation", { name: "Systemverwaltung" });
   await expect(

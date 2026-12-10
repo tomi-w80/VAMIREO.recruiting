@@ -11,19 +11,20 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.authz.policy import application_condition, can_application
 from app.authz.principal import Principal, load_principal
 from app.core.errors import bad_request, conflict, forbidden, not_found
-from app.core.time import BERLIN, berlin_today, end_of_day_berlin, format_berlin, utcnow
+from app.core.time import berlin_today, end_of_day_berlin, format_berlin, utcnow
 from app.models import (
     Application,
     Assignment,
     Decision,
     EmailMessage,
     FollowUp,
+    Interview,
     JobPosting,
     Note,
     OrgUnit,
@@ -37,7 +38,9 @@ from app.services.calendar import add_business_days
 from app.services.settings import get_system_settings
 from app.services.task_rules import get_rule
 from app.services.tasks import create_task, notify, users_with_permission_for_unit
+from app.workflow import interviews
 from app.workflow.intake import company_name
+from app.workflow.interviews import AppointmentInput
 from app.workflow.transitions import (
     CLOSED_STATUSES,
     DIRECT_INVITE_SOURCES,
@@ -64,14 +67,6 @@ class FollowUpInput:
 
 
 @dataclass
-class AppointmentInput:
-    starts_at: datetime
-    duration_minutes: int | None
-    location: str
-    contact_name: str | None
-
-
-@dataclass
 class MessageOverride:
     """Vor dem Versand bearbeiteter Text (Vorschau mit Bearbeitung, §4/§11)."""
 
@@ -91,6 +86,12 @@ class TransitionInput:
     occurred_on: date | None = None
     informed: str | None = None
     message: MessageOverride | None = None
+    # seit 0.4.0: Gespräche, Zusage, Einstellung
+    interview_id: uuid.UUID | None = None
+    result: str | None = None
+    notes: str | None = None
+    notify: bool = True
+    start_date: date | None = None
 
 
 @dataclass
@@ -249,6 +250,9 @@ def _close(db: Session, app: Application) -> None:
     now = utcnow()
     app.closed_at = now
     _cancel_tasks(db, Task.application_id == app.id)
+    for iv in interviews.planned(db, app.id):
+        # Kein Gespräch mehr nach Abschluss; Bewerbende werden über den Abschluss selbst informiert.
+        interviews.cancel(db, app, iv, "Verfahren beendet", audit.SYSTEM, inform_staff=True)
     db.execute(
         update(FollowUp)
         .where(FollowUp.application_id == app.id, FollowUp.status.in_(("offen", "faellig")))
@@ -393,30 +397,8 @@ def _base_values(db: Session, app: Application) -> dict[str, str | None]:
     }
 
 
-def _appointment_values(a: AppointmentInput) -> dict[str, str | None]:
-    return {
-        "termin": format_berlin(a.starts_at) + " Uhr",
-        "dauer": f"ca. {a.duration_minutes} Minuten" if a.duration_minutes else None,
-        "ort": a.location,
-        "ansprechpartner": a.contact_name or None,
-    }
-
-
-def _validate_appointment(a: AppointmentInput | None) -> AppointmentInput:
-    if a is None:
-        _required({"appointment.starts_at": "Pflichtfeld", "appointment.location": "Pflichtfeld"})
-        raise AssertionError
-    errors: dict[str, str] = {}
-    if a.starts_at.tzinfo is None:
-        a.starts_at = a.starts_at.replace(tzinfo=BERLIN)
-    if a.starts_at <= utcnow():
-        errors["appointment.starts_at"] = "Der Termin muss in der Zukunft liegen"
-    if not a.location or not a.location.strip():
-        errors["appointment.location"] = "Pflichtfeld"
-    if a.duration_minutes is not None and not 5 <= a.duration_minutes <= 480:
-        errors["appointment.duration_minutes"] = "Zwischen 5 und 480 Minuten"
-    _required(errors)
-    return a
+def _validate_appointment(db: Session, a: AppointmentInput | None) -> AppointmentInput:
+    return interviews.validate(db, a)
 
 
 def _internal_texts(db: Session, app: Application) -> list[str]:
@@ -439,7 +421,15 @@ def _leak_warnings(db: Session, app: Application, body: str) -> list[str]:
     return []
 
 
-MESSAGE_TEMPLATES = {"T03": "unterlagenanforderung", "T12": "einladung", "T14": "absage", "T15": "absage"}
+MESSAGE_TEMPLATES = {
+    "T03": "unterlagenanforderung",
+    "T12": "einladung",
+    "T14": "absage",
+    "T15": "absage",
+    "T18": "terminabsage",
+    "T20": "einladung",
+    "T21": "zusage",
+}
 
 
 def _render(db: Session, app: Application, key: str, values: dict[str, str | None]) -> templates.Rendered:
@@ -466,14 +456,25 @@ def _apply_override(rendered: templates.Rendered, override: MessageOverride | No
     return templates.Rendered(subject, override.body, rendered.template_key, rendered.template_version)
 
 
-def _transition_values(t_key: str, inp: TransitionInput | DecisionInput) -> dict[str, str | None]:
+def _transition_values(
+    db: Session, app: Application, t_key: str, inp: TransitionInput | DecisionInput
+) -> dict[str, str | None]:
     if t_key == "T03" and isinstance(inp, TransitionInput):
         return {
             "angeforderte_unterlagen": inp.requested_documents,
             "rueckmeldefrist": inp.response_deadline.strftime("%d.%m.%Y") if inp.response_deadline else None,
         }
-    if t_key == "T12" and inp.appointment is not None:
-        return _appointment_values(inp.appointment)
+    if t_key in ("T12", "T20") and inp.appointment is not None:
+        return interviews.values_of_input(inp.appointment)
+    if t_key == "T18":
+        current = interviews.planned(db, app.id)
+        return interviews.values_of(current[0]) if current else {}
+    if t_key == "T21" and isinstance(inp, TransitionInput):
+        return {
+            "eintrittsdatum": inp.start_date.strftime("%d.%m.%Y")
+            if inp.start_date
+            else "wird noch mit Ihnen abgestimmt"
+        }
     return {}
 
 
@@ -499,6 +500,11 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "T13": ("target", "reason"),
     "T14": ("message",),
     "T16": ("target", "reason"),
+    "T17": ("interview", "result", "notes"),
+    "T18": ("reason", "notify", "message"),
+    "T20": ("appointment", "message"),
+    "T21": ("start_date", "message"),
+    "T22": ("start_date",),
     "T23": ("occurred_on", "channel"),
     "T25": ("reason", "informed"),
     "T26": ("channel", "occurred_on"),
@@ -527,8 +533,12 @@ def available_transitions(db: Session, principal: Principal, app: Application) -
             continue
         if t.key in ("T03",) and not app.email:
             continue
-        if t.key in ("T12", "T14") and not app.email:
+        if t.key in ("T12", "T14", "T20", "T21") and not app.email:
             continue
+        if t.key in ("T17", "T18"):
+            current = [iv for iv in interviews.planned(db, app.id) if not iv.invitation_pending]
+            if not current or (t.key == "T17" and current[0].starts_at > utcnow()):
+                continue
         result.append(Available(t.key, t.label, t.targets, t.kind, t.coupled, NEEDS.get(t.key, ())))
     return result
 
@@ -549,9 +559,9 @@ def preview(
         raise not_found()
     app = db.get(Application, application_id)
     assert app is not None
-    if key == "T12" and inp.appointment is not None:
-        _validate_appointment(inp.appointment)
-    rendered = _render(db, app, template_key, _transition_values(key, inp))
+    if key in ("T12", "T20") and inp.appointment is not None:
+        _validate_appointment(db, inp.appointment)
+    rendered = _render(db, app, template_key, _transition_values(db, app, key, inp))
     return Preview(template_key, app.email, rendered.subject, rendered.body, _leak_warnings(db, app, rendered.body))
 
 
@@ -591,7 +601,9 @@ def execute(
             errors["response_deadline"] = "Die Frist muss in der Zukunft liegen"
         _required(errors)
         assert inp.response_deadline is not None and app.email
-        rendered = _apply_override(_render(db, app, "unterlagenanforderung", _transition_values(key, inp)), inp.message)
+        rendered = _apply_override(
+            _render(db, app, "unterlagenanforderung", _transition_values(db, app, key, inp)), inp.message
+        )
         _set_status(db, app, "unterlagen_angefordert", key, actor)
         outbox.enqueue(
             db,
@@ -639,12 +651,39 @@ def execute(
                 a.state = "offen"
                 _assignment_task(db, app, a, round_id=str(uuid.uuid4()))
         _set_status(db, app, inp.target, key, actor, reason=inp.reason.strip())
-    elif key in ("T12", "T14"):
+    elif key in ("T12", "T14", "T20", "T21"):
         if not app.email:
             raise bad_request("Für die Bewerbung ist keine E-Mail-Adresse hinterlegt.", {"email": "Fehlt"})
-        if key == "T12":
-            inp.appointment = _validate_appointment(inp.appointment)
+        if key in ("T12", "T20"):
+            inp.appointment = _validate_appointment(db, inp.appointment)
+        if key == "T21" and inp.start_date is not None and inp.start_date < berlin_today():
+            _required({"start_date": "Das Eintrittsdatum darf nicht in der Vergangenheit liegen"})
         _start_coupled(db, app, t, inp, actor, sent_directly=False)
+    elif key == "T17":
+        _record_interview(db, app, inp, actor)
+        _set_status(db, app, "gespraech_durchgefuehrt", key, actor)
+    elif key == "T18":
+        if not inp.reason or not inp.reason.strip():
+            _required({"reason": "Pflichtfeld"})
+        assert inp.reason is not None
+        _cancel_interviews_with_message(db, app, inp, actor)
+        _set_status(db, app, "in_pruefung", key, actor, reason=inp.reason.strip())
+    elif key == "T19":
+        _set_status(db, app, "in_entscheidungsfindung", key, actor)
+    elif key == "T22":
+        if inp.start_date is None:
+            _required({"start_date": "Pflichtfeld"})
+        assert inp.start_date is not None
+        app.start_date = inp.start_date
+        complete_tasks(db, app.id, ("abschliessende_entscheidung",), actor.user_id)
+        _set_status(
+            db,
+            app,
+            "eingestellt",
+            key,
+            actor,
+            reason=f"Eintritt am {inp.start_date.strftime('%d.%m.%Y')}",
+        )
     elif key == "T23":
         errors = {}
         if inp.occurred_on is None or inp.occurred_on > berlin_today():
@@ -723,15 +762,23 @@ def _start_coupled(
 ) -> None:
     assert app.email
     template_key = MESSAGE_TEMPLATES[t.key]
-    rendered = _apply_override(_render(db, app, template_key, _transition_values(t.key, inp)), inp.message)
+    rendered = _apply_override(_render(db, app, template_key, _transition_values(db, app, t.key, inp)), inp.message)
     target = t.targets[0]
-    linked = {
+    linked: dict[str, object] = {
         "key": t.key,
         "from": app.status,
         "to": target,
         "initiated_by": str(actor.user_id) if actor.user_id else None,
         "sent_directly": sent_directly,
     }
+    ics_content = None
+    if t.key in ("T12", "T20"):
+        assert inp.appointment is not None
+        interview = interviews.create(db, app, inp.appointment, actor.user_id)
+        linked["interview_id"] = str(interview.id)
+        ics_content = interviews.applicant_ics(db, app, interview)
+    if t.key == "T21" and isinstance(inp, TransitionInput) and inp.start_date is not None:
+        linked["start_date"] = inp.start_date.isoformat()
     message_id = outbox.enqueue(
         db,
         idempotency_key=f"uebergang:{t.key}:{app.id}:{uuid.uuid4()}",
@@ -740,6 +787,7 @@ def _start_coupled(
         audience="extern",
         application_id=app.id,
         created_by_user_id=actor.user_id,
+        ics_content=ics_content,
     )
     assert message_id is not None
     db.execute(update(EmailMessage).where(EmailMessage.id == message_id).values(linked_transition=linked))
@@ -796,8 +844,17 @@ def complete_pending(db: Session, msg: EmailMessage) -> None:
     app.pending_transition = None
     if to == "eingeladen":
         complete_tasks(db, app.id, ("freigabe_einladung", "widerspruch_klaeren"), initiated)
+    elif to == "zusage_erteilt":
+        complete_tasks(db, app.id, ("abschliessende_entscheidung",), initiated)
+        if pending.get("start_date"):
+            app.start_date = date.fromisoformat(pending["start_date"])
     else:
         complete_tasks(db, app.id, ("freigabe_absage", "widerspruch_klaeren"), initiated)
+    if pending.get("interview_id"):
+        iv = db.get(Interview, uuid.UUID(pending["interview_id"]))
+        if iv is not None and iv.status == "geplant":
+            iv.invitation_pending = False
+            interviews.notify_participants(db, app, iv, "neu")
     _set_status(db, app, to, key, audit.SYSTEM, actor_type="system", initiated_by=initiated)
     if to == "eingeladen":
         # Zuweisungen bleiben für Gespräch und Entscheidung bestehen; offene Sichtungsaufgaben entfallen.
@@ -836,6 +893,10 @@ def _cancel_pending_message(db: Session, app: Application, actor: audit.Actor) -
             raise conflict("Die Nachricht wurde bereits übergeben; der Übergang wird gleich vollzogen.")
         msg.status = "abgebrochen"
         msg.next_attempt_at = None
+    if pending.get("interview_id"):
+        iv = db.get(Interview, uuid.UUID(pending["interview_id"]))
+        if iv is not None and iv.status == "geplant":
+            interviews.cancel(db, app, iv, "Einladung nicht versendet", actor, inform_staff=False)
     app.pending_transition = None
     db.execute(
         update(Task)
@@ -1217,7 +1278,7 @@ def decide(
                 "entschieden haben. Bitte geben Sie einen Vorschlag ab."
             )
         if direct_key == "T12":
-            inp.appointment = _validate_appointment(inp.appointment)
+            inp.appointment = _validate_appointment(db, inp.appointment)
 
     _supersede_decisions(db, app.id, a.id)
     if f is not None:
@@ -1352,3 +1413,365 @@ def process_due_follow_ups(db: Session, today: date | None = None) -> int:
         audit.record(db, "follow_up.due", audit.SYSTEM, object_type="follow_up", object_id=fu.id, system=True)
     db.commit()
     return len(rows)
+
+
+# --------------------------------------------------------------------------- Vorstellungsgespräche (VG-01, 0.4.0)
+
+
+def _record_interview(db: Session, app: Application, inp: TransitionInput, actor: audit.Actor) -> Interview:
+    """T17: Gespräch als durchgeführt dokumentieren; Aufgabe „Abschließende Entscheidung“ an HR."""
+    from app.models.applications import INTERVIEW_RESULTS
+
+    current = [iv for iv in interviews.planned(db, app.id) if not iv.invitation_pending]
+    if inp.interview_id is not None:
+        current = [iv for iv in current if iv.id == inp.interview_id]
+    errors: dict[str, str] = {}
+    if not current:
+        errors["interview_id"] = "Kein geplanter Termin"
+    elif current[0].starts_at > utcnow():
+        errors["interview_id"] = "Der Termin liegt in der Zukunft"
+    if inp.result not in INTERVIEW_RESULTS:
+        errors["result"] = "Positiv, negativ oder offen"
+    if inp.notes is not None and len(inp.notes) > 20000:
+        errors["notes"] = "Text zu lang"
+    _required(errors)
+    iv = current[0]
+    iv.status = "durchgefuehrt"
+    iv.result = inp.result
+    iv.notes = (inp.notes or "").strip() or None
+    iv.recorded_by = actor.user_id
+    iv.recorded_at = utcnow()
+    create_task(
+        db,
+        type="abschliessende_entscheidung",
+        source_type="interview",
+        source_id=str(iv.id),
+        application_id=app.id,
+        due_at=_task_due(db, "abschliessende_entscheidung"),
+        assignee_org_unit_id=app.owning_org_unit_id,
+        title=f"Abschließende Entscheidung zu {app.number}",
+    )
+    _notify_hr(db, app, "gespraech_dokumentiert", f"Gespräch zu {app.number} dokumentiert", f"gespraech:{iv.id}")
+    audit.record(
+        db,
+        "interview.recorded",
+        actor,
+        object_type="interview",
+        object_id=iv.id,
+        details={"application_id": str(app.id), "result": inp.result},
+    )
+    return iv
+
+
+def _cancel_interviews_with_message(db: Session, app: Application, inp: TransitionInput, actor: audit.Actor) -> None:
+    """T18: geplante Termine absagen; auf Wunsch Terminabsage mit Kalender-Absage an Bewerbende."""
+    current = [iv for iv in interviews.planned(db, app.id) if not iv.invitation_pending]
+    if not current:
+        raise conflict("Es gibt keinen geplanten Termin.")
+    rendered = None
+    if inp.notify and app.email:
+        rendered = _apply_override(_render(db, app, "terminabsage", interviews.values_of(current[0])), inp.message)
+    reason = (inp.reason or "").strip()
+    for iv in current:
+        interviews.cancel(db, app, iv, reason, actor, inform_staff=True)
+        if rendered is not None and app.email:
+            outbox.enqueue(
+                db,
+                idempotency_key=f"terminabsage:{iv.id}:{iv.ics_sequence}",
+                to_address=app.email,
+                rendered=rendered,
+                audience="extern",
+                application_id=app.id,
+                created_by_user_id=actor.user_id,
+                ics_content=interviews.applicant_ics(db, app, iv, cancel=True),
+            )
+
+
+def _lock_interview(
+    db: Session, principal: Principal, permission: str, application_id: uuid.UUID, interview_id: uuid.UUID
+) -> tuple[Application, Interview]:
+    app = lock_application(db, principal, permission, application_id)
+    iv = db.execute(
+        select(Interview)
+        .where(Interview.id == interview_id, Interview.application_id == app.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).scalar_one_or_none()
+    if iv is None:
+        raise not_found()
+    return app, iv
+
+
+def reschedule_preview(
+    db: Session,
+    principal: Principal,
+    application_id: uuid.UUID,
+    interview_id: uuid.UUID,
+    appointment: AppointmentInput,
+) -> Preview:
+    if not can_application(db, principal, "interview.manage", application_id):
+        raise not_found()
+    app = db.get(Application, application_id)
+    iv = db.get(Interview, interview_id)
+    if app is None or iv is None or iv.application_id != app.id:
+        raise not_found()
+    appointment = _validate_appointment(db, appointment)
+    rendered = _render(db, app, "terminverschiebung", interviews.values_of_input(appointment))
+    return Preview("terminverschiebung", app.email, rendered.subject, rendered.body, [])
+
+
+def reschedule(
+    db: Session,
+    principal: Principal,
+    application_id: uuid.UUID,
+    interview_id: uuid.UUID,
+    appointment: AppointmentInput,
+    *,
+    notify_applicant: bool,
+    message: MessageOverride | None,
+    expected_version: int,
+) -> Interview:
+    """Termin verschieben (VG-01): Kalenderdatei als Aktualisierung (gleiche UID, höhere SEQUENCE)."""
+    app, iv = _lock_interview(db, principal, "interview.manage", application_id, interview_id)
+    if iv.version != expected_version:
+        raise conflict("Der Termin wurde zwischenzeitlich geändert.", extra={"current_version": iv.version})
+    if iv.status != "geplant" or app.status != "eingeladen" or iv.invitation_pending:
+        raise conflict("Nur ein versendeter, geplanter Termin einer eingeladenen Bewerbung kann verschoben werden.")
+    appointment = _validate_appointment(db, appointment)
+    old = {"starts_at": iv.starts_at.isoformat(), "location": iv.location}
+    removed = set(iv.participant_user_ids) - set(appointment.participant_user_ids)
+    if removed:
+        # Wer nicht mehr teilnimmt, erhält eine Absage für den bisherigen Termin.
+        snapshot = list(iv.participant_user_ids)
+        iv.participant_user_ids = list(removed)
+        iv.ics_sequence += 1
+        interviews.notify_participants(db, app, iv, "abgesagt")
+        iv.participant_user_ids = snapshot
+    iv.starts_at = appointment.starts_at
+    iv.duration_minutes = appointment.duration_minutes
+    iv.location = appointment.location.strip()
+    iv.video_url = appointment.video_url
+    iv.contact_name = appointment.contact_name
+    iv.participant_user_ids = appointment.participant_user_ids
+    iv.ics_sequence += 1
+    db.flush()
+    sent = False
+    if notify_applicant and app.email:
+        rendered = _apply_override(
+            _render(db, app, "terminverschiebung", interviews.values_of(iv)),
+            message,
+        )
+        outbox.enqueue(
+            db,
+            idempotency_key=f"terminverschiebung:{iv.id}:{iv.ics_sequence}",
+            to_address=app.email,
+            rendered=rendered,
+            audience="extern",
+            application_id=app.id,
+            created_by_user_id=principal.user.id,
+            ics_content=interviews.applicant_ics(db, app, iv),
+        )
+        sent = True
+    interviews.notify_participants(db, app, iv, "verschoben")
+    audit.record(
+        db,
+        "interview.rescheduled",
+        principal.actor,
+        object_type="interview",
+        object_id=iv.id,
+        details={"application_id": str(app.id), "old": old, "applicant_informed": sent},
+    )
+    db.flush()
+    return iv
+
+
+def update_interview_record(
+    db: Session,
+    principal: Principal,
+    application_id: uuid.UUID,
+    interview_id: uuid.UUID,
+    *,
+    result: str,
+    notes: str | None,
+    expected_version: int,
+) -> Interview:
+    """Gesprächsnotizen und Ergebnis eines durchgeführten Gesprächs nachträglich ergänzen."""
+    from app.models.applications import INTERVIEW_RESULTS
+
+    app, iv = _lock_interview(db, principal, "interview.record", application_id, interview_id)
+    if iv.version != expected_version:
+        raise conflict("Der Termin wurde zwischenzeitlich geändert.", extra={"current_version": iv.version})
+    if iv.status != "durchgefuehrt":
+        raise conflict("Notizen und Ergebnis gibt es nur für durchgeführte Gespräche.")
+    if result not in INTERVIEW_RESULTS:
+        _required({"result": "Positiv, negativ oder offen"})
+    iv.result = result
+    iv.notes = (notes or "").strip() or None
+    iv.recorded_by = principal.user.id
+    iv.recorded_at = utcnow()
+    audit.record(
+        db,
+        "interview.record.updated",
+        principal.actor,
+        object_type="interview",
+        object_id=iv.id,
+        details={"application_id": str(app.id), "result": result},
+    )
+    db.flush()
+    return iv
+
+
+# --------------------------------------------------------------------------- Zuständigkeit (P4-06)
+
+
+def notify_responsible(db: Session, app: Application, user_id: uuid.UUID, actor: audit.Actor) -> bool:
+    """Benachrichtigt die neu zuständige Person (In-App und E-Mail), sofern sie es nicht selbst übernommen hat.
+
+    Liefert True, wenn eine E-Mail in die Outbox gestellt wurde. Ohne Basisadresse (sys → Einstellungen)
+    entsteht nur der In-App-Hinweis, weil die Nachricht einen Link enthalten muss.
+    """
+    if user_id == actor.user_id:
+        return False
+    notify(
+        db,
+        [user_id],
+        type="zustaendigkeit",
+        text=f"Sie sind jetzt zuständig für {app.number}",
+        dedup_key=f"zustaendig:{app.id}:{app.version}:{user_id}",
+        application_id=app.id,
+    )
+    user = db.get(User, user_id)
+    base = get_system_settings(db).app_base_url
+    if user is None or not user.email or not user.is_active or not base:
+        return False
+    try:
+        rendered = templates.render(
+            db,
+            "interne_zuweisung",
+            {
+                "bewerbungsnummer": app.number,
+                "stellenbezeichnung": app.job_title or "Initiativbewerbung",
+                "link": f"{base}/app/bewerbungen/{app.id}",
+            },
+        )
+    except templates.TemplateError:
+        return False
+    return (
+        outbox.enqueue(
+            db,
+            idempotency_key=f"zustaendig:{app.id}:{app.version}:{user_id}",
+            to_address=user.email,
+            rendered=rendered,
+            audience="intern",
+            application_id=app.id,
+            recipient_user_id=user_id,
+        )
+        is not None
+    )
+
+
+# --------------------------------------------------------------------------- Kommunikation (P4-03)
+
+MANUAL_TEMPLATES = {"zwischenbescheid": "Zwischenbescheid"}
+
+
+def _manual_app(db: Session, principal: Principal, application_id: uuid.UUID) -> Application:
+    app = lock_application(db, principal, "application.communication.send", application_id)
+    if app.status in CLOSED_STATUSES:
+        raise conflict("Das Verfahren ist beendet. Es werden keine Nachrichten mehr versendet.")
+    if not app.email:
+        raise bad_request("Für diese Bewerbung ist keine E-Mail-Adresse hinterlegt.", {"email": "fehlt"})
+    return app
+
+
+def manual_message_preview(db: Session, principal: Principal, application_id: uuid.UUID, template_key: str) -> Preview:
+    if template_key not in MANUAL_TEMPLATES:
+        raise bad_request("Diese Vorlage kann nicht einzeln versendet werden.", {"template_key": "unzulässig"})
+    if not can_application(db, principal, "application.communication.send", application_id):
+        raise not_found()
+    app = db.get(Application, application_id)
+    assert app is not None
+    rendered = _render(db, app, template_key, {})
+    return Preview(template_key, app.email, rendered.subject, rendered.body, [])
+
+
+def send_manual_message(
+    db: Session,
+    principal: Principal,
+    application_id: uuid.UUID,
+    template_key: str,
+    message: MessageOverride | None,
+    expected_version: int,
+) -> uuid.UUID:
+    """Einzelne Nachricht ohne Statuswechsel (z. B. Zwischenbescheid), vor dem Versand bearbeitbar."""
+    if template_key not in MANUAL_TEMPLATES:
+        raise bad_request("Diese Vorlage kann nicht einzeln versendet werden.", {"template_key": "unzulässig"})
+    app = _manual_app(db, principal, application_id)
+    check_version(db, app, expected_version)
+    rendered = _apply_override(_render(db, app, template_key, {}), message)
+    assert app.email is not None
+    count = db.execute(
+        select(func.count())
+        .select_from(EmailMessage)
+        .where(EmailMessage.application_id == app.id, EmailMessage.template_key == template_key)
+    ).scalar_one()
+    msg_id = outbox.enqueue(
+        db,
+        idempotency_key=f"manuell:{app.id}:{template_key}:{count + 1}",
+        to_address=app.email,
+        rendered=rendered,
+        audience="extern",
+        application_id=app.id,
+        created_by_user_id=principal.user.id,
+    )
+    if msg_id is None:
+        raise conflict("Die Nachricht wurde soeben bereits angelegt.")
+    audit.record(
+        db,
+        "email.manual_queued",
+        principal.actor,
+        object_type="application",
+        object_id=app.id,
+        details={"template": template_key, "edited": message is not None},
+    )
+    return msg_id
+
+
+def resend_message(db: Session, principal: Principal, application_id: uuid.UUID, message_id: uuid.UUID) -> uuid.UUID:
+    """Bereits übergebene Nachricht erneut senden: neue Kopie mit eigenem Versandauftrag, Status bleibt."""
+    app = lock_application(db, principal, "application.communication.send", application_id)
+    msg = db.execute(
+        select(EmailMessage).where(
+            EmailMessage.id == message_id, EmailMessage.application_id == app.id, EmailMessage.audience == "extern"
+        )
+    ).scalar_one_or_none()
+    if msg is None:
+        raise not_found()
+    if msg.status != "an_smtp_uebergeben":
+        raise conflict("Nur bereits versendete Nachrichten können erneut gesendet werden.")
+    if not app.email:
+        raise bad_request("Für diese Bewerbung ist keine E-Mail-Adresse hinterlegt.", {"email": "fehlt"})
+    count = db.execute(
+        select(func.count()).select_from(EmailMessage).where(EmailMessage.idempotency_key.like(f"erneut:{msg.id}:%"))
+    ).scalar_one()
+    new_id = outbox.enqueue(
+        db,
+        idempotency_key=f"erneut:{msg.id}:{count + 1}",
+        to_address=app.email,
+        rendered=templates.Rendered(msg.subject, msg.body_text, msg.template_key or "", msg.template_version or 0),
+        audience="extern",
+        application_id=app.id,
+        created_by_user_id=principal.user.id,
+        ics_content=msg.ics_content,
+    )
+    if new_id is None:
+        raise conflict("Die Nachricht wurde soeben bereits erneut angelegt.")
+    audit.record(
+        db,
+        "email.resent",
+        principal.actor,
+        object_type="email_message",
+        object_id=msg.id,
+        details={"copy": str(new_id)},
+    )
+    return new_id

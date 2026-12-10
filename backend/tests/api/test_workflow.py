@@ -132,8 +132,9 @@ def test_illegal_transitions_are_rejected(db, hr, org, fb):  # noqa: F811
     # Absage aus „Neu eingegangen“ ist nicht vorgesehen
     r = go(hr, app.id, "T14")
     assert r.status_code == 409 and r.json()["current_status"] == "neu_eingegangen"
-    # unbekannter bzw. späterer Übergang
-    assert go(hr, app.id, "T17").status_code == 400
+    # späterer Übergang (Gespräch dokumentieren) ist aus „Neu eingegangen“ nicht zulässig
+    assert go(hr, app.id, "T17").status_code == 409
+    # unbekannter Übergang
     assert go(hr, app.id, "T99").status_code == 400
     # Fachbereich ohne Zuweisung sieht die Bewerbung nicht (AT-10)
     assert go(fb, app.id, "T02", version=1).status_code == 404

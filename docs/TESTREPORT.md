@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion mit Ergänzungen des Auftraggebers) |
+| Version | 0.4.0 (Phasen 1 bis 4) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
@@ -17,7 +17,7 @@
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.3.1` und `vamireo-recruiting-proxy:0.3.1` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.4.0` und `vamireo-recruiting-proxy:0.4.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -26,18 +26,18 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **183 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **196 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 145 bestanden (darunter 32 zum Bewerbungsablauf in `test_workflow.py`, 10 zu formatierten Texten, Impressum und Firmenkopf in `test_richtext_legal.py` und 7 zu Update-Mitteilungen in `test_release_notes.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 158 bestanden (darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (98 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (100 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **19 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 4 aus 0.3.1) in zwei aufeinanderfolgenden Läufen auf jeweils frischem Stack (Stand mit Update-Mitteilungen) |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **24 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1) auf frischem Stack |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -46,6 +46,19 @@
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
+
+### 3.0 Phase 4 (neu in 0.4.0)
+
+Nachweise in `backend/tests/api/test_phase4.py` (API, echte Datenbank, SMTP-Testserver) und `e2e/tests/phase4.spec.ts` (Browser, Mailpit).
+
+| AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|---|
+| AT-16 | Freigabe der Einladung | Einladung mit Termin, Ort oder Videolink und internen Teilnehmenden; Kalenderdatei `termin.ics` (RFC 5545) im Anhang; Status „Eingeladen“ erst nach SMTP-Übergabe. Verschieben sendet dieselbe UID mit höherer SEQUENCE; interne Teilnehmende erhalten eine eigene Datei ohne Namen der Bewerberin bzw. des Bewerbers. Im Browser in Mailpit geprüft | bestanden (S) | ja (Import in Outlook/Exchange) |
+| AT-17 | Freigabe der Absage | unverändert gegenüber 0.3.0. **Löschdatum nicht geprüft** – Aufbewahrungsfristen folgen mit Phase 5 | teilweise | ja |
+| AT-39 | Direktversand durch Fachbereich mit ausdrücklichem Recht | Regression: Versand nur mit Recht und bei einheitlicher Entscheidung, protokolliert; ohne Recht 403 | bestanden | – |
+| AT-43 | SMTP-Konfiguration | Regression: Testversand im Browser an Mailpit, Passwort in keiner Antwort | bestanden (S) | ja |
+
+Weitere Phase-4-Tests: Terminprüfung (Zukunft, Ende nach Beginn, Ort oder Link, gültige Teilnehmende), Terminabsage mit `METHOD:CANCEL` und Rückkehr in die Prüfung (T18), Rückzug sagt geplante Termine ab, Gespräch dokumentieren erst ab Terminbeginn (T17) und nachträglich korrigieren, Zweitgespräch (T20), Zusage mit Eintrittsdatum nach SMTP-Übergabe (T21), Einstellung (T22), Zwischenbescheid mit Vorschau, erneutes Senden als protokollierte Kopie, Kommunikation nur mit Recht, Vorlagenvorschau mit fiktiven Beispieldaten, E-Mail an neu zuständige Personen (P4-06) bzw. nur Benachrichtigung ohne öffentliche Adresse, ICS-Maskierung und Zeilenfaltung.
 
 ### 3.1 Phase 3 (neu in 0.3.0)
 
@@ -91,11 +104,11 @@ Weitere Phase-3-Tests ohne eigene AT-Nummer: widersprüchliche Entscheidungen er
 
 | AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
 |---|---|---|---|---|
-| AT-18 | Anmeldung mit Domänen-Zugangsdaten | jetzt auch im Browser: Gruppenmitglied meldet sich an und sieht keine fachlichen Inhalte; Nichtmitglied abgewiesen | bestanden (S) | ja |
+| AT-18 | Anmeldung mit Domänen-Zugangsdaten | jetzt auch im Browser: Gruppenmitglied meldet sich an und sieht keine fachlichen Inhalte; Nichtmitglied abgewiesen | bestanden (S) | bestätigt durch Auftraggeber (10.12.2026, siehe §9) |
 | AT-35 | Parallelbetrieb | `check-parallel.sh`: projektbezogene Namen, kein `container_name`; Fremdprojekt mit eigener Datenbank und eigenem Redis bleibt beim Neustart unberührt, Daten erhalten | bestanden (S) | ja |
 | AT-56 | Ungültige Zertifikate | zusätzlich abgelaufenes Serverzertifikat einer vertrauten CA abgewiesen (lokaler TLS-Server, nicht das Test-AD); Gegenprobe mit gültigem Zertifikat | bestanden (S) | ja |
 
-Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT-57 bis AT-61, AT-10 Basis, AT-33 vorab, AT-36 Teil) liefen mit der Testsuite 0.3.0 erneut und haben denselben Status wie im Report 0.1.0. Die Abnahmetests aus Phase 2 liefen ebenfalls erneut mit unverändertem Ergebnis; AT-41 umfasst jetzt zusätzlich die internen Seiten aus Phase 3 (Akte, Dialoge, Tafel, Kalender, Feiertage, Fristen).
+Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT-57 bis AT-61, AT-10 Basis, AT-33 vorab, AT-36 Teil) liefen mit der Testsuite 0.4.0 erneut und haben denselben Status wie im Report 0.1.0. Die Abnahmetests aus Phase 2 liefen ebenfalls erneut mit unverändertem Ergebnis; AT-41 umfasst jetzt zusätzlich die internen Seiten aus Phase 3 (Akte, Dialoge, Tafel, Kalender, Feiertage, Fristen).
 
 ## 4. End-to-End-Tests (Playwright)
 
@@ -117,16 +130,27 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | Fachbereich: Erstanmeldung, Aufgabe „Zur Sichtung“, Entscheidung mit drei gleichrangigen Optionen ohne Vorauswahl (axe) | bestanden |
 | Personalabteilung: Einladung mit Termin, Vorschau (Senden erst danach), Versand an Mailpit, Status „Eingeladen“ erst nach Übergabe; Kalender (axe) | bestanden (S) |
 | 0.3.1: Stellentext mit dem Editor (Aufzählung über die Werkzeugleiste) erfassen; das Portal zeigt die Liste formatiert (axe auf dem Stellenformular mit Editor) | bestanden |
-| 0.3.1: Update-Mitteilung „VAMIREO.recruiting 0.3.1: Neuerungen“ nach Aktivierung des E-Mail-Versands in Mailpit, je Person genau einmal; Versandstand unter sys → Einstellungen (axe) | bestanden (S) |
+| 0.3.1: Update-Mitteilung „VAMIREO.recruiting <laufende Version>: Neuerungen“ nach Aktivierung des E-Mail-Versands in Mailpit, je Person genau einmal; Versandstand unter sys → Einstellungen (axe) | bestanden (S) |
 | 0.3.1: Administration pflegt Anschrift und Kontakt der Gesellschaft; Software-Info und Handbuch in „sys“ → Info (axe, Handbuch auch in schmaler Ansicht) | bestanden |
 | 0.3.1: Datenschutzbeauftragte Person veröffentlicht das Impressum mit dem Editor | bestanden |
 | 0.3.1: Karriereportal mobil: Firmenkopf aus der Organisation, Impressum und Datenschutzhinweis im Fuß (axe) | bestanden |
 | 0.3.1: Fachbereich sieht in „sys“ nur Software-Info und Handbuch, keine Verwaltungsseiten | bestanden |
+| 0.4.0: Einladung enthält Kalenderdatei (Mailpit); Akte zeigt das Gespräch mit Termin und Ort (axe) | bestanden (S) |
+| 0.4.0: Termin verschieben mit interner Teilnehmerin und Videolink; Vorschau vor dem Senden; aktualisierte Kalenderdatei an Bewerbende und interne Datei an die Teilnehmerin; Gespräch im Kalender (axe) | bestanden (S) |
+| 0.4.0: Zwischenbescheid mit Vorschau senden und erneut senden; Kommunikationsverlauf mit Text und Kennzeichnung der Kopie (axe) | bestanden (S) |
+| 0.4.0: sys → Vorlagen: Vorschau mit Beispieldaten (axe) | bestanden |
+| 0.4.0: Termin absagen: zurück in die Prüfung, Absage mit Kalenderdatei `METHOD:CANCEL` | bestanden (S) |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| 0.4.0 (Entwicklung): Kalenderdatei maskierte Semikolons falsch (`\;` als ungültige Escape-Sequenz im Python-Quelltext) | korrekte Maskierung; Test `test_ics_escaping_and_folding` |
+| 0.4.0 (Entwicklung): Der Policy-Abdeckungstest kannte nur Richtlinien `application.*` unter `/applications`; die neuen Gesprächsendpunkte prüfen `interview.*` | Test lässt `object:interview.*` zu; Architektur §16.9 |
+| 0.4.0 (Browser-Test): Nach einer 429-Antwort der Anmeldebremse leert die Anmeldeseite das Passwortfeld; die Anmeldehilfe im neuen Test füllte es nicht erneut aus (Fehler im Test) | Passwort wird je Versuch neu eingetragen |
+| 0.4.0 (Browser-Test): Im neuen Test war die Prüfung auf „Abgesagt“ mehrdeutig (Kennzeichen und Feldbezeichnung, Fehler im Test) | Prüfung auf das Kennzeichen |
+| 0.4.0 (Browser-Test): Der Test aus 0.3.1 erwartete die Update-Mitteilung fest für Version 0.3.1 | Test liest die laufende Version aus `VERSION` |
+| 0.4.0 (lokal): Ein separat gestartetes Test-AD belegte Port 16636; das Test-AD des E2E-Stacks blieb ohne Netz, die LDAP-Browser-Tests schlugen fehl (Umgebung, nicht Anwendung) | separaten Container vor dem Lauf stoppen (TESTPLAN §4c) |
 | E2E (0.3.1): Gelegentlich scheiterte eine Anmeldung in der schnellen Testfolge an der Anmeldebremse des Proxys (10 Anmeldungen je Minute und IP, gewollt). Die Oberfläche zeigte dabei nur „Die Aktion ist fehlgeschlagen.“ | Verständliche Meldung bei 429 („Zu viele Anfragen in kurzer Zeit …“); der Browser-Test wartet in diesem Fall und meldet sich erneut an. Die Grenze selbst bleibt unverändert. |
 | CI (0.3.1, axe): Breite Tabellen im Administrationshandbuch scrollten waagerecht, waren aber per Tastatur nicht erreichbar (WCAG 2.1.1, `scrollable-region-focusable`). Lokal nicht aufgefallen, weil die Tabellen dort ohne Scrollen passten | Tabellenbereich ist fokussierbar und als Region benannt; der Browser-Test prüft das Handbuch zusätzlich in schmaler Ansicht (800 px) |
 | 0.3.1 (Entwicklung): Der Editor stürzte auf der Seite „Datenschutz und Impressum“ ab, wenn er neu aufgebaut wurde (Zugriff auf eine bereits zerstörte Editor-Instanz) | Editor wird nur einmal erzeugt; Attribute werden nachträglich gesetzt; Prüfungen auf zerstörte Instanz |
@@ -158,6 +182,8 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48499825277 | `973af3a` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (15 bestanden, 1 fehlgeschlagen, 3 nicht ausgeführt: Tabellen im Handbuch, §5) |
 | 48501324785 | `6a9a6d7` | alle Jobs bestanden: `backend` (176 Tests), `frontend`, `images` (Trivy), `e2e` (19 bestanden) |
 | 48504643026 | `0df5fd2` | alle Jobs bestanden: `backend` (183 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (19 bestanden, darunter Update-Mitteilung über Mailpit) |
+| 48514179107 | `24a3ff8` | alle Jobs bestanden (0.4.0: Code für Phase 4 mit den Backend-Tests, noch ohne Browser-Tests Phase 4) |
+| 48516688463 | `f91c4e2` | alle Jobs bestanden: `backend` (196 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (24 bestanden, darunter 5 zu Phase 4 über Mailpit) |
 
 Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 
@@ -174,3 +200,11 @@ Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Da
 5. Impressum: Inhalt und verantwortliche Person durch den Auftraggeber; ohne veröffentlichtes Impressum zeigt das Portal keinen Impressums-Link (OE-37). Vor einem Echtbetrieb zwingend.
 6. Editor: Test mit Screenreader und Einfügen aus Word/Outlook (TESTPLAN §6).
 7. Fachliche Durchsicht von Oberfläche, Portal und Logo-Darstellung (AT-36/AT-37, OE-04).
+8. Kalenderdateien: Import in Outlook/Exchange des Auftraggebers; Gesprächsdokumentation, Zusage und Einstellung im Browser (bisher nur API-Tests).
+9. AT-17 vollständig erst mit dem Löschdatum (Phase 5).
+
+## 9. Rückmeldungen des Auftraggebers aus der realen Umgebung
+
+| Datum | Gegenstand | Rückmeldung | Einordnung |
+|---|---|---|---|
+| 10.12.2026 | LDAP/AD-Anbindung | „Die LDAP-Anbindung … funktioniert“ – in der Installation des Auftraggebers eingerichtet und in Betrieb | Anmeldung mit Domänen-Zugangsdaten (AT-18) gilt damit real als bestätigt. Kein Testprotokoll im Repository; einzelne Prüfkriterien (z. B. abgelaufenes Zertifikat AT-56, Revalidierung AT-51/AT-52, deaktiviertes AD-Konto AT-61) sind real nicht einzeln nachgewiesen und bleiben mit Simulation belegt. |

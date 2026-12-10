@@ -29,6 +29,8 @@ class OutgoingMail:
     subject: str
     body: str
     message_id: str
+    # Kalenderdatei (iCalendar, CRLF) als Anhang `termin.ics`; METHOD steht in der Datei selbst
+    ics: str | None = None
 
 
 def get_config(db: Session) -> SmtpConfig:
@@ -84,6 +86,18 @@ def _mime(cfg: SmtpConfig, mail: OutgoingMail) -> MimeMessage:
     msg["Message-ID"] = mail.message_id
     msg["Auto-Submitted"] = "auto-generated"
     msg.set_content(mail.body, charset="utf-8")
+    if mail.ics:
+        method = "REQUEST"
+        for line in mail.ics.splitlines():
+            if line.startswith("METHOD:"):
+                method = line.split(":", 1)[1].strip()
+        msg.add_attachment(
+            mail.ics.encode("utf-8"),
+            maintype="text",
+            subtype="calendar",
+            filename="termin.ics",
+            params={"method": method, "charset": "utf-8"},
+        )
     return msg
 
 

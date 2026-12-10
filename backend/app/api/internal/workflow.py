@@ -41,6 +41,8 @@ class AppointmentIn(BaseModel):
     duration_minutes: int | None = Field(default=None, ge=5, le=480)
     location: str = Field(min_length=1, max_length=300)
     contact_name: str | None = Field(default=None, max_length=200)
+    video_url: str | None = Field(default=None, max_length=500)
+    participant_user_ids: list[uuid.UUID] = Field(default_factory=list, max_length=20)
 
 
 class MessageIn(BaseModel):
@@ -60,6 +62,12 @@ class TransitionIn(BaseModel):
     occurred_on: date | None = None
     informed: str | None = Field(default=None, max_length=500)
     message: MessageIn | None = None
+    # seit 0.4.0: Gespräche, Zusage, Einstellung
+    interview_id: uuid.UUID | None = None
+    result: Literal["positiv", "negativ", "offen"] | None = None
+    notes: str | None = Field(default=None, max_length=20000)
+    notify: bool = True
+    start_date: date | None = None
 
 
 def _follow_up(f: FollowUpIn | None) -> engine.FollowUpInput | None:
@@ -67,7 +75,16 @@ def _follow_up(f: FollowUpIn | None) -> engine.FollowUpInput | None:
 
 
 def _appointment(a: AppointmentIn | None) -> engine.AppointmentInput | None:
-    return engine.AppointmentInput(a.starts_at, a.duration_minutes, a.location, a.contact_name) if a else None
+    if a is None:
+        return None
+    return engine.AppointmentInput(
+        a.starts_at,
+        a.duration_minutes,
+        a.location,
+        a.contact_name,
+        video_url=(a.video_url or "").strip() or None,
+        participant_user_ids=list(dict.fromkeys(a.participant_user_ids)),
+    )
 
 
 def _message(m: MessageIn | None) -> engine.MessageOverride | None:
@@ -86,6 +103,11 @@ def _transition_input(body: TransitionIn) -> engine.TransitionInput:
         occurred_on=body.occurred_on,
         informed=body.informed,
         message=_message(body.message),
+        interview_id=body.interview_id,
+        result=body.result,
+        notes=body.notes,
+        notify=body.notify,
+        start_date=body.start_date,
     )
 
 
@@ -149,6 +171,90 @@ def cancel_pending(
     app = engine.cancel_pending(db, principal, application_id, body.expected_version)
     db.commit()
     return _result(app)
+
+
+# --------------------------------------------------------------------------- Gespräche (P4-02)
+
+
+class RescheduleIn(BaseModel):
+    expected_version: int
+    appointment: AppointmentIn
+    notify_applicant: bool = True
+    message: MessageIn | None = None
+
+
+class InterviewOut(BaseModel):
+    id: uuid.UUID
+    status: str
+    version: int
+
+
+@router.post("/{application_id}/interviews/{interview_id}/reschedule/preview", response_model=PreviewOut)
+def reschedule_preview(
+    application_id: uuid.UUID,
+    interview_id: uuid.UUID,
+    body: RescheduleIn,
+    principal: Principal = Depends(require_object_permission("interview.manage")),
+    db: Session = Depends(get_db),
+) -> PreviewOut:
+    appointment = _appointment(body.appointment)
+    assert appointment is not None
+    p = engine.reschedule_preview(db, principal, application_id, interview_id, appointment)
+    return PreviewOut(**p.__dict__)
+
+
+@router.post("/{application_id}/interviews/{interview_id}/reschedule", response_model=InterviewOut)
+def reschedule(
+    application_id: uuid.UUID,
+    interview_id: uuid.UUID,
+    body: RescheduleIn,
+    principal: Principal = Depends(require_object_permission("interview.manage")),
+    db: Session = Depends(get_db),
+) -> InterviewOut:
+    """Termin verschieben: neue Kalenderdatei (gleiche UID, höhere SEQUENCE) an Bewerber und Teilnehmende."""
+    appointment = _appointment(body.appointment)
+    assert appointment is not None
+    iv = engine.reschedule(
+        db,
+        principal,
+        application_id,
+        interview_id,
+        appointment,
+        notify_applicant=body.notify_applicant,
+        message=_message(body.message),
+        expected_version=body.expected_version,
+    )
+    db.commit()
+    trigger(MAIL)
+    return InterviewOut(id=iv.id, status=iv.status, version=iv.version)
+
+
+class InterviewRecordIn(BaseModel):
+    expected_version: int
+    result: Literal["positiv", "negativ", "offen"]
+    notes: str | None = Field(default=None, max_length=20000)
+
+
+@router.put("/{application_id}/interviews/{interview_id}/record", response_model=InterviewOut)
+def record_interview(
+    application_id: uuid.UUID,
+    interview_id: uuid.UUID,
+    body: InterviewRecordIn,
+    principal: Principal = Depends(require_object_permission("interview.record")),
+    db: Session = Depends(get_db),
+) -> InterviewOut:
+    """Gesprächsnotiz und Ergebnis eines durchgeführten Gesprächs nachtragen oder korrigieren."""
+    iv = engine.update_interview_record(
+        db,
+        principal,
+        application_id,
+        interview_id,
+        result=body.result,
+        notes=body.notes,
+        expected_version=body.expected_version,
+    )
+    db.commit()
+    return InterviewOut(id=iv.id, status=iv.status, version=iv.version)
 
 
 # --------------------------------------------------------------------------- Zuweisungen
@@ -310,6 +416,7 @@ def edit(
     if app.status in engine.CLOSED_STATUSES:
         raise conflict("Beendete Verfahren können nicht mehr bearbeitet werden.")
     changed: list[str] = []
+    new_responsible: uuid.UUID | None = None
     sent = body.model_fields_set
     for name in EDITABLE:
         if name in sent:
@@ -338,6 +445,7 @@ def edit(
                 )
         app.responsible_hr_user_id = body.responsible_hr_user_id
         changed.append("responsible_hr_user_id")
+        new_responsible = body.responsible_hr_user_id
     if "due_date" in sent:
         new_due = end_of_day_berlin(body.due_date) if body.due_date else None
         if new_due != app.due_at:
@@ -365,7 +473,11 @@ def edit(
         object_id=app.id,
         details={"fields": changed, "reason": body.reason.strip()[:200]},
     )
+    if new_responsible is not None:
+        # P4-06: Wer neu zuständig wird, erfährt es per Hinweis und E-Mail
+        engine.notify_responsible(db, app, new_responsible, principal.actor)
     db.commit()
+    trigger(MAIL)
     return _result(app)
 
 

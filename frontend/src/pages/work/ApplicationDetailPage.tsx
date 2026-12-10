@@ -2,14 +2,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../../api/client";
-import { useAction } from "../../api/hooks";
 import type { ApplicationDetail, TransitionOption } from "../../api/types";
-import { MAIL_STATUS, SCAN_STATUS, formatBytes, formatDate, formatDateTime } from "../../components/format";
+import { SCAN_STATUS, formatBytes, formatDate, formatDateTime } from "../../components/format";
 import { RichText } from "../../components/RichText";
 import { Alert, ErrorAlert, Loading } from "../../components/ui";
 import { AssignDialog } from "./workflow/AssignDialog";
 import { PersonChip } from "./workflow/PersonChip";
 import { TransitionDialog } from "./workflow/TransitionDialog";
+import { InterviewsPanel, MessagesPanel } from "./workflow/communication";
 import {
   AssignmentsPanel,
   EditDialog,
@@ -21,7 +21,6 @@ import {
 } from "./workflow/panels";
 
 const scan = (s: string) => SCAN_STATUS[s] ?? { label: s, kind: "" };
-const mail = (s: string) => MAIL_STATUS[s] ?? { label: s, kind: "" };
 
 export function ApplicationDetailPage() {
   const { id = "" } = useParams();
@@ -34,10 +33,6 @@ export function ApplicationDetailPage() {
   const [action, setAction] = useState<TransitionOption | null>(null);
   const [assigning, setAssigning] = useState(false);
   const [editing, setEditing] = useState(false);
-  const requeue = useAction(
-    (msgId: string) => api.post(`/applications/${id}/messages/${msgId}/requeue`),
-    [["application", id]],
-  );
   if (app.isLoading) return <Loading />;
   if (!app.data) return <ErrorAlert error={app.error} />;
   const a = app.data;
@@ -149,6 +144,12 @@ export function ApplicationDetailPage() {
               {a.source_label}
               {a.source_detail ? ` (${a.source_detail})` : ""}
             </dd>
+            {a.start_date && (
+              <>
+                <dt>Eintritt</dt>
+                <dd>{formatDate(a.start_date)}</dd>
+              </>
+            )}
             <dt>Bearbeitungsfrist</dt>
             <dd>{formatDateTime(a.due_at)}</dd>
             <dt>Datenschutz</dt>
@@ -161,6 +162,7 @@ export function ApplicationDetailPage() {
         </section>
       </div>
       <AssignmentsPanel a={a} refresh={refresh} />
+      <InterviewsPanel a={a} refresh={refresh} />
       <FollowUpsPanel a={a} />
       <section className="card" aria-labelledby="angaben">
         <h2 id="angaben">Angaben</h2>
@@ -230,45 +232,7 @@ export function ApplicationDetailPage() {
           {w.can_upload && <UploadForm a={a} refresh={refresh} />}
         </section>
       )}
-      {a.messages && (
-        <section className="card" aria-labelledby="kommunikation">
-          <h2 id="kommunikation">E-Mails an die Bewerberin bzw. den Bewerber</h2>
-          <ErrorAlert error={requeue.error} />
-          {a.messages.length === 0 ? (
-            <p className="muted">Keine E-Mails.</p>
-          ) : (
-            <ul className="plain">
-              {a.messages.map((m) => (
-                <li key={m.id} className="message">
-                  <div className="row">
-                    <strong>{m.subject}</strong>
-                    <span className={`badge ${mail(m.status).kind}`}>{mail(m.status).label}</span>
-                  </div>
-                  <div className="muted">
-                    an {m.to_address} · erstellt {formatDateTime(m.created_at)}
-                    {m.handed_over_at && ` · übergeben ${formatDateTime(m.handed_over_at)}`}
-                    {m.status === "ausstehend" &&
-                      m.attempts > 0 &&
-                      ` · Versuch ${m.attempts} von ${m.max_attempts}, nächster ${formatDateTime(m.next_attempt_at)}`}
-                  </div>
-                  {m.last_error && m.status !== "an_smtp_uebergeben" && (
-                    <Alert kind="warn">Letzter Fehler: {m.last_error}</Alert>
-                  )}
-                  {m.status === "fehlgeschlagen" && a.can_requeue && (
-                    <button
-                      className="btn small"
-                      onClick={() => requeue.mutate(m.id)}
-                      disabled={requeue.isPending}
-                    >
-                      Erneut senden
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      <MessagesPanel a={a} refresh={refresh} />
       <NotesPanel a={a} refresh={refresh} />
       <RatingsPanel key={`r${a.version}`} a={a} refresh={refresh} />
       <section className="card" aria-labelledby="verlauf">
@@ -288,6 +252,7 @@ export function ApplicationDetailPage() {
           applicationId={a.id}
           version={a.version}
           transition={action}
+          defaultStartDate={a.start_date}
           onClose={() => setAction(null)}
           onDone={done}
         />

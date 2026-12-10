@@ -65,7 +65,9 @@ def test_application_endpoints_use_object_permissions():
     for method, path, route in _routes():
         if path.startswith("/api/internal/v1/applications"):
             markers = _markers(route.dependant)
-            assert any(m.startswith("object:application.") for m in markers), f"{method} {path}: {markers}"
+            # Gesprächsendpunkte prüfen objektbezogen das Gesprächsrecht (interview.*) an der Bewerbung
+            allowed = ("object:application.", "object:interview.")
+            assert any(m.startswith(allowed) for m in markers), f"{method} {path}: {markers}"
 
 
 def test_openapi_not_public(client):

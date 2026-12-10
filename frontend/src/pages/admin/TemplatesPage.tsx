@@ -60,6 +60,14 @@ function TemplateForm({ t }: { t: Template }) {
   const [body, setBody] = useState(t.body_text);
   const [saved, setSaved] = useState(false);
   const save = useAction((b: object) => api.put(`/admin/email-templates/${t.id}`, b), [["email-templates"]]);
+  const preview = useAction(
+    () =>
+      api.post<{ subject: string; body: string }>(`/admin/email-templates/${t.id}/preview`, {
+        subject,
+        body_text: body,
+      }),
+    [],
+  );
   return (
     <form
       className="card"
@@ -108,9 +116,24 @@ function TemplateForm({ t }: { t: Template }) {
           <span className="error">{fieldError(save.error, "body_text")}</span>
         )}
       </div>
-      <button className="btn primary" type="submit" disabled={save.isPending}>
-        Speichern
-      </button>
+      <div className="row">
+        <button className="btn primary" type="submit" disabled={save.isPending}>
+          Speichern
+        </button>
+        <button type="button" className="btn" onClick={() => preview.mutate()} disabled={preview.isPending}>
+          Vorschau mit Beispieldaten
+        </button>
+      </div>
+      <ErrorAlert error={preview.error} />
+      {preview.data && !preview.error && (
+        <div className="subform" aria-live="polite">
+          <p className="muted">Vorschau mit fiktiven Beispieldaten (nicht gespeichert):</p>
+          <p>
+            <strong>{preview.data.subject}</strong>
+          </p>
+          <div className="pre-line">{preview.data.body}</div>
+        </div>
+      )}
     </form>
   );
 }

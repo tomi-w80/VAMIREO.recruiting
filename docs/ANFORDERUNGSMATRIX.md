@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Implementierungsstand | Version 0.3.1 (Phasen 1 bis 3, Korrekturversion 1). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.4.0 (Phasen 1 bis 4). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -56,23 +56,23 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | getestet (bestanden, Simulation) |
-| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | getestet (bestanden, Simulation) |
-| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
+| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
+| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.4 | Attributzuordnung: Benutzername, Verzeichnis-ID, Vorname, Nachname, E-Mail | P1-10, P1-11 | AT-49, AT-58 | I | getestet (bestanden, Simulation) |
 | AUTH-01.5 | Verbindungstest, Test Benutzerauthentifizierung, Test Gruppenzugehörigkeit | P1-10 | AT-46, ZT-AUTH-01.5 | I, E | getestet (bestanden, Simulation) |
-| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation) – fremde CA, falscher Hostname, abgelaufenes Zertifikat |
+| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation) – fremde CA, falscher Hostname, abgelaufenes Zertifikat · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.7 | LDAP-Konfigurationsänderung ohne Neubau/Neustart wirksam | P1-05, P1-10 | AT-54 | I | getestet (bestanden, Simulation) |
 | AUTH-01.8 | Geheimnisse geschützt; nie im Klartext in UI, Logs, Quellcode | P1-05 | ZT-AUTH-01.8 | A, I | getestet (bestanden) |
 | AUTH-01.9 | Gruppenmitgliedschaft ist Voraussetzung, verleiht aber keine fachlichen Rechte | P1-11 | AT-48, AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.10 | Keine weiteren AD-Gruppen bzw. AD-basierte Rollenzuordnung | P1-11 | AT-50 | I | getestet (bestanden, Simulation) |
-| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) – API und Browser |
+| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) – API und Browser · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.12 | Automatische Profilanlage bei erster Anmeldung über stabile Verzeichnis-ID | P1-11 | AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.13 | Übernahme und Aktualisierung von Vorname, Nachname, Benutzername, E-Mail | P1-11 | AT-58, ZT-AUTH-01.13 | I | getestet (bestanden, Simulation) |
 | AUTH-01.14 | Neue LDAP-Benutzer ohne fachliche Rechte; Freischaltung durch Administrator | P1-11, P1-14 | AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.15 | Keine Speicherung von AD-Passwörtern | P1-11 | ZT-AUTH-01.15 (DB- und Log-Durchsuchung nach Testpasswort) | I | umgesetzt (ZT-AUTH-01.15 ausstehend) |
-| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | getestet (bestanden, Simulation) |
-| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
+| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.18 | AD nicht verifizierbar → keine neue LDAP-Anmeldung; bestehende Sitzungen nach Intervall sperren bis Bestätigung | P1-12 | AT-53, ZT-AUTH-01.18 | I | getestet (bestanden, Simulation) |
 | AUTH-01.19 | Intern entzogene Rechte wirken bei nächster serverseitiger Anfrage | P1-13 | AT-59 | A | getestet (bestanden) |
 | AUTH-01.20 | LDAP-Sync überschreibt keine internen Rollen, Org-Einheiten, Rechte | P1-11 | AT-58 | I | getestet (bestanden, Simulation) |
@@ -192,16 +192,16 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| VG-01.1 | Termine mit Datum, Uhrzeit, Dauer, Ort, Teilnehmern, Ansprechpartner, Videolink, Notizen, Ergebnis | P4-02 | ZT-VG-01.1 | A, E | offen |
-| VG-01.2 | Einladung, Verschiebung, Absage per E-Mail; optionale ICS-Datei | P4-02 | ZT-VG-01.2 | I | offen |
-| VG-01.3 | Abschlussentscheidung erfassen | P4-04 | ZT-VG-01.3 | A | offen |
+| VG-01.1 | Termine mit Datum, Uhrzeit, Dauer, Ort, Teilnehmern, Ansprechpartner, Videolink, Notizen, Ergebnis | P4-02 | ZT-VG-01.1 | A, E | getestet (bestanden) – API-Tests und Browser-Test (Termin, Teilnehmende, Videolink); Notiz und Ergebnis per API-Test |
+| VG-01.2 | Einladung, Verschiebung, Absage per E-Mail; optionale ICS-Datei | P4-02 | ZT-VG-01.2 | I | getestet (bestanden, Simulation) – ICS mit UID/SEQUENCE, METHOD REQUEST bzw. CANCEL; SMTP-Testserver und Mailpit |
+| VG-01.3 | Abschlussentscheidung erfassen | P4-04 | ZT-VG-01.3 | A | getestet (bestanden) – T17 bis T22 per API-Test; Freigaberegeln für die Zusage (BET-01) folgen mit Phase 5 |
 | EM-01.1 | SMTP konfigurierbar inkl. Testversand und Versandprotokoll | P2-07 | AT-43 | I, R | getestet (bestanden, Simulation) – Testversand; Versandprotokoll je Bewerbung |
 | EM-01.2 | SMTP-Zugangsdaten geschützt | P2-07 | AT-43 | A | getestet (bestanden) |
 | EM-01.3 | Zuverlässiger Versand mit begrenzten Wiederholungen | P2-07 | AT-07, ZT-EM-01.3 | I | getestet (bestanden, Simulation) |
-| EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | offen |
-| EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | in Arbeit (für die Eingangsvorlagen umgesetzt und getestet; übrige Vorlagen Phase 4) |
-| EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | in Arbeit – Vorschau und Bearbeitung vor dem Versand für Unterlagenanforderung, Einladung und Absage (Browser-Test); übrige Vorlagen Phase 4 |
-| EM-01.7 | Historie: Empfänger, Betreff, Inhalt, Zeitpunkt, Mitarbeiter, Versandstatus | P4-03 | AT-16, ZT-EM-01.7 | A | offen |
+| EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | in Arbeit – alle Vorlagen außer „Bewerberpool“ vorhanden und bearbeitbar (Vorschau mit Beispieldaten getestet); Bewerberpool folgt mit dem Talentpool in Phase 5 |
+| EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | getestet (bestanden) – für alle Vorlagen; Platzhalter `gespraechsdatum`, `gespraechsort`, `videolink`, `eintrittsdatum` ergänzt |
+| EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | getestet (bestanden) – alle manuell ausgelösten Bewerbermails (Unterlagenanforderung, Einladung, Terminverschiebung, Terminabsage, Absage, Zusage, Zwischenbescheid); Browser-Test für Einladung, Verschiebung, Absage des Termins und Zwischenbescheid |
+| EM-01.7 | Historie: Empfänger, Betreff, Inhalt, Zeitpunkt, Mitarbeiter, Versandstatus | P4-03 | AT-16, ZT-EM-01.7 | A | getestet (bestanden, Simulation) – inkl. erneutem Senden als Kopie (API- und Browser-Test) |
 | EM-01.8 | Zustände ausstehend/übergeben/fehlgeschlagen; kein Zustellversprechen; Dublettenvermeidung | P2-07 | ZT-EM-01.8 | I | getestet (bestanden, Simulation) |
 
 ### AK-01, DB-01, DB-02 – Akte, Dashboard, Eskalation (§18–20)
@@ -211,7 +211,7 @@
 | AK-01.1 | Zentrale Akte mit allen Bestandteilen und chronologischer Zeitleiste | P3-02 | ZT-AK-01.1 | E | getestet (bestanden) (Browser-Test) |
 | AK-01.2 | Mehrere Bewerbungen derselben Person getrennt; Dublettenhinweis ohne Zusammenführung | P3-02 | ZT-AK-01.2 | A | getestet (bestanden) |
 | AK-01.3 | Suche und Filter berechtigungskonform | P3-09 | AT-10, ZT-AK-01.3 | A | getestet (bestanden) |
-| DB-01.1 | Rollenbezogene Kennzahlen (alle aus §19) | P3-09 | ZT-DB-01.1 | A | in Arbeit – Kennzahlen umgesetzt und getestet; „anstehende Vorstellungsgespräche“ folgt mit Phase 4 |
+| DB-01.1 | Rollenbezogene Kennzahlen (alle aus §19) | P3-09 | ZT-DB-01.1 | A | getestet (bestanden) – inkl. „Gespräche in den nächsten 7 Tagen“ (0.4.0); Fachbereich, ausstehende Entscheidungen und Einladungen über die Statuszahlen |
 | DB-01.2 | Ansichten: Tabelle, Kanban, Aufgaben, Kalender, Suche, individuelle Filter | P3-09 | ZT-DB-01.2 | E | getestet (bestanden) – Tabelle, Tafel, Aufgaben, Kalender (Monatsliste), Suche, gespeicherte Filter |
 | DB-01.3 | Kanban unterliegt denselben Workflow- und Rechteregeln | P3-09 | AT-27, ZT-DB-01.3 | A, E | getestet (bestanden) – Tafel nutzt die serverseitig zulässigen Übergänge; per Tastatur bedienbar (Browser-Test) |
 | DB-02.1 | Konfigurierbare Bearbeitungsfristen und Stufen (3/5/10) | P3-08 | AT-15 | I | getestet (bestanden) |
@@ -341,6 +341,7 @@ Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur a
 | EX-04 | Impressum und Datenschutzhinweis auf der Karriereseite, frei eingebbar | P3-14 | ZT-EX-04, AT-41 (axe) | A, E | getestet (bestanden) (Texte des Auftraggebers fehlen: OE-09, OE-37) |
 | EX-05 | Firma im Kopf der Karriereseite, Daten aus der Organisation | P3-15 | ZT-EX-05 | A, E | getestet (bestanden) (Auswahl bei mehreren Gesellschaften: OE-38) |
 | EX-06 | Alle Mitarbeitenden über Updates per E-Mail informieren | P3-16 | ZT-EX-06 | U, A, E | getestet (bestanden, E-Mail als Simulation: SMTP-Testserver, Mailpit) (Abbestellen: OE-41) |
+| EX-07 | E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird (Wunsch vom 10.12.2026) | P4-06 | ZT-EX-07 | A | getestet (bestanden, Simulation) – Weiterleitung an Fachbereiche (seit 0.3.0) und neue Zuständigkeit in der Personalabteilung (0.4.0); ohne öffentliche Adresse nur Hinweis in der Anwendung |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 

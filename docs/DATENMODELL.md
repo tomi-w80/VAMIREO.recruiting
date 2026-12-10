@@ -372,7 +372,7 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `job_postings` | `description`, `requirements` statt `*_md`; zusätzlich `start_date_text` (z. B. „nach Vereinbarung“) und `published_at` | kein Markdown, siehe ARCHITEKTUR §16.6 |
 | `email_templates` | zusätzlicher Schlüssel `eingang_benachrichtigung` (intern) | interne Benachrichtigung der Personalabteilung bei Eingang (T01) |
 | `email_messages` | Outbox-Spalten `idempotency_key` (UNIQUE), `attempts`, `max_attempts`, `next_attempt_at`, `lease_until`, `last_error`, `handed_over_at`, `message_id_header`; Status `ausstehend`, `wird_gesendet`, `an_smtp_uebergeben`, `fehlgeschlagen` | transaktionale Outbox, AT-06/AT-07 |
-| `retention_rules`, `approval_rules`, `interviews`, `application_facts`, `applications.retention_until` | noch nicht angelegt | Phasen 4–6 |
+| `retention_rules`, `approval_rules`, `application_facts`, `applications.retention_until` | noch nicht angelegt | Phasen 5–6 |
 | `escalation_rules` → `task_rules` (0.3.0) | eine Zeile je Aufgabenart (PK `task_type`) mit `deadline_business_days`, `level1/2/3_business_days` (CHECK aufsteigend), `escalation_active`; fehlende Zeilen = Standard 3/3/5/10 | einfache Pflege je Aufgabenart; die Empfänger der Stufen sind fest geregelt (Stufe 1 zuständig, Stufe 2 + Personalabteilung, Stufe 3 Eskalationsziel der Einheit) |
 | `escalation_events` (0.3.0) | `recipients` (Anzahl) statt `message_ids` | Doppelversandschutz über UNIQUE `(task_id, level)` bleibt; die E-Mails stehen mit eigenem Idempotenzschlüssel in der Outbox |
 | `decisions` (0.3.0) | `proposed_slots`, `participants` als Text statt `jsonb` | Freitexteingabe in der Oberfläche; strukturierte Termine folgen mit `interviews` (Phase 4) |
@@ -393,3 +393,14 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `job_postings.description`, `requirements` | Inhalt jetzt bereinigtes HTML; Migration wandelt vorhandenen Text maskiert um | Editor für formatierten Text |
 | `applications.motivation_text` | Inhalt jetzt bereinigtes HTML; Migration wandelt vorhandenen Text maskiert um, Portal-Eingaben werden maskiert gespeichert | einheitliche Darstellung in der Akte |
 | `settings` (Schlüssel `system`) | `portal_company_id` | Auswahl der Gesellschaft im Portalkopf |
+
+### 5.2 Änderungen in 0.4.0 (Migration `20261211_0006`)
+
+| Tabelle / Spalte | Änderung | Begründung |
+|---|---|---|
+| `interviews` | neu: `id`, `application_id`, `status` (`geplant`, `durchgefuehrt`, `abgesagt`), `starts_at`, `duration_minutes` (5–480), `location`, `video_url`, `contact_name`, `participant_user_ids` (`uuid[]`), `ics_uid` (eindeutig), `ics_sequence`, `invitation_pending`, `result` (`positiv`, `negativ`, `offen`), `notes`, `recorded_by`, `recorded_at`, `cancelled_at`, `cancel_reason`, `created_by`, `created_at`, `updated_at`, `version` | VG-01. Abweichend von §3.5: kein Status `verschoben` (Verschieben ändert den Termin und erhöht `ics_sequence`), Teilnehmende als Liste von Benutzer-IDs statt eigener Tabelle `interview_participants` (externe Teilnehmende sind nicht vorgesehen), Ansprechperson als Text (`contact_name`) wie in der Einladung |
+| `interviews.invitation_pending` | neu | Termin aus T12/T20 gilt erst nach Übergabe der Einladung an den Mailserver als versendet; Abbruch des Versands sagt den Termin ab |
+| `applications.start_date` | neu, optional | Eintrittsdatum aus Zusage (T21) bzw. Einstellung (T22) |
+| `email_messages.ics_content` | neu, optional | Kalenderdatei als Anhang (`text/calendar`); bleibt für „Erneut senden“ erhalten |
+| `tasks.type` | zusätzlicher Wert `abschliessende_entscheidung` | Aufgabe nach dokumentiertem Gespräch |
+| `email_templates` | neue Vorlagen `terminverschiebung`, `terminabsage`, `zusage`, `interne_zuweisung`, `interner_termin` | EM-01, P4-06 |

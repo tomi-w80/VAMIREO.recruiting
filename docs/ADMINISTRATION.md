@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
+| Version | 0.4.0 (Phasen 1 bis 4) |
 | Stand | 10.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail. Löschregeln folgen mit Phase 5. |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit. Löschregeln folgen mit Phase 5. |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
@@ -135,7 +135,7 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Fehlgeschlagene Anmeldungen je IP-Adresse in 15 Minuten | 20 | 5–1000 |
 | Primärfarbe | `#0069b4` | `#RRGGBB` |
 | Eigenes Logo | Original-Logo | PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. Entfernen stellt das Original-Logo wieder her. |
-| Öffentliche Adresse der Anwendung | leer | z. B. `https://bewerbung.example.invalid`; Grundlage für Links in E-Mails, öffentliche Stellenlinks und QR-Codes. **Vor dem ersten Veröffentlichen eintragen.** |
+| Öffentliche Adresse der Anwendung | leer | z. B. `https://bewerbung.example.invalid`; Grundlage für Links in E-Mails, öffentliche Stellenlinks und QR-Codes. **Vor dem ersten Veröffentlichen eintragen.** Ohne diese Adresse werden interne E-Mails mit Link nicht versendet (Weiterleitung an Fachbereiche, neue Zuständigkeit, Erinnerungen); es erscheint nur der Hinweis in der Anwendung. Die Seite zeigt dann eine Warnung. |
 | Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | erscheint mittig in der Kopfzeile; Platzhalter `{{unternehmen}}`, wenn der Stelle keine Gesellschaft zugeordnet ist |
 | Adressen von VAMIREO.doku, VAMIREO.erp, VAMIREO.project | leer | Einträge im Anwendungsumschalter der Seitennavigation; leer = ausgeblendet. Nur `http(s)://`-Adressen. VAMIREO.recruiting funktioniert ohne die anderen Anwendungen. |
 | Maximale Größe je Datei | 20 MB | 1–50 MB |
@@ -178,18 +178,22 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 
 **Testversand:** Schickt eine Testnachricht an eine frei wählbare Adresse und meldet Erfolg oder den Fehler des Servers. Der Test wird protokolliert.
 
-**Verhalten im Betrieb:** E-Mails werden zusammen mit dem fachlichen Vorgang gespeichert und anschließend vom Hintergrunddienst versendet. Fällt der Mailserver aus, bleibt die Bewerbung gespeichert und der Versand wird wiederholt. Nach dem letzten Versuch erscheint die Nachricht in der Bewerbung als „fehlgeschlagen“, und die zuständige Personalabteilung erhält eine Aufgabe. Dort kann sie die Nachricht erneut einreihen.
+**Verhalten im Betrieb:** E-Mails werden zusammen mit dem fachlichen Vorgang gespeichert und anschließend vom Hintergrunddienst versendet. Fällt der Mailserver aus, bleibt die Bewerbung gespeichert und der Versand wird wiederholt. Nach dem letzten Versuch erscheint die Nachricht in der Bewerbung als „fehlgeschlagen“, und die zuständige Personalabteilung erhält eine Aufgabe. Dort kann sie die Nachricht mit „Erneut versuchen“ erneut einreihen.
+
+**Kalenderdateien (ab 0.4.0):** Einladungen, Terminverschiebungen und Terminabsagen tragen eine Kalenderdatei `termin.ics` als Anhang (Typ `text/calendar`). Die **Absenderadresse** steht darin als Organisator; ohne Absenderadresse wird der Termin nur als Veröffentlichung ohne Organisator verschickt. Jeder Termin hat eine feste Kennung; jede Änderung erhöht die Versionsnummer, damit Kalenderprogramme den Termin aktualisieren. Anhänge an Bewerbende sind ausschließlich diese Kalenderdateien.
 
 ## 10. E-Mail-Vorlagen
 
 **Administration → Vorlagen** (Recht `config.templates.manage`; Standardrolle Personalabteilung)
 
-- Vorlagen an Bewerbende: Eingangsbestätigung, Eingangsbestätigung Initiativbewerbung, Unterlagenanforderung, Einladung, Absage und Zwischenbescheid. Interne Vorlagen: Eingangsbenachrichtigung, interne Weiterleitung, Erinnerung und Eskalation.
-- Zusätzliche Platzhalter ab 0.3.0: `termin`, `dauer`, `ort`, `angeforderte_unterlagen`, `rueckmeldefrist` sowie nur intern `aufgabe`, `frist`, `stufe`.
-- Vor dem Versand von Unterlagenanforderung, Einladung und Absage sieht die bearbeitende Person eine Vorschau und kann Betreff und Text anpassen.
+- Vorlagen an Bewerbende: Eingangsbestätigung, Eingangsbestätigung Initiativbewerbung, Unterlagenanforderung, Einladung, Terminverschiebung, Terminabsage, Absage, Zusage und Zwischenbescheid. Interne Vorlagen: Eingangsbenachrichtigung, interne Weiterleitung, interne Zuweisung (neue Zuständigkeit), interner Gesprächstermin, Erinnerung und Eskalation.
+- Zusätzliche Platzhalter ab 0.3.0: `termin`, `dauer`, `ort`, `angeforderte_unterlagen`, `rueckmeldefrist` sowie nur intern `aufgabe`, `frist`, `stufe`. Ab 0.4.0: `gespraechsdatum` (gleich `termin`), `gespraechsort` (gleich `ort`; enthält bei Videogesprächen auch den Link), `videolink`, `eintrittsdatum`.
+- Vor dem Versand von Unterlagenanforderung, Einladung, Terminverschiebung, Terminabsage, Absage, Zusage und Zwischenbescheid sieht die bearbeitende Person eine Vorschau und kann Betreff und Text anpassen.
+- **Vorschau mit Beispieldaten (ab 0.4.0):** Unter jeder Vorlage zeigt „Vorschau mit Beispieldaten“ den aktuell eingegebenen (noch nicht gespeicherten) Text mit fiktiven Werten, z. B. „Erika Musterfrau“. Dabei gelten dieselben Prüfungen wie beim Speichern (unbekannte Platzhalter, interne Platzhalter, fehlende Pflichtplatzhalter).
 - Platzhalter in doppelten geschweiften Klammern, z. B. `{{vorname}}`. Verfügbar: `vorname`, `nachname`, `stellenbezeichnung`, `bewerbungsnummer`, `unternehmen`, `eingangsdatum`, `ansprechpartner`, `link` (nur interne Nachrichten). Unbekannte Platzhalter und interne Platzhalter in Vorlagen an Bewerbende werden beim Speichern abgewiesen. Pflichtplatzhalter einer Vorlage (z. B. `{{bewerbungsnummer}}` in der Eingangsbestätigung) dürfen nicht entfernt werden.
 - Jede Änderung erhöht die Version. Versendete Nachrichten merken sich die verwendete Version.
-- Nachrichten an Bewerbende enthalten nie interne Links und nie Anhänge.
+- Nachrichten an Bewerbende enthalten nie interne Links und keine Anhänge außer der Kalenderdatei eines Gesprächstermins.
+- Die internen Terminmails an Teilnehmende nennen nur Bewerbungsnummer, Zeit und Ort – nie den Namen der Bewerberin bzw. des Bewerbers.
 
 ## 11. Bewerbungsformular
 
@@ -223,7 +227,7 @@ Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das ber
 
 **sys → Bewerbungseingang → Fristen und Eskalation** (Recht `config.escalation.manage`)
 
-Je Aufgabenart (z. B. Eingang prüfen, Zur Sichtung, Einladung freigeben, Wiedervorlage):
+Je Aufgabenart (z. B. Eingang prüfen, Zur Sichtung, Einladung freigeben, Wiedervorlage; ab 0.4.0 auch „Abschließende Entscheidung nach dem Gespräch“):
 
 | Feld | Standard | Bedeutung |
 |---|---|---|

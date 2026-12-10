@@ -1,8 +1,7 @@
 """Übergangsmatrix als Daten (docs/WORKFLOW_STATUSMATRIX.md §2).
 
 API, Kanban-Ansicht und Tests leiten sich von dieser Tabelle ab. Nicht aufgeführte Übergänge sind
-unzulässig (AT-27). Übergänge, die in späteren Phasen folgen (Gespräche, Zusage, Einstellung:
-T17–T22), sind hier noch nicht enthalten und werden deshalb abgewiesen.
+unzulässig (AT-27). Seit 0.4.0 vollständig (T01–T27); Freigaberegeln (BET-01) folgen mit Phase 5.
 """
 
 from dataclasses import dataclass
@@ -164,6 +163,40 @@ TRANSITIONS: dict[str, TransitionDef] = {
             ("in_pruefung", "im_fachbereich"),
             "application.transition",
         ),
+        _t(
+            "T17",
+            "Gespräch dokumentieren",
+            {"eingeladen"},
+            ("gespraech_durchgefuehrt",),
+            "interview.record",
+        ),
+        _t("T18", "Termin absagen", {"eingeladen"}, ("in_pruefung",), "application.transition"),
+        _t(
+            "T19",
+            "Entscheidungsfindung beginnen",
+            {"gespraech_durchgefuehrt"},
+            ("in_entscheidungsfindung",),
+            "application.transition",
+        ),
+        _t(
+            "T20",
+            "Zu einem weiteren Gespräch einladen",
+            {"gespraech_durchgefuehrt", "in_entscheidungsfindung"},
+            ("eingeladen",),
+            "application.release",
+            kind="release",
+            coupled=True,
+        ),
+        _t(
+            "T21",
+            "Zusage versenden",
+            {"in_entscheidungsfindung"},
+            ("zusage_erteilt",),
+            "application.release",
+            kind="release",
+            coupled=True,
+        ),
+        _t("T22", "Einstellung erfassen", {"zusage_erteilt"}, ("eingestellt",), "application.transition"),
         _t(
             "T23",
             "Rückzug erfassen",

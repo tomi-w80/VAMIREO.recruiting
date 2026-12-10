@@ -183,7 +183,12 @@ export function DecisionDialog({
             nur möglich, wenn keine abweichende Entscheidung eines anderen Fachbereichs vorliegt.
           </Alert>
           {type === "einladung" && (
-            <AppointmentFields value={appointment} onChange={setAppointment} error={error} />
+            <AppointmentFields
+              applicationId={applicationId}
+              value={appointment}
+              onChange={setAppointment}
+              error={error}
+            />
           )}
           <MessageEditor
             value={message}

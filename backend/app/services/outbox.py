@@ -41,6 +41,7 @@ def enqueue(
     application_id: uuid.UUID | None,
     recipient_user_id: uuid.UUID | None = None,
     created_by_user_id: uuid.UUID | None = None,
+    ics_content: str | None = None,
 ) -> uuid.UUID | None:
     """Legt einen Versandauftrag an. Ein bereits vorhandener Schlüssel erzeugt keinen zweiten Auftrag."""
     cfg = smtp.get_config(db)
@@ -64,6 +65,7 @@ def enqueue(
             next_attempt_at=utcnow(),
             message_id_header=_message_id(cfg.from_address),
             created_by_user_id=created_by_user_id,
+            ics_content=ics_content,
         )
         .on_conflict_do_nothing(index_elements=[EmailMessage.idempotency_key])
         .returning(EmailMessage.id)
@@ -135,7 +137,10 @@ def dispatch_due(db: Session) -> dict[str, int]:
         return counts
     for msg in _claim(db, utcnow()):
         try:
-            smtp.send(cfg, smtp.OutgoingMail(msg.to_address, msg.subject, msg.body_text, msg.message_id_header))
+            smtp.send(
+                cfg,
+                smtp.OutgoingMail(msg.to_address, msg.subject, msg.body_text, msg.message_id_header, msg.ics_content),
+            )
         except smtp.SmtpError as exc:
             _failed(db, msg, str(exc), utcnow())
             counts["failed" if msg.status == "fehlgeschlagen" else "retry"] += 1

@@ -5,6 +5,29 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.4.0] – 2026-12-10
+
+Phase 4: Kommunikation. **Nicht produktionsbereit.** E-Mail-Nachweise als Simulation (SMTP-Testserver, Mailpit); die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (siehe `docs/TESTREPORT.md`).
+
+### Hinzugefügt
+
+- **Vorstellungsgespräche:** Termin mit Beginn, Dauer, Ort, optionalem Videolink (nur https), Ansprechperson und internen Teilnehmenden (mit Profilbild). Die Akte zeigt alle Gespräche mit Status, Teilnehmenden, Ergebnis und Notiz.
+- **Kalenderdatei:** Einladung, Terminverschiebung und Terminabsage enthalten eine Kalenderdatei (`termin.ics`) mit gleichbleibender Kennung und steigender Versionsnummer; Kalenderprogramme aktualisieren den Termin daher, statt einen zweiten anzulegen. Interne Teilnehmende erhalten eine eigene Kalenderdatei ohne Namen der Bewerberin bzw. des Bewerbers.
+- **Termin verschieben** (Akte → Gespräche) mit bearbeitbarer Vorschau; wer nicht mehr teilnimmt, erhält eine Absage des Termins.
+- **Neue Schritte im Ablauf:** Gespräch dokumentieren (Ergebnis positiv, offen oder negativ, Notiz), Termin absagen (zurück in die Prüfung), Entscheidungsfindung beginnen, zu einem weiteren Gespräch einladen, Zusage versenden (mit optionalem Eintrittsdatum), Einstellung erfassen. Zusage und weitere Einladung gelten erst nach Übergabe an den Mailserver.
+- Nach einem dokumentierten Gespräch entsteht die Aufgabe „Abschließende Entscheidung nach dem Gespräch“ für die Personalabteilung (Frist unter sys → Fristen und Eskalation).
+- **Kommunikationsverlauf:** Text jeder E-Mail aufklappbar, Absender (Person oder System), Kennzeichnung „mit Kalenderdatei“; bereits versendete E-Mails lassen sich als Kopie **erneut senden**; neue **Einzelnachricht** (Zwischenbescheid) mit bearbeitbarer Vorschau, ohne Statuswechsel.
+- **E-Mail-Vorlagen:** Vorschau mit fiktiven Beispieldaten vor dem Speichern; neue Vorlagen Terminverschiebung, Terminabsage, Zusage, interne Zuweisung und interner Gesprächstermin; neue Platzhalter `{{gespraechsdatum}}`, `{{gespraechsort}}`, `{{videolink}}`, `{{eintrittsdatum}}`.
+- **E-Mail bei neuer Zuständigkeit:** Wer in der Personalabteilung neu für eine Bewerbung zuständig wird, erhält einen Hinweis in der Anwendung und eine E-Mail mit Link (ohne Bewerberdaten). Für die Weiterleitung an Fachbereiche gab es das bereits.
+- **Übersicht:** Kennzahl „Gespräche in den nächsten 7 Tagen“; der Kalender zeigt geplante Gespräche mit Uhrzeit.
+- sys → Einstellungen weist darauf hin, wenn die öffentliche Adresse fehlt und deshalb keine internen E-Mails mit Link versendet werden.
+- Migration `20261211_0006`.
+
+### Geändert
+
+- Wird eine Bewerbung zurückgezogen oder abgeschlossen, werden geplante Gespräche abgesagt und interne Teilnehmende informiert.
+- Beim Erneut-Versuchen fehlgeschlagener E-Mails heißt die Schaltfläche jetzt „Erneut versuchen“; „Erneut senden“ steht für eine Kopie einer bereits versendeten E-Mail.
+
 ## [0.3.1] – 2026-12-10
 
 Korrekturversion zu Phase 3 mit Ergänzungen des Auftraggebers. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachweise weiterhin als Simulation (siehe `docs/TESTREPORT.md`).

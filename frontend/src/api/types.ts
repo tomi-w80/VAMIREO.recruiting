@@ -299,6 +299,10 @@ export interface OutboxMessage {
   handed_over_at: string | null;
   last_error: string | null;
   created_at: string;
+  body_text?: string;
+  created_by?: string | null;
+  has_calendar?: boolean;
+  is_copy?: boolean;
 }
 export interface ApplicationDetail extends ApplicationSummary {
   first_name: string;
@@ -333,7 +337,32 @@ export interface ApplicationDetail extends ApplicationSummary {
   }[];
   messages: OutboxMessage[] | null;
   can_requeue: boolean;
+  can_send_messages: boolean;
+  manual_templates: Record<string, string>;
+  start_date: string | null;
+  interviews: Interview[] | null;
+  can_manage_interviews: boolean;
+  can_record_interviews: boolean;
   workflow: Workflow;
+}
+export type InterviewResult = "positiv" | "negativ" | "offen";
+export interface Interview {
+  id: string;
+  status: "geplant" | "durchgefuehrt" | "abgesagt";
+  starts_at: string;
+  duration_minutes: number;
+  location: string;
+  video_url: string | null;
+  contact_name: string | null;
+  participants: PersonRef[];
+  invitation_pending: boolean;
+  result: InterviewResult | null;
+  notes: string | null;
+  recorded_by: PersonRef | null;
+  recorded_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  version: number;
 }
 export interface PersonRef {
   id: string;
@@ -446,10 +475,11 @@ export interface Dashboard {
   new_last_7_days: number;
   open_jobs: number | null;
   failed_messages: number;
+  upcoming_interviews: number;
 }
 export interface CalendarEntry {
   date: string;
-  kind: "wiedervorlage" | "aufgabe";
+  kind: "wiedervorlage" | "aufgabe" | "gespraech";
   title: string;
   application_id: string | null;
   application_number: string | null;

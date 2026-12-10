@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
+| Version | 0.4.0 (Phasen 1 bis 4) |
 | Stand | 10.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
-| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch. Gesprächstermine mit Ergebnis, Zusage und Einstellung (Übergänge T17–T22) folgen mit Phase 4. |
+| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf. Löschfristen, Talentpool und Statistik folgen mit Phase 5. |
 
 Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutz und Impressum, Feiertage, Fristen und Eskalation) beschreibt `ADMINISTRATION.md` (Administrationshandbuch). Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder neuen Version fortgeschrieben.
 
@@ -160,7 +160,7 @@ Nach dem Speichern öffnet sich die neue Bewerbung.
 
 ### 5.1 Übersicht auf der Startseite
 
-Mit dem Recht `application.list_summary` zeigt die Startseite Kennzahlen Ihres Zuständigkeitsbereichs: aktive Bewerbungen, veröffentlichte Stellen, neue Bewerbungen der letzten 7 Tage, Ihre offenen Zuweisungen, offene und überfällige Aufgaben, fällige Wiedervorlagen und fehlgeschlagene E-Mails sowie die aktiven Bewerbungen je Status. Ein Klick auf eine Kennzahl öffnet die passende Liste. Die Kennzahlen zählen nur; sie bewerten keine Personen.
+Mit dem Recht `application.list_summary` zeigt die Startseite Kennzahlen Ihres Zuständigkeitsbereichs: aktive Bewerbungen, veröffentlichte Stellen, neue Bewerbungen der letzten 7 Tage, Ihre offenen Zuweisungen, Gespräche in den nächsten 7 Tagen, offene und überfällige Aufgaben, fällige Wiedervorlagen und fehlgeschlagene E-Mails sowie die aktiven Bewerbungen je Status. Ein Klick auf eine Kennzahl öffnet die passende Liste. Die Kennzahlen zählen nur; sie bewerten keine Personen.
 
 Darunter stehen Ihre **offenen Aufgaben** (z. B. „Eingang prüfen“, „Zur Sichtung“, „Einladung freigeben“, „Widerspruch klären“, „Wiedervorlage“) und **Benachrichtigungen**.
 
@@ -172,9 +172,9 @@ Oben stehen Name, Bewerbungsnummer, Stelle und Status, rechts „Angaben korrigi
 - **Aktionen:** nur die Schritte, die im aktuellen Status zulässig sind und für die Sie berechtigt sind. Abschließende Aktionen (Rückzug, administrativer Abschluss, Absage anderweitig mitgeteilt) sind gestrichelt umrandet.
 - **Verfahren:** zuständige Organisationseinheit und zuständige Person der Personalabteilung mit Profilbild.
 - **Weiterleitungen und Entscheidungen** mit den Personen der Fachbereiche und ihren Profilbildern.
-- **Wiedervorlagen**, **Angaben**, **Unterlagen** (mit „Unterlage nachreichen“), **E-Mails**, **Interne Notizen**, **Bewertungen** und **Statusverlauf**.
+- **Gespräche** (siehe 5.9), **Wiedervorlagen**, **Angaben**, **Unterlagen** (mit „Unterlage nachreichen“), **E-Mails** (siehe 5.10), **Interne Notizen**, **Bewertungen** und **Statusverlauf**.
 
-**Angaben korrigieren** (Recht `application.edit`): Kontaktdaten, zuständige Person der Personalabteilung und Bearbeitungsfrist. Ein Grund ist Pflicht; das Protokoll vermerkt, welche Felder geändert wurden, nicht deren Inhalte.
+**Angaben korrigieren** (Recht `application.edit`): Kontaktdaten, zuständige Person der Personalabteilung und Bearbeitungsfrist. Ein Grund ist Pflicht; das Protokoll vermerkt, welche Felder geändert wurden, nicht deren Inhalte. Wird eine andere Person der Personalabteilung zuständig, erhält sie einen Hinweis in der Anwendung und eine E-Mail mit Link zur Akte (ohne Bewerberdaten; nur wenn unter sys → Einstellungen die öffentliche Adresse eingetragen ist).
 
 **Gleichzeitige Bearbeitung:** Hat eine andere Person die Bewerbung inzwischen geändert, wird Ihre Aktion abgewiesen und der neue Status genannt. Laden Sie die Akte neu und prüfen Sie die Änderung.
 
@@ -218,7 +218,7 @@ Nach einem Vorschlag erhält die Personalabteilung die Aufgabe „Einladung frei
 
 Beim Versand:
 
-1. Pflichtangaben ausfüllen (bei der Einladung: Beginn, Dauer, Ort, Ansprechperson).
+1. Pflichtangaben ausfüllen (bei der Einladung: Beginn, Dauer, Ort; optional Ansprechperson, Link zur Videokonferenz und interne Teilnehmende, siehe 5.9).
 2. „Vorschau erzeugen“: Die Nachricht wird aus der Vorlage erzeugt. Betreff und Text können Sie anpassen. Stehen Teile interner Notizen oder Begründungen im Text, erscheint ein Hinweis.
 3. „Senden“. Ohne Vorschau ist kein Versand möglich.
 
@@ -229,12 +229,44 @@ Der neue Status („Eingeladen“ bzw. „Abgelehnt“) wird **erst gesetzt, wen
 - Am Wiedervorlagedatum erhält die verantwortliche Person eine Aufgabe und eine Benachrichtigung – genau einmal, auch wenn die Prüfung mehrfach läuft (stündlich).
 - Aufgaben haben Fristen in Werktagen (ohne Wochenenden und Feiertage). Bleibt eine Aufgabe offen, wird gestuft erinnert: Stufe 1 die zuständige Person, Stufe 2 zusätzlich die Personalabteilung, Stufe 3 die Eskalationsstelle der Organisationseinheit. Die Tage legt die Administration fest (Standard 3, 5 und 10 Werktage).
 - Ist das Verfahren beendet, gibt es keine weiteren Erinnerungen.
-- **Bewerbungen → Kalender** zeigt Wiedervorlagen und Aufgabenfristen eines Monats, nach Tagen geordnet.
+- **Bewerbungen → Kalender** zeigt Wiedervorlagen, Aufgabenfristen und geplante Gespräche (mit Uhrzeit) eines Monats, nach Tagen geordnet. Gespräche sehen Personen mit Gesprächsrecht und die eingetragenen Teilnehmenden.
 
 ### 5.8 Notizen und Bewertungen
 
 - **Interne Notizen** schreiben alle Beteiligten mit dem entsprechenden Recht. Die Personalabteilung kann eine Notiz auf „Nur Personalabteilung“ beschränken. Eigene Notizen lassen sich bearbeiten; die Bearbeitung wird angezeigt.
 - **Bewertungen** sind freiwillig: je Kriterium eine Einschätzung von 1 bis 5 und ein Kommentar. Die Kriterien legt die Administration fest. Es wird keine Gesamtpunktzahl gebildet und nichts automatisch ausgewertet oder entschieden.
+
+### 5.9 Vorstellungsgespräche, Zusage und Einstellung
+
+**Einladung mit Termin.** Beim Versand der Einladung (5.6) legen Sie den Gesprächstermin an: Beginn (Ortszeit Deutschland), Dauer, Ort, optional Ansprechperson, ein Link zur Videokonferenz (nur Adressen mit `https://`) und **interne Teilnehmende**. Zur Auswahl stehen Personen, die die Bewerbung sehen dürfen; ihr Profilbild wird angezeigt.
+
+**Kalenderdatei.** Die E-Mail an die Bewerberin bzw. den Bewerber enthält eine Kalenderdatei (`termin.ics`), die sich in Outlook und anderen Kalenderprogrammen übernehmen lässt. Interne Teilnehmende erhalten – sobald die Einladung an den Mailserver übergeben ist – einen Hinweis in der Anwendung und eine eigene E-Mail mit Kalenderdatei. Diese nennt nur Bewerbungsnummer, Zeit und Ort, nicht den Namen der Bewerberin bzw. des Bewerbers.
+
+**Bereich „Gespräche“ in der Akte.** Hier stehen alle Termine mit Status (geplant, durchgeführt, abgesagt), Ort, Videolink, Teilnehmenden, Ergebnis und Gesprächsnotiz. Ergebnis und Notiz sehen nur Personen mit dem Recht „Gespräche einsehen“; Teilnehmende ohne dieses Recht sehen nur die Termine, an denen sie teilnehmen.
+
+| Aktion | Wo | Wirkung |
+|---|---|---|
+| Termin verschieben | Gespräche → „Termin verschieben“ | Neue Zeit, neuer Ort oder andere Teilnehmende. Optional E-Mail an die Bewerberin bzw. den Bewerber mit Vorschau. Alle erhalten eine aktualisierte Kalenderdatei; der Kalender ersetzt den alten Termin. Wer nicht mehr teilnimmt, erhält eine Absage. Der Status bleibt „Eingeladen“. |
+| Termin absagen | Aktionen | Begründung (intern) ist Pflicht. Optional E-Mail mit Absage der Kalenderdatei. Status zurück „In Prüfung“; Teilnehmende werden informiert. |
+| Gespräch dokumentieren | Aktionen (erst ab Beginn des Termins) | Ergebnis **positiv**, **offen** oder **negativ** und eine interne Notiz. Status „Gespräch durchgeführt“. Die Personalabteilung erhält die Aufgabe „Abschließende Entscheidung nach dem Gespräch“. Das Ergebnis ist Ihre Einschätzung; das System wertet es nicht aus. |
+| Gesprächsnotiz bearbeiten | Gespräche | Ergebnis und Notiz nachträglich ergänzen oder korrigieren. |
+| Entscheidungsfindung beginnen | Aktionen | Status „In Entscheidungsfindung“. |
+| Zu einem weiteren Gespräch einladen | Aktionen | Wie eine Einladung (neuer Termin, Vorschau, Versand). Status „Eingeladen“ erst nach Übergabe an den Mailserver. |
+| Zusage versenden | Aktionen | Optional Eintrittsdatum (nicht in der Vergangenheit); ohne Datum steht in der Zusage „wird noch mit Ihnen abgestimmt“. Vorschau, Versand; Status „Zusage erteilt“ erst nach Übergabe an den Mailserver. |
+| Einstellung erfassen | Aktionen | Eintrittsdatum ist Pflicht. Status „Eingestellt“. Danach „Verfahren abschließen“. |
+| Absage versenden | Aktionen | Auch nach einem Gespräch möglich (5.6). Geplante Gespräche werden dabei abgesagt. |
+
+Wird eine Bewerbung zurückgezogen oder abgeschlossen, werden geplante Gespräche automatisch abgesagt und die internen Teilnehmenden informiert.
+
+### 5.10 E-Mails an Bewerbende (Kommunikationsverlauf)
+
+Der Bereich **„E-Mails an die Bewerberin bzw. den Bewerber“** zeigt jede E-Mail mit Betreff, Versandstatus, Empfänger, Zeitpunkt der Erstellung, wer sie ausgelöst hat (Person oder „System“), Zeitpunkt der Übergabe an den Mailserver und – falls vorhanden – dem Hinweis „mit Kalenderdatei“. Mit **„Text anzeigen“** klappen Sie den versendeten Text auf.
+
+- **Erneut versuchen** (bei „Fehlgeschlagen“): startet eine neue Versuchsreihe für dieselbe E-Mail.
+- **Erneut senden** (bei „An Mailserver übergeben“): sendet eine Kopie, z. B. wenn die Bewerberin bzw. der Bewerber die E-Mail nicht erhalten hat. Die Kopie erscheint mit dem Hinweis „erneut gesendet“; der Status der Bewerbung ändert sich nicht.
+- **Nachricht senden:** Einzelnachricht ohne Statuswechsel, derzeit der **Zwischenbescheid**. Erst „Vorschau erzeugen“, dann Betreff und Text bei Bedarf anpassen und „Senden“. Bei beendeten Verfahren oder ohne E-Mail-Adresse ist das nicht möglich.
+
+Diese Aktionen setzen das Recht „E-Mails an Bewerbende senden“ voraus.
 
 ## 6. Hinweise zum Datenschutz
 

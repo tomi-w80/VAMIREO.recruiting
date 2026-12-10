@@ -22,7 +22,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -61,11 +61,14 @@ TASK_TYPES = (
     "loeschsperre_pruefen",
     "dokument_pruefung_fehlgeschlagen",
     "unterlagen_ausstehend",
+    "abschliessende_entscheidung",
 )
 TASK_STATUSES = ("offen", "erledigt", "aufgehoben")
 DECISION_TYPES = ("einladung", "ablehnung", "vertagung")
 FOLLOW_UP_STATUSES = ("offen", "faellig", "erledigt", "aufgehoben")
 NOTE_VISIBILITIES = ("personal_hr", "alle_beteiligten")
+INTERVIEW_STATUSES = ("geplant", "durchgefuehrt", "abgesagt")
+INTERVIEW_RESULTS = ("positiv", "negativ", "offen")
 
 
 class Application(Base):
@@ -101,6 +104,8 @@ class Application(Base):
     city: Mapped[str | None] = mapped_column(String(200))
     country: Mapped[str | None] = mapped_column(String(100))
     earliest_start_date: Mapped[date | None] = mapped_column(Date)
+    # Vereinbartes Eintrittsdatum (T21 optional, T22 Pflicht; seit 0.4.0)
+    start_date: Mapped[date | None] = mapped_column(Date)
     desired_weekly_hours: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
     # Bereinigtes HTML (seit 0.3.1): Portal-Eingaben als reiner Text, umgewandelt; manuelle Erfassung per Editor
     motivation_text: Mapped[str | None] = mapped_column(Text)
@@ -320,3 +325,49 @@ class EscalationEvent(Base):
     level: Mapped[int] = mapped_column(Integer, nullable=False)
     recipients: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     triggered_at: Mapped[datetime] = created_at()
+
+
+class Interview(Base):
+    """Vorstellungsgespräch (VG-01, seit 0.4.0).
+
+    Entsteht mit der Einladung (T12, T20). Verschiebung und Absage erhöhen `ics_sequence`, damit
+    Kalenderprogramme die Kalenderdatei als Aktualisierung derselben Einladung erkennen (`ics_uid`).
+    Notizen und Ergebnis sind intern und werden nie in Nachrichten an Bewerbende übernommen.
+    """
+
+    __tablename__ = "interviews"
+    __table_args__ = (
+        CheckConstraint(check_in("status", INTERVIEW_STATUSES), name="status"),
+        CheckConstraint(f"result IS NULL OR {check_in('result', INTERVIEW_RESULTS)}", name="result"),
+        CheckConstraint("duration_minutes IS NULL OR duration_minutes BETWEEN 5 AND 480", name="duration"),
+        Index("ix_interviews_starts_at", "starts_at", postgresql_where=text("status = 'geplant'")),
+    )
+    id: Mapped[uuid.UUID] = uuid_pk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    status: Mapped[str] = mapped_column(String(15), nullable=False, default="geplant")
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    duration_minutes: Mapped[int | None] = mapped_column(Integer)
+    location: Mapped[str] = mapped_column(String(300), nullable=False)
+    video_url: Mapped[str | None] = mapped_column(String(500))
+    contact_name: Mapped[str | None] = mapped_column(String(200))
+    # Interne Teilnehmende (Benutzerkonten); erhalten eine interne Benachrichtigung mit Kalenderdatei
+    participant_user_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(UUID(as_uuid=True)), nullable=False, default=list
+    )
+    ics_uid: Mapped[str] = mapped_column(String(200), unique=True, nullable=False)
+    ics_sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Einladung noch nicht an SMTP übergeben (versandgekoppelter Übergang ausstehend)
+    invitation_pending: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    result: Mapped[str | None] = mapped_column(String(10))
+    notes: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    recorded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancel_reason: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = created_at()
+    updated_at: Mapped[datetime] = updated_at()
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    __mapper_args__ = {"version_id_col": version}

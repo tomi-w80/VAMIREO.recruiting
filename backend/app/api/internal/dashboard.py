@@ -25,6 +25,7 @@ from app.models import (
     Assignment,
     EmailMessage,
     FollowUp,
+    Interview,
     JobPosting,
     OrgUnit,
     SavedFilter,
@@ -78,6 +79,15 @@ class DashboardOut(BaseModel):
     open_jobs: int | None = None  # nur mit Leserecht auf Stellen
     failed_messages: int = 0
     new_last_7_days: int
+    upcoming_interviews: int = 0  # geplante Gespräche der nächsten 7 Tage
+
+
+def _interview_visibility(principal: Principal) -> ColumnElement[bool]:
+    """Gespräche: mit Gesprächsrecht im Geltungsbereich oder als eingetragene teilnehmende Person."""
+    own = Interview.participant_user_ids.contains([principal.user.id])
+    if principal.holds("interview.read"):
+        return application_condition(principal, "interview.read") | own
+    return own
 
 
 @router.get("/dashboard", response_model=DashboardOut)
@@ -129,7 +139,19 @@ def dashboard(
         .join(Application, Application.id == EmailMessage.application_id)
         .where(EmailMessage.status == "fehlgeschlagen", visible)
     ).scalar_one()
+    upcoming = db.execute(
+        select(func.count())
+        .select_from(Interview)
+        .join(Application, Application.id == Interview.application_id)
+        .where(
+            Interview.status == "geplant",
+            Interview.starts_at >= now,
+            Interview.starts_at < now + timedelta(days=7),
+            _interview_visibility(principal),
+        )
+    ).scalar_one()
     return DashboardOut(
+        upcoming_interviews=upcoming,
         open_jobs=open_jobs,
         failed_messages=failed,
         status_counts=counts,
@@ -144,7 +166,7 @@ def dashboard(
 
 class CalendarEntry(BaseModel):
     date: date
-    kind: str  # wiedervorlage | aufgabe
+    kind: str  # wiedervorlage | aufgabe | gespraech
     title: str
     application_id: uuid.UUID | None
     application_number: str | None
@@ -156,7 +178,7 @@ def calendar(
     principal: Principal = Depends(require_object_permission("application.list_summary")),
     db: Session = Depends(get_db),
 ) -> list[CalendarEntry]:
-    """Wiedervorlagen und Fristen eigener Aufgaben eines Monats (Europe/Berlin)."""
+    """Wiedervorlagen, Fristen eigener Aufgaben und geplante Gespräche eines Monats (Europe/Berlin)."""
     try:
         first = date.fromisoformat(month + "-01")
     except ValueError as exc:
@@ -204,7 +226,28 @@ def calendar(
                 application_number=task_number,
             )
         )
-    return sorted(entries, key=lambda e: (e.date, e.kind))
+    for iv, number in db.execute(
+        select(Interview, Application.number)
+        .join(Application, Application.id == Interview.application_id)
+        .where(
+            Interview.status == "geplant",
+            Interview.starts_at >= start,
+            Interview.starts_at < end,
+            _interview_visibility(principal),
+        )
+        .order_by(Interview.starts_at)
+    ).all():
+        local = iv.starts_at.astimezone(BERLIN)
+        entries.append(
+            CalendarEntry(
+                date=local.date(),
+                kind="gespraech",
+                title=f"{local:%H:%M} Uhr Gespräch {number}",
+                application_id=iv.application_id,
+                application_number=number,
+            )
+        )
+    return sorted(entries, key=lambda e: (e.date, e.kind, e.title))
 
 
 # --------------------------------------------------------------------------- gespeicherte Filter
