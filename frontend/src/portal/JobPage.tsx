@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
-import { formatDate } from "../components/format";
 import { RichText } from "../components/RichText";
 import { ErrorAlert, Loading } from "../components/ui";
 import { portalApi } from "./api";
+import { JobFacts } from "./JobFacts";
 
 export function JobPage() {
   const { slug = "" } = useParams();
@@ -29,38 +29,7 @@ export function JobPage() {
         <Link to="/">← Alle Stellen</Link>
       </p>
       <h1>{j.title}</h1>
-      <dl className="facts wide">
-        {(j.facility || j.company) && (
-          <div>
-            <dt>Einrichtung</dt>
-            <dd>{[j.facility, j.company].filter(Boolean).join(", ")}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Arbeitsort</dt>
-          <dd>{j.work_location}</dd>
-        </div>
-        <div>
-          <dt>Umfang</dt>
-          <dd>{j.employment_scope}</dd>
-        </div>
-        <div>
-          <dt>Vertragsart</dt>
-          <dd>{j.contract_type_label}</dd>
-        </div>
-        {(j.start_date || j.start_date_text) && (
-          <div>
-            <dt>Beginn</dt>
-            <dd>{j.start_date_text || formatDate(j.start_date)}</dd>
-          </div>
-        )}
-        {j.application_deadline && (
-          <div>
-            <dt>Bewerbungsfrist</dt>
-            <dd>{formatDate(j.application_deadline)}</dd>
-          </div>
-        )}
-      </dl>
+      <JobFacts job={j} className="facts wide" />
       <section aria-labelledby="aufgaben">
         <h2 id="aufgaben">Ihre Aufgaben</h2>
         <RichText html={j.description} />

@@ -260,7 +260,11 @@ test("Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Be
   await expect(page.getByRole("heading", { name: "Stellenangebote" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Initiativ bewerben" })).toBeVisible();
   await axe(page, "Stellenliste");
-  await page.getByRole("link", { name: JOB_TITLE }).click();
+  // Seit 0.5.1 erscheinen Stellen als aufklappbare Leisten; die Anzeige wird beim Aufklappen geladen.
+  await page.locator("summary", { hasText: JOB_TITLE }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: /^Dokumentation und Teamarbeit$/ })).toBeVisible();
+  await axe(page, "Stellenliste mit aufgeklappter Stelle");
+  await page.getByRole("link", { name: `Stellenanzeige als eigene Seite: ${JOB_TITLE}` }).click();
   await expect(page.getByRole("heading", { name: JOB_TITLE })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Dokumentation und Teamarbeit" })).toBeVisible();
   await axe(page, "Stellenseite");

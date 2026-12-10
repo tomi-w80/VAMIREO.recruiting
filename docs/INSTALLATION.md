@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phasen 1 bis 5) |
+| Version | 0.5.1 (Phasen 1 bis 5, Korrektur 1) |
 | Stand | 10.12.2026 |
 | Status | Grundinstallation für Test- und Abnahmeumgebungen. **Nicht für den Produktivbetrieb freigegeben.** Backup, Restore, Update und Deinstallation folgen in Phase 6 (`BACKUP_RESTORE.md`, `UPDATE.md`). |
 
@@ -101,11 +101,11 @@ Beim Bauen werden die Systempakete der Basis-Images aktualisiert (Debian-Spiegel
 Hinter einem TLS-prüfenden Proxy kann beim Bauen eine zusätzliche CA übergeben werden. Sie wird nur während des Builds verwendet und gelangt nicht ins Image:
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.5.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.5.1 .
 ```
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.5.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.5.1 .
 ```
 
 Kontrolle:

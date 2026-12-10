@@ -64,6 +64,12 @@ export interface PortalInfo {
   company: Company | null;
   imprint_available: boolean;
   privacy_available: boolean;
+  /** Gestaltung der Stellenübersicht (sys → Einstellungen → Karriereportal) */
+  heading: string;
+  intro_html: string;
+  accent_color: string;
+  /** Eigenes Logo des Portals; null = Logo der Anwendung */
+  logo_url: string | null;
 }
 export interface Uploaded {
   token: string;

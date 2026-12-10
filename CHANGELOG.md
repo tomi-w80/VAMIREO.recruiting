@@ -5,6 +5,22 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.1] – 2026-12-10
+
+Korrektur zu Phase 5: Karriereportal im Stil der Website der Gesellschaft. **Nicht produktionsbereit.**
+
+### Geändert
+
+- **Karriereportal im Stil der bisherigen Stellenseite** (Vorlage: `lebenshilfe-hz-qlb.de/stellenangebote.html`): weißer Kopf mit Logo, hellblaues Navigationsband (Stellenangebote, Initiativbewerbung), warmgrauer Inhaltsbereich, Überschrift „Unsere Stellenangebote“, Fußzeile in Erdbraun und Grün mit Impressum und Datenschutz.
+- **Stellen als aufklappbare Leisten** statt Karten. Ein Klick (oder Enter/Leertaste) klappt die Stelle auf und zeigt Eckdaten, Aufgaben, Profil, Ansprechpartner, „Jetzt bewerben“ und einen Link zur Stellenanzeige als eigene Seite. Die Anzeige wird erst beim Aufklappen geladen. Suche und Ortsfilter erscheinen ab zwei Stellen.
+- Letzte Leiste: **„Hinweise zum Datenschutz in Bezug auf Ihre Bewerbungsunterlagen“** mit dem veröffentlichten Datenschutzhinweis des Portals.
+- Farben der Website wurden übernommen, wo sie lesbar sind; zu helle Töne sind für WCAG 2.2 AA leicht abgedunkelt (Leisten `#1a73ab` statt `#1f82c0`, Fußzeile `#6f6460` statt `#877a75`, Links `#165a8a`). Schrift „Roboto Condensed“ nur, wenn sie auf dem Gerät installiert ist; es werden keine Webfonts, Bilder oder Skripte der Website geladen.
+
+### Hinzugefügt
+
+- **sys → Einstellungen → Karriereportal:** Überschrift der Stellenübersicht, Einleitung (mit Editor formatierbar) und Farbe der Stellenleisten. Zu helle Farben werden mit Hinweis abgelehnt (Kontrast mit weißer Schrift mindestens 4,5 : 1).
+- **Logo des Karriereportals:** eigenes Logo nur für das Portal (z. B. das Logo der Gesellschaft); die Anwendung behält ihr Logo (OE-04). Hochladen und Entfernen werden protokolliert.
+
 ## [0.5.0] – 2026-12-10
 
 Phase 5: Weitere Funktionen. **Nicht produktionsbereit.** E-Mail-Nachweise als Simulation (SMTP-Testserver, Mailpit); siehe `docs/TESTREPORT.md`.

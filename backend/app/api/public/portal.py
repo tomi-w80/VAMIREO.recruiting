@@ -9,7 +9,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any, Literal
 
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -18,7 +18,7 @@ from app.authn.deps import client_ip
 from app.core.errors import bad_request, not_found
 from app.core.time import utcnow
 from app.db.session import get_db
-from app.models import ApplicationDocument, FormField, JobPosting, OrgUnit, PrivacyNotice
+from app.models import ApplicationDocument, BrandingAsset, FormField, JobPosting, OrgUnit, PrivacyNotice
 from app.models.applications import DOCUMENT_CATEGORIES
 from app.services import documents, form_config, intake, jobs, privacy, richtext
 from app.services import org as org_svc
@@ -161,18 +161,38 @@ class PortalInfo(BaseModel):
     company: CompanyOut | None
     imprint_available: bool
     privacy_available: bool
+    # Gestaltung der Stellenübersicht (0.5.1, sys → Einstellungen → Karriereportal)
+    heading: str
+    intro_html: str
+    accent_color: str
+    # Eigenes Portal-Logo; None = Logo der Anwendung (/api/public/v1/branding)
+    logo_url: str | None
 
 
 @router.get("/info", response_model=PortalInfo)
 def info(db: Session = Depends(get_db)) -> PortalInfo:
     s = get_system_settings(db)
     unit = org_svc.portal_company(db)
+    logo = db.get(BrandingAsset, "portal_logo")
     return PortalInfo(
         initiative_enabled=s.initiative_enabled and s.initiative_org_unit_id is not None,
         company=CompanyOut.model_validate(unit, from_attributes=True) if unit else None,
         imprint_available=privacy.current(db, "imprint") is not None,
         privacy_available=privacy.current(db, "portal") is not None,
+        heading=s.portal_heading,
+        intro_html=s.portal_intro_html,
+        accent_color=s.portal_accent_color,
+        logo_url=f"/api/public/v1/portal/logo?v={logo.sha256[:12]}" if logo else None,
     )
+
+
+@router.get("/logo")
+def portal_logo(db: Session = Depends(get_db)) -> Response:
+    """Eigenes Logo des Karriereportals (sys → Einstellungen); ohne Upload 404."""
+    asset = db.get(BrandingAsset, "portal_logo")
+    if asset is None:
+        raise not_found("Es ist kein eigenes Logo für das Karriereportal hinterlegt.")
+    return Response(asset.data, media_type=asset.content_type, headers={"Cache-Control": "public, max-age=300"})
 
 
 class LegalOut(PrivacyOut):

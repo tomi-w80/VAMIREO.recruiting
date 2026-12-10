@@ -144,6 +144,9 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Maximale Anzahl Dateien | 10 | 1–30 |
 | Mindestausfüllzeit des Formulars | 5 s | 0–120 s; schneller abgesendete Formulare gelten als automatisiert und werden abgewiesen |
 | Gesellschaft im Karriereportal | automatisch | Gesellschaft, deren Name, Anschrift und Kontakt im Kopf des Karriereportals stehen (Daten aus 4). Ohne Auswahl die erste aktive Gesellschaft in alphabetischer Reihenfolge. Nur Einheiten vom Typ „Gesellschaft“ sind wählbar. |
+| Überschrift der Stellenübersicht | Unsere Stellenangebote | 1–120 Zeichen; erste Überschrift im Karriereportal (seit 0.5.1) |
+| Einleitung der Stellenübersicht | leer | formatierter Text mit dem Editor (siehe 15), z. B. Begrüßung, Vorstellung der Gesellschaft, Ermutigung von Menschen mit Beeinträchtigung zur Bewerbung. Leer = kurzer Standardsatz |
+| Farbe der Stellenleisten | `#1a73ab` | `#RRGGBB`; auch Farbe der Überschriften und Schaltflächen im Portal. Weiße Schrift muss mindestens 4,5 : 1 Kontrast erreichen, sonst wird die Farbe mit Hinweis abgelehnt. Das Blau der bisherigen Website (`#1f82c0`) erreicht nur 4,19 : 1; `#1a73ab` ist die nächstliegende ausreichend dunkle Variante |
 | Initiativbewerbungen | aus | Nur möglich, wenn eine zuständige Organisationseinheit gewählt ist (OE-31) |
 | Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Wochenenden und hinterlegte Feiertage zählen nicht |
 | Absage anderweitig mitgeteilt | aus | Erlaubt den Abschluss als „Abgelehnt“ ohne E-Mail, wenn die Absage per Post, Telefon oder persönlich mitgeteilt wurde (T26) |
@@ -153,6 +156,8 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Update-Mitteilungen | ein | Alle Mitarbeitenden bei einer neuen Version per E-Mail informieren (siehe 17). Darunter steht, welche Version zuletzt wann an wie viele Personen gemeldet wurde. |
 
 Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das bereitgestellte Original-Logo.
+
+**Logo des Karriereportals (seit 0.5.1).** Unter den Einstellungen steht die Karte „Logo des Karriereportals“. Ein dort hochgeladenes Bild (PNG, JPEG oder WebP, höchstens 1 MB, Inhalt wird geprüft) erscheint nur im Kopf des Karriereportals, z. B. das Logo der Gesellschaft; die Anwendung selbst behält ihr Logo. Ohne eigenes Portal-Logo zeigt das Portal das Logo der Anwendung. Hochladen und Entfernen werden im Audit-Protokoll festgehalten (`config.portal_logo.updated`, `config.portal_logo.reset`). Das Logo der Website bitte als Datei von der für die Website zuständigen Stelle beziehen; die Anwendung lädt keine Bilder von anderen Servern nach.
 
 ## 7. Audit-Protokoll
 

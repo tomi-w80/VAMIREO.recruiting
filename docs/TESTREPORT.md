@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phasen 1 bis 5) |
+| Version | 0.5.1 (Phasen 1 bis 5, Korrektur 1: Karriereportal im Stil der Website) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
@@ -17,7 +17,7 @@
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.0` und `vamireo-recruiting-proxy:0.5.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.1` und `vamireo-recruiting-proxy:0.5.1` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -26,9 +26,9 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **215 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **220 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 177 bestanden (darunter 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 182 bestanden (darunter 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
 | Backend: Typprüfung | `mypy app` | ohne Befund (109 Dateien) |
@@ -37,7 +37,7 @@
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **28 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0) auf frischem Stack, mit den Images 0.5.0 nach dem letzten Dokumentationsstand |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **31 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1) auf frischem Stack, mit den Images 0.5.1 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -46,6 +46,20 @@
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
+
+### 3.000 Korrektur 0.5.1: Karriereportal im Stil der Website
+
+Nachweise in `backend/tests/api/test_portal_design.py` und `e2e/tests/release-0.5.1.spec.ts`. Vorlage war die bisherige Stellenseite der Gesellschaft; ihr Aufbau, ihre Farben und Schriften wurden am 10.12.2026 ausgewertet (OE-51). Die optische Abnahme durch den Auftraggeber steht aus.
+
+| Prüfgegenstand | Ist-Ergebnis | Status |
+|---|---|---|
+| Überschrift, Einleitung und Leistenfarbe pflegen (sys → Einstellungen) | gespeichert und im Portal angezeigt; Einleitung per Positivliste bereinigt (Skripte, `javascript:`-Links, Bilder und fremde Adressen entfernt); leere Einleitung bleibt leer | bestanden |
+| Zu helle Leistenfarbe | `#1f82c0` (4,19 : 1 mit Weiß) mit verständlicher Meldung am Feld abgelehnt; `#1a73ab` angenommen | bestanden |
+| Logo des Karriereportals | Hochladen (PNG/JPEG/WebP, Inhaltsprüfung), Anzeige im Portal-Kopf, Entfernen; das Logo der Anwendung bleibt unverändert; Audit-Einträge; ohne Recht 403 | bestanden |
+| Stellen als aufklappbare Leisten | per Maus und Tastatur (Enter) auf- und zuklappbar; Inhalt wird beim Aufklappen geladen; „Jetzt bewerben“ führt zum Formular | bestanden |
+| Datenschutz-Leiste, Fußzeile | zeigt den veröffentlichten Datenschutzhinweis; Fußzeile mit Impressum, Datenschutz und © der Gesellschaft | bestanden |
+| Barrierefreiheit (axe, WCAG 2.2 AA) | ohne Befund im hellen und dunklen Farbschema, mobil, für Übersicht, aufgeklappte Stelle, Datenschutz-Leiste, Formular und Einstellungsseite | bestanden |
+| Keine externen Ressourcen | keine Anfragen an fremde Server (Prüfung in jedem Browser-Test) | bestanden |
 
 ### 3.00 Phase 5 (neu in 0.5.0)
 
@@ -138,7 +152,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | Einrichtung durch die Administration: Organisation, Personalabteilung, E-Mail mit Testversand (AT-43), LDAP | bestanden (S) |
 | LDAP-Anmeldung im Browser: Zugang über die Gruppe, aber ohne Rechte (AT-18) | bestanden (S) |
 | Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code (ST-01) | bestanden |
-| Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Bestätigung (AT-01, AT-02, AT-06, AT-28) | bestanden (S) |
+| Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Bestätigung (AT-01, AT-02, AT-06, AT-28); seit 0.5.1 über die aufklappbare Stellenleiste | bestanden (S) |
 | Personalabteilung: Aufgabe, Benachrichtigung (Startseite und Glocke in der Kopfzeile, axe), geprüfte Unterlage, Dokumentschutz und manuelle Erfassung (AT-06, AT-08, AT-44) | bestanden (S) |
 | Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41) | bestanden |
 | Einrichtung: Fachbereich mit Fachbereichsleitung (zuweisungsbezogen); Feiertage und Fristen in „sys“ (axe); keine Kennzahlen für die Administration | bestanden |
@@ -160,11 +174,18 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 0.5.0: Widerruf auf der Portalseite beendet den Pool-Eintrag (axe) | bestanden |
 | 0.5.0: Auswertungen mit CSV-Export ohne Personendaten; Beteiligungsregel anlegen (axe auf Seite und Dialog) | bestanden |
 | 0.5.0: Datenschutzbeauftragte: Fristen (Absage 6 Monate), vorzeitige Löschung über die Löschübersicht mit Löschnachweis, Audit-Protokoll mit Export (axe) | bestanden |
+| 0.5.1: sys → Einstellungen: Überschrift, Einleitung mit dem Editor, zu helle Leistenfarbe abgelehnt, Portal-Logo hochgeladen (axe) | bestanden |
+| 0.5.1: Karriereportal hell, mobil: Einleitung, Portal-Logo, Stelle per Tastatur auf- und zuklappen, Datenschutz-Leiste, Fußzeile, „Jetzt bewerben“ (axe) | bestanden |
+| 0.5.1: dasselbe im dunklen Farbschema (axe) | bestanden |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.1 (Browser-Test, axe): Links im Portal (`#1f6fd6`) erreichten auf dem warmgrauen Hintergrund nur 4,04 : 1 | eigene Linkfarbe `#165a8a` (6,1 : 1) im Portal |
+| 0.5.1 (Browser-Test, axe): Farbmuster mit Beispieltext neben der Farbwahl war bei zu heller Farbe selbst nicht lesbar | Muster entfernt; die Prüfung erfolgt beim Speichern mit Meldung am Feld |
+| 0.5.1 (Browser-Test): Der versteckte Zusatz im Linknamen erzeugte „Jetzt bewerben : …“ mit Leerzeichen | Linkname über `aria-label` („Jetzt bewerben: <Stelle>“, sichtbarer Text am Anfang, WCAG 2.5.3) |
+| 0.5.1 (Browser-Test, Fehler im Test): Die Bezeichnung „Karriereportal“ des Navigationsbands enthält „ort“ und machte die Feldsuche „Ort“ im Formular mehrdeutig; der Listeneintrag „Dokumentation und Teamarbeit“ war in der aufgeklappten Leiste doppelt | Band heißt „Hauptnavigation“; Test sucht den Listeneintrag exakt |
 | 0.5.0 (Entwicklung): Die Bereinigung des Audit-Protokolls scheiterte am Schutz-Trigger, der jedes `DELETE` abweist | Wartungsschalter `recruiting.audit_maintenance` nur für die Transaktion des Befehls; Trigger lässt nur dann Löschen zu; Test `test_purge_audit_log_keeps_chain_valid` |
 | 0.5.0 (Entwicklung): Aufbewahrungsregel erhöhte die Versionsnummer doppelt (manuell und durch die optimistische Sperre) | nur noch die Sperre zählt hoch |
 | 0.5.0 (Entwicklung): Die Datenauskunft prüfte auf einen falschen Prüfstatus der Unterlagen („sauber“ statt „clean“) und hätte geprüfte Unterlagen nicht exportiert | korrekter Statuswert; Test `test_data_subject_export` prüft die Dateien im ZIP |

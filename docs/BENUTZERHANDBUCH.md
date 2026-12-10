@@ -71,10 +71,14 @@ Mit der Tab-Taste gelangen Sie aus der Werkzeugleiste in das Textfeld. Text aus 
 
 Das Portal ist ohne Anmeldung unter `https://<Adresse>/karriere/` erreichbar und auf Smartphones bedienbar.
 
-Im Kopf jeder Seite stehen Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation). Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
+Das Portal ist der Stellenseite der Website der Gesellschaft nachempfunden (seit 0.5.1). Im Kopf jeder Seite stehen Logo, Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation und sys → Einstellungen). Darunter liegt ein hellblaues Band mit **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**. Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
 
-1. **Stellenangebote:** Liste aller veröffentlichten Stellen mit Suche und Filter nach Ort. Ist die Initiativbewerbung eingeschaltet, erscheint darunter „Initiativ bewerben“.
-2. **Stellenseite:** Aufgaben, Anforderungen, Eckdaten (Ort, Umfang, Vertragsart, Beginn, Bewerbungsfrist) und Ansprechpartner. Jede Stelle hat eine feste Adresse, die auch im QR-Code steckt.
+1. **Stellenangebote:** Überschrift (Standard „Unsere Stellenangebote“) und Einleitungstext, beides frei gepflegt unter sys → Einstellungen → Karriereportal. Darunter steht jede veröffentlichte Stelle als blaue Leiste mit Titel, Ort und Umfang.
+   - Ein Klick auf die Leiste (oder Tab und dann Enter bzw. Leertaste) klappt die Stelle auf: Eckdaten, Aufgaben, Profil, Ansprechpartner, die Schaltfläche **Jetzt bewerben** und der Link **Stellenanzeige als eigene Seite**. Ein zweiter Klick klappt sie wieder zu.
+   - Ab zwei Stellen gibt es eine Suche und einen Filter nach Ort.
+   - Die letzte Leiste **„Hinweise zum Datenschutz in Bezug auf Ihre Bewerbungsunterlagen“** zeigt den veröffentlichten Datenschutzhinweis.
+   - Ist die Initiativbewerbung eingeschaltet, steht darunter „Nichts Passendes dabei?“ mit **Initiativ bewerben**.
+2. **Stellenseite:** Aufgaben, Anforderungen, Eckdaten (Ort, Umfang, Vertragsart, Beginn, Bewerbungsfrist) und Ansprechpartner. Jede Stelle hat eine feste Adresse, die auch im QR-Code steckt; aus der Übersicht erreichen Sie sie über „Stellenanzeige als eigene Seite“.
 3. **Bewerbung:** Persönliche Angaben (Pflichtfelder mit *), Unterlagen, gegebenenfalls Zusatzfragen, Kenntnisnahme der Datenschutzhinweise.
    - Unterlagen: PDF, DOCX, JPEG oder PNG; Grenzen für Größe und Anzahl stehen im Formular. Zu jeder Datei wählen Sie die Art (z. B. Lebenslauf). Ob ein Lebenslauf Pflicht ist, legt die Stelle fest.
    - Fehlen Angaben, erscheint oben eine Fehlerübersicht mit Links zu den betroffenen Feldern.
