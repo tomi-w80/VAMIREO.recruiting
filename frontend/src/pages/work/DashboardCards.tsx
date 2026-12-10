@@ -28,6 +28,7 @@ export function DashboardCards() {
       to: "/bewerbungen?status=neu_eingegangen",
     },
     { label: "Meine offenen Zuweisungen", value: x.my_open_assignments, to: "/bewerbungen?responsible=me" },
+    { label: "Gespräche in den nächsten 7 Tagen", value: x.upcoming_interviews, to: "/kalender" },
     { label: "Offene Aufgaben", value: x.open_tasks },
     { label: "Überfällige Aufgaben", value: x.overdue_tasks, warn: x.overdue_tasks > 0 },
     { label: "Fällige Wiedervorlagen", value: x.due_follow_ups, to: "/kalender", warn: x.due_follow_ups > 0 },

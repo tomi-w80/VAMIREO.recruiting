@@ -132,6 +132,13 @@ function SettingsForm({ s }: { s: SystemSettings }) {
             error={err("app_base_url")}
             hint="z. B. https://bewerbung.example.org – für Links in E-Mails und QR-Codes"
           />
+          {!f.app_base_url.trim() && (
+            <Alert kind="warn">
+              Ohne öffentliche Adresse werden interne E-Mails mit Link nicht versendet – z. B. bei
+              Weiterleitung an einen Fachbereich oder bei neuer Zuständigkeit. Es erscheint dann nur der
+              Hinweis in der Anwendung.
+            </Alert>
+          )}
           <Field
             label="Name des Unternehmens"
             value={f.organization_name}

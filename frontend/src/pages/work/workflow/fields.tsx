@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ApiError, api } from "../../../api/client";
 import type { MessagePreview, PersonOption } from "../../../api/types";
 import { Alert, ErrorAlert, Field, SelectField, TextArea, fieldError } from "../../../components/ui";
+import { PersonChip } from "./PersonChip";
 
 export interface FollowUpValue {
   due_date: string;
@@ -14,6 +15,8 @@ export interface AppointmentValue {
   duration_minutes: string;
   location: string;
   contact_name: string;
+  video_url: string;
+  participant_user_ids: string[];
 }
 export const emptyFollowUp = (): FollowUpValue => ({ due_date: "", reason: "", responsible_user_id: "" });
 export const emptyAppointment = (): AppointmentValue => ({
@@ -21,7 +24,22 @@ export const emptyAppointment = (): AppointmentValue => ({
   duration_minutes: "60",
   location: "",
   contact_name: "",
+  video_url: "",
+  participant_user_ids: [],
 });
+
+/** Datum aus der API (UTC) als Wert für ein datetime-local-Feld in Ortszeit Deutschland. */
+export const toLocalInput = (iso: string) => {
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+  return parts.replace(" ", "T");
+};
 
 export const followUpPayload = (f: FollowUpValue) => ({
   due_date: f.due_date || null,
@@ -33,6 +51,8 @@ export const appointmentPayload = (a: AppointmentValue) => ({
   duration_minutes: a.duration_minutes ? Number(a.duration_minutes) : null,
   location: a.location,
   contact_name: a.contact_name || null,
+  video_url: a.video_url.trim() || null,
+  participant_user_ids: a.participant_user_ids,
 });
 
 /** Wiedervorlage: Datum, Grund und verantwortliche Person sind Pflicht (WF-05). */
@@ -88,14 +108,28 @@ export function FollowUpFields({
 }
 
 export function AppointmentFields({
+  applicationId,
   value,
   onChange,
   error,
 }: {
+  applicationId: string;
   value: AppointmentValue;
   onChange: (v: AppointmentValue) => void;
   error: unknown;
 }) {
+  const people = useQuery({
+    queryKey: ["responsible-people", applicationId],
+    queryFn: () => api.get<PersonOption[]>(`/lookups/responsible-people?application_id=${applicationId}`),
+    staleTime: 60_000,
+  });
+  const chosen = new Set(value.participant_user_ids);
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    onChange({ ...value, participant_user_ids: [...next] });
+  };
   return (
     <fieldset className="subform">
       <legend>Gesprächstermin</legend>
@@ -131,6 +165,33 @@ export function AppointmentFields({
         value={value.contact_name}
         onChange={(e) => onChange({ ...value, contact_name: e.target.value })}
       />
+      <Field
+        label="Link zur Videokonferenz (optional)"
+        type="url"
+        maxLength={500}
+        placeholder="https://"
+        value={value.video_url}
+        onChange={(e) => onChange({ ...value, video_url: e.target.value })}
+        hint="Nur https-Adressen. Der Link steht in der E-Mail und in der Kalenderdatei."
+        error={fieldError(error, "appointment.video_url")}
+      />
+      <fieldset className="subform pick-list">
+        <legend>Interne Teilnehmende (optional)</legend>
+        <p className="muted">
+          Teilnehmende erhalten einen Hinweis und eine Kalenderdatei per E-Mail – ohne Namen der Bewerberin
+          bzw. des Bewerbers.
+        </p>
+        {(people.data ?? []).length === 0 && <p className="muted">Keine Personen verfügbar.</p>}
+        {(people.data ?? []).map((p) => (
+          <label key={p.id} className="check">
+            <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />
+            <PersonChip person={p} size={24} />
+          </label>
+        ))}
+        {fieldError(error, "appointment.participant_user_ids") && (
+          <p className="error">{fieldError(error, "appointment.participant_user_ids")}</p>
+        )}
+      </fieldset>
     </fieldset>
   );
 }

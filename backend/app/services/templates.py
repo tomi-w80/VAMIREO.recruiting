@@ -30,6 +30,11 @@ PLACEHOLDERS: dict[str, str] = {
     "aufgabe": "Bezeichnung der Aufgabe (nur interne Nachrichten)",
     "frist": "Bearbeitungsfrist (nur interne Nachrichten)",
     "stufe": "Eskalationsstufe (nur interne Nachrichten)",
+    # seit 0.4.0
+    "gespraechsdatum": "Datum und Uhrzeit des Gesprächs (gleich {{termin}})",
+    "gespraechsort": "Ort des Gesprächs (gleich {{ort}})",
+    "videolink": "Link zur Videokonferenz, falls angegeben",
+    "eintrittsdatum": "Vereinbartes Eintrittsdatum",
 }
 _PATTERN = re.compile(r"\{\{\s*([^{}]*?)\s*\}\}")
 
@@ -80,6 +85,39 @@ def validate_template(subject: str, body: str, required: list[str], audience: st
 
 def _fill(text: str, values: dict[str, str]) -> str:
     return _PATTERN.sub(lambda m: values.get(m.group(1), m.group(0)), text)
+
+
+# Fiktive Beispieldaten für die Vorschau in sys → E-Mail-Vorlagen (keine realen Bewerberdaten).
+SAMPLE_VALUES: dict[str, str] = {
+    "vorname": "Erika",
+    "nachname": "Musterfrau",
+    "stellenbezeichnung": "Pflegefachkraft (m/w/d)",
+    "bewerbungsnummer": "BW-2026-000123",
+    "unternehmen": "Beispiel gGmbH",
+    "eingangsdatum": "01.12.2026",
+    "ansprechpartner": "Max Beispiel",
+    "termin": "Dienstag, 15.12.2026, 10:00 Uhr",
+    "dauer": "60 Minuten",
+    "ort": "Verwaltung, Beispielstraße 1, Raum 2",
+    "angeforderte_unterlagen": "- Abschlusszeugnis\n- Arbeitszeugnis",
+    "rueckmeldefrist": "22.12.2026",
+    "link": "https://recruiting.example.invalid/app/bewerbungen/beispiel",
+    "aufgabe": "Bewerbung prüfen",
+    "frist": "18.12.2026",
+    "stufe": "1",
+    "gespraechsdatum": "Dienstag, 15.12.2026, 10:00 Uhr",
+    "gespraechsort": "Verwaltung, Beispielstraße 1, Raum 2",
+    "videolink": "https://video.example.invalid/raum-123",
+    "eintrittsdatum": "01.02.2027",
+}
+
+
+def preview_text(subject: str, body: str) -> tuple[str, str]:
+    """Vorschau eines (ungespeicherten) Vorlagentexts mit fiktiven Beispieldaten (P4-01)."""
+    values = SAMPLE_VALUES
+    used = placeholders_in(subject) | placeholders_in(body)
+    filled = {p: values.get(p, "") for p in used}
+    return " ".join(_fill(subject, filled).split()), _fill(body, filled)
 
 
 def render(db: Session, key: str, values: dict[str, str | None]) -> Rendered:

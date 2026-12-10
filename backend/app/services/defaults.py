@@ -183,6 +183,81 @@ TEMPLATES = (
         "Diese Nachricht wurde automatisch erzeugt und enthält bewusst keine Bewerberdaten.\n",
         ["aufgabe", "stufe"],
     ),
+    # ---------------------------------------------------------------- Phase 4 (0.4.0)
+    (
+        "terminverschiebung",
+        "Terminverschiebung",
+        "extern",
+        "Neuer Termin für Ihr Vorstellungsgespräch – {{stellenbezeichnung}}",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "leider müssen wir den Termin für Ihr Vorstellungsgespräch verschieben. Der neue Termin:\n\n"
+        "Termin: {{termin}}\n"
+        "Dauer: {{dauer}}\n"
+        "Ort: {{ort}}\n"
+        "Ihre Ansprechperson: {{ansprechpartner}}\n\n"
+        "Die Kalenderdatei im Anhang ersetzt den bisherigen Termin. Bitte bestätigen Sie den neuen "
+        "Termin kurz per Antwort auf diese E-Mail.\n\n"
+        "Ihre Bewerbungsnummer: {{bewerbungsnummer}}\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname", "termin", "ort"],
+    ),
+    (
+        "terminabsage",
+        "Terminabsage",
+        "extern",
+        "Absage Ihres Gesprächstermins – {{stellenbezeichnung}}",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "leider müssen wir den vereinbarten Termin für Ihr Vorstellungsgespräch am {{termin}} absagen. "
+        "Wir melden uns bei Ihnen, sobald wir mehr sagen können.\n\n"
+        "Ihre Bewerbungsnummer: {{bewerbungsnummer}}\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname", "termin"],
+    ),
+    (
+        "zusage",
+        "Zusage",
+        "extern",
+        "Ihre Bewerbung {{bewerbungsnummer}}: Zusage",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "wir freuen uns, Ihnen mitteilen zu können, dass wir Sie gern für die Stelle "
+        "„{{stellenbezeichnung}}“ einstellen möchten.\n\n"
+        "Vorgesehener Eintritt: {{eintrittsdatum}}\n\n"
+        "Wir melden uns in Kürze mit den weiteren Schritten und den Vertragsunterlagen.\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname"],
+    ),
+    (
+        "interne_zuweisung",
+        "Interne Benachrichtigung: Zuständigkeit übernommen",
+        "intern",
+        "Bewerbung {{bewerbungsnummer}}: Sie sind jetzt zuständig",
+        "Guten Tag,\n\n"
+        "Ihnen wurde in VAMIREO.recruiting die Zuständigkeit für eine Bewerbung übertragen.\n\n"
+        "Bewerbungsnummer: {{bewerbungsnummer}}\n"
+        "Stelle: {{stellenbezeichnung}}\n\n"
+        "Die Bewerbung finden Sie nach der Anmeldung unter:\n{{link}}\n\n"
+        "Diese Nachricht enthält bewusst keine Bewerberdaten und keine Unterlagen.\n",
+        ["bewerbungsnummer", "link"],
+    ),
+    (
+        "interner_termin",
+        "Interne Benachrichtigung: Vorstellungsgespräch",
+        "intern",
+        "Vorstellungsgespräch {{bewerbungsnummer}}: {{termin}}",
+        "Guten Tag,\n\n"
+        "Sie nehmen an einem Vorstellungsgespräch teil. Die Kalenderdatei im Anhang können Sie in "
+        "Ihren Kalender übernehmen; bei Verschiebung oder Absage erhalten Sie eine neue Nachricht.\n\n"
+        "Bewerbungsnummer: {{bewerbungsnummer}}\n"
+        "Stelle: {{stellenbezeichnung}}\n"
+        "Termin: {{termin}}\n"
+        "Ort: {{ort}}\n\n"
+        "{{link}}\n\n"
+        "Diese Nachricht enthält bewusst keine Bewerberdaten und keine Unterlagen.\n",
+        ["bewerbungsnummer", "termin"],
+    ),
 )
 
 

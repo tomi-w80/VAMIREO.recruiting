@@ -29,6 +29,7 @@ from app.models import (
     Decision,
     EmailMessage,
     FollowUp,
+    Interview,
     Note,
     OrgUnit,
     PrivacyNotice,
@@ -118,6 +119,38 @@ class MessageOut(BaseModel):
     handed_over_at: datetime | None
     last_error: str | None
     created_at: datetime
+    body_text: str = ""
+    created_by: str | None = None
+    has_calendar: bool = False
+    is_copy: bool = False
+
+
+def _message_out(db: Session, m: EmailMessage) -> MessageOut:
+    out = MessageOut.model_validate(m, from_attributes=True)
+    by = db.get(User, m.created_by_user_id) if m.created_by_user_id else None
+    out.created_by = by.display_name if by else "System"
+    out.has_calendar = bool(m.ics_content)
+    out.is_copy = m.idempotency_key.startswith("erneut:")
+    return out
+
+
+class InterviewOut(BaseModel):
+    id: uuid.UUID
+    status: str
+    starts_at: datetime
+    duration_minutes: int
+    location: str
+    video_url: str | None
+    contact_name: str | None
+    participants: list["PersonRef"]
+    invitation_pending: bool
+    result: str | None
+    notes: str | None
+    recorded_by: "PersonRef | None"
+    recorded_at: datetime | None
+    cancelled_at: datetime | None
+    cancel_reason: str | None
+    version: int
 
 
 class ApplicationDetail(ApplicationSummary):
@@ -145,6 +178,12 @@ class ApplicationDetail(ApplicationSummary):
     history: list[HistoryOut]
     messages: list[MessageOut] | None
     can_requeue: bool
+    can_send_messages: bool
+    manual_templates: dict[str, str]
+    start_date: date | None
+    interviews: list[InterviewOut] | None
+    can_manage_interviews: bool
+    can_record_interviews: bool
     workflow: "WorkflowOut"
 
 
@@ -523,7 +562,7 @@ def _detail(db: Session, principal: Principal, app: Application) -> ApplicationD
     messages = None
     if can_application(db, principal, "application.communication.read", app.id):
         messages = [
-            MessageOut.model_validate(m, from_attributes=True)
+            _message_out(db, m)
             for m in db.execute(
                 select(EmailMessage)
                 .where(EmailMessage.application_id == app.id, EmailMessage.audience == "extern")
@@ -555,8 +594,52 @@ def _detail(db: Session, principal: Principal, app: Application) -> ApplicationD
         history=history,
         messages=messages,
         can_requeue=can_application(db, principal, "application.communication.send", app.id),
+        can_send_messages=can_application(db, principal, "application.communication.send", app.id)
+        and app.status not in CLOSED_STATUSES
+        and bool(app.email),
+        manual_templates=engine.MANUAL_TEMPLATES,
+        start_date=app.start_date,
+        interviews=_interviews(db, principal, app),
+        can_manage_interviews=can_application(db, principal, "interview.manage", app.id),
+        can_record_interviews=can_application(db, principal, "interview.record", app.id),
         workflow=_workflow(db, principal, app),
     )
+
+
+def _interviews(db: Session, principal: Principal, app: Application) -> list[InterviewOut] | None:
+    """Gesprächstermine: vollständig mit Gesprächsrecht, sonst nur Termine, an denen die Person teilnimmt."""
+    full = can_application(db, principal, "interview.read", app.id)
+    rows = list(
+        db.execute(select(Interview).where(Interview.application_id == app.id).order_by(Interview.starts_at)).scalars()
+    )
+    if not full:
+        rows = [iv for iv in rows if principal.user.id in (iv.participant_user_ids or [])]
+        if not rows:
+            return None
+    out = []
+    for iv in rows:
+        people = [_person(db, uid) for uid in iv.participant_user_ids or []]
+        out.append(
+            InterviewOut(
+                id=iv.id,
+                status=iv.status,
+                starts_at=iv.starts_at,
+                duration_minutes=iv.duration_minutes,
+                location=iv.location,
+                video_url=iv.video_url,
+                contact_name=iv.contact_name,
+                participants=[p for p in people if p],
+                invitation_pending=iv.invitation_pending,
+                result=iv.result if full else None,
+                notes=iv.notes if full else None,
+                recorded_by=_person(db, iv.recorded_by) if full else None,
+                recorded_at=iv.recorded_at,
+                cancelled_at=iv.cancelled_at,
+                cancel_reason=iv.cancel_reason if full else None,
+                version=iv.version,
+            )
+        )
+    return out
 
 
 @router.get("/{application_id}", response_model=ApplicationDetail)
@@ -629,7 +712,72 @@ def requeue(
     audit.record(db, "email.requeued", principal.actor, object_type="email_message", object_id=msg.id)
     db.commit()
     trigger(MAIL)
-    return MessageOut.model_validate(msg, from_attributes=True)
+    return _message_out(db, msg)
+
+
+@router.post("/{application_id}/messages/{message_id}/resend", response_model=MessageOut, status_code=201)
+def resend(
+    application_id: uuid.UUID,
+    message_id: uuid.UUID,
+    principal: Principal = Depends(require_object_permission("application.communication.send")),
+    db: Session = Depends(get_db),
+) -> MessageOut:
+    """Bereits versendete Nachricht erneut senden (neue Kopie, eigener Versandstatus; P4-03)."""
+    new_id = engine.resend_message(db, principal, application_id, message_id)
+    db.commit()
+    trigger(MAIL)
+    msg = db.get(EmailMessage, new_id)
+    assert msg is not None
+    return _message_out(db, msg)
+
+
+class ManualPreviewIn(BaseModel):
+    template_key: str = Field(min_length=1, max_length=50)
+
+
+class ManualMessageIn(ManualPreviewIn):
+    expected_version: int
+    subject: str | None = Field(default=None, max_length=300)
+    body: str | None = Field(default=None, max_length=20000)
+
+
+class MessagePreviewOut(BaseModel):
+    template_key: str
+    to_address: str | None
+    subject: str
+    body: str
+
+
+@router.post("/{application_id}/messages/preview", response_model=MessagePreviewOut)
+def manual_message_preview(
+    application_id: uuid.UUID,
+    body: ManualPreviewIn,
+    principal: Principal = Depends(require_object_permission("application.communication.send")),
+    db: Session = Depends(get_db),
+) -> MessagePreviewOut:
+    p = engine.manual_message_preview(db, principal, application_id, body.template_key)
+    return MessagePreviewOut(template_key=p.template_key, to_address=p.to_address, subject=p.subject, body=p.body)
+
+
+@router.post("/{application_id}/messages", response_model=MessageOut, status_code=201)
+def send_message(
+    application_id: uuid.UUID,
+    body: ManualMessageIn,
+    principal: Principal = Depends(require_object_permission("application.communication.send")),
+    db: Session = Depends(get_db),
+) -> MessageOut:
+    """Einzelnachricht ohne Statuswechsel (z. B. Zwischenbescheid); Text vor dem Versand bearbeitbar (P4-01)."""
+    override = None
+    if body.subject is not None or body.body is not None:
+        override = engine.MessageOverride(body.subject or "", body.body or "")
+    msg_id = engine.send_manual_message(
+        db, principal, application_id, body.template_key, override, body.expected_version
+    )
+    db.commit()
+    trigger(MAIL)
+    msg = db.get(EmailMessage, msg_id)
+    assert msg is not None
+    return _message_out(db, msg)
 
 
 # --------------------------------------------------------------------------- manuelle Erfassung (BW-04)

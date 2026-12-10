@@ -60,6 +60,29 @@ def list_templates(_: Principal = Depends(_templates), db: Session = Depends(get
     )
 
 
+class TemplatePreviewIn(BaseModel):
+    subject: str = Field(min_length=1, max_length=300)
+    body_text: str = Field(min_length=1, max_length=20000)
+
+
+class TemplatePreviewOut(BaseModel):
+    subject: str
+    body: str
+
+
+@router.post("/email-templates/{template_id}/preview", response_model=TemplatePreviewOut)
+def preview_template(
+    template_id: uuid.UUID, body: TemplatePreviewIn, _: Principal = Depends(_templates), db: Session = Depends(get_db)
+) -> TemplatePreviewOut:
+    """Vorschau des bearbeiteten Texts mit fiktiven Beispieldaten; prüft dieselben Regeln wie das Speichern."""
+    t = db.get(EmailTemplate, template_id)
+    if t is None:
+        raise not_found()
+    templates.validate_template(body.subject, body.body_text, t.required_placeholders, t.audience)
+    subject, text = templates.preview_text(body.subject, body.body_text)
+    return TemplatePreviewOut(subject=subject, body=text)
+
+
 @router.put("/email-templates/{template_id}", response_model=TemplateOut)
 def update_template(
     template_id: uuid.UUID, body: TemplateIn, actor: Principal = Depends(_templates), db: Session = Depends(get_db)

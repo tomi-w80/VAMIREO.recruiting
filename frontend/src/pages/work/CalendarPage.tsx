@@ -25,6 +25,12 @@ function berlinMonth() {
 }
 
 /** Fristen und Wiedervorlagen eines Monats (DB-01), als Liste nach Tagen – auch per Tastatur gut nutzbar. */
+const KIND: Record<string, { label: string; kind: string }> = {
+  wiedervorlage: { label: "Wiedervorlage", kind: "" },
+  aufgabe: { label: "Frist", kind: "warn" },
+  gespraech: { label: "Gespräch", kind: "ok" },
+};
+
 export function CalendarPage() {
   const [cur, setCur] = useState(berlinMonth);
   const key = `${cur.y}-${String(cur.m).padStart(2, "0")}`;
@@ -71,8 +77,8 @@ export function CalendarPage() {
                 <ul>
                   {list.map((e, i) => (
                     <li key={i}>
-                      <span className={e.kind === "wiedervorlage" ? "badge" : "badge warn"}>
-                        {e.kind === "wiedervorlage" ? "Wiedervorlage" : "Frist"}
+                      <span className={`badge ${KIND[e.kind]?.kind ?? ""}`}>
+                        {KIND[e.kind]?.label ?? e.kind}
                       </span>{" "}
                       {e.application_id ? (
                         <Link to={`/bewerbungen/${e.application_id}`}>

@@ -24,6 +24,7 @@ TASK_TYPE_LABELS: dict[str, str] = {
     "loeschsperre_pruefen": "Löschsperre prüfen",
     "dokument_pruefung_fehlgeschlagen": "Virenprüfung fehlgeschlagen",
     "unterlagen_ausstehend": "Angeforderte Unterlagen",
+    "abschliessende_entscheidung": "Abschließende Entscheidung nach dem Gespräch",
 }
 # Aufgabentypen, die in Phase 3 entstehen und in der Konfiguration angezeigt werden
 CONFIGURABLE = (
@@ -36,6 +37,7 @@ CONFIGURABLE = (
     "versand_fehlgeschlagen",
     "dokument_pruefung_fehlgeschlagen",
     "unterlagen_ausstehend",
+    "abschliessende_entscheidung",
 )
 assert set(CONFIGURABLE) <= set(TASK_TYPES)
 assert set(TASK_TYPE_LABELS) == set(TASK_TYPES)
