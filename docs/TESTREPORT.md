@@ -91,7 +91,7 @@ Weitere Phase-3-Tests ohne eigene AT-Nummer: widersprüchliche Entscheidungen er
 
 | AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
 |---|---|---|---|---|
-| AT-18 | Anmeldung mit Domänen-Zugangsdaten | jetzt auch im Browser: Gruppenmitglied meldet sich an und sieht keine fachlichen Inhalte; Nichtmitglied abgewiesen | bestanden (S) | ja |
+| AT-18 | Anmeldung mit Domänen-Zugangsdaten | jetzt auch im Browser: Gruppenmitglied meldet sich an und sieht keine fachlichen Inhalte; Nichtmitglied abgewiesen | bestanden (S) | bestätigt durch Auftraggeber (10.12.2026, siehe §9) |
 | AT-35 | Parallelbetrieb | `check-parallel.sh`: projektbezogene Namen, kein `container_name`; Fremdprojekt mit eigener Datenbank und eigenem Redis bleibt beim Neustart unberührt, Daten erhalten | bestanden (S) | ja |
 | AT-56 | Ungültige Zertifikate | zusätzlich abgelaufenes Serverzertifikat einer vertrauten CA abgewiesen (lokaler TLS-Server, nicht das Test-AD); Gegenprobe mit gültigem Zertifikat | bestanden (S) | ja |
 
@@ -174,3 +174,9 @@ Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Da
 5. Impressum: Inhalt und verantwortliche Person durch den Auftraggeber; ohne veröffentlichtes Impressum zeigt das Portal keinen Impressums-Link (OE-37). Vor einem Echtbetrieb zwingend.
 6. Editor: Test mit Screenreader und Einfügen aus Word/Outlook (TESTPLAN §6).
 7. Fachliche Durchsicht von Oberfläche, Portal und Logo-Darstellung (AT-36/AT-37, OE-04).
+
+## 9. Rückmeldungen des Auftraggebers aus der realen Umgebung
+
+| Datum | Gegenstand | Rückmeldung | Einordnung |
+|---|---|---|---|
+| 10.12.2026 | LDAP/AD-Anbindung | „Die LDAP-Anbindung … funktioniert“ – in der Installation des Auftraggebers eingerichtet und in Betrieb | Anmeldung mit Domänen-Zugangsdaten (AT-18) gilt damit real als bestätigt. Kein Testprotokoll im Repository; einzelne Prüfkriterien (z. B. abgelaufenes Zertifikat AT-56, Revalidierung AT-51/AT-52, deaktiviertes AD-Konto AT-61) sind real nicht einzeln nachgewiesen und bleiben mit Simulation belegt. |

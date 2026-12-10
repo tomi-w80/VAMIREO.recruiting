@@ -56,23 +56,23 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | getestet (bestanden, Simulation) |
-| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | getestet (bestanden, Simulation) |
-| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.1 | Server/DC, Port, LDAPS oder STARTTLS konfigurierbar | P1-10 | AT-46 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
+| AUTH-01.2 | Base-DN, Bind-DN, Bind-Passwort, Benutzer-Suchfilter konfigurierbar | P1-10 | AT-46, AT-47 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
+| AUTH-01.3 | Genau eine zugelassene AD-Gruppe (Name/DN konfigurierbar) | P1-10 | AT-47, AT-48 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.4 | Attributzuordnung: Benutzername, Verzeichnis-ID, Vorname, Nachname, E-Mail | P1-10, P1-11 | AT-49, AT-58 | I | getestet (bestanden, Simulation) |
 | AUTH-01.5 | Verbindungstest, Test Benutzerauthentifizierung, Test Gruppenzugehörigkeit | P1-10 | AT-46, ZT-AUTH-01.5 | I, E | getestet (bestanden, Simulation) |
-| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation) – fremde CA, falscher Hostname, abgelaufenes Zertifikat |
+| AUTH-01.6 | Vertrauenswürdige CA-Zertifikate; Zertifikatsprüfung nicht deaktivierbar | P1-10 | AT-56 | I, R | getestet (bestanden, Simulation) – fremde CA, falscher Hostname, abgelaufenes Zertifikat · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.7 | LDAP-Konfigurationsänderung ohne Neubau/Neustart wirksam | P1-05, P1-10 | AT-54 | I | getestet (bestanden, Simulation) |
 | AUTH-01.8 | Geheimnisse geschützt; nie im Klartext in UI, Logs, Quellcode | P1-05 | ZT-AUTH-01.8 | A, I | getestet (bestanden) |
 | AUTH-01.9 | Gruppenmitgliedschaft ist Voraussetzung, verleiht aber keine fachlichen Rechte | P1-11 | AT-48, AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.10 | Keine weiteren AD-Gruppen bzw. AD-basierte Rollenzuordnung | P1-11 | AT-50 | I | getestet (bestanden, Simulation) |
-| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) – API und Browser |
+| AUTH-01.11 | Anmeldung mit Windows-Domänen-Zugangsdaten | P1-11 | AT-18, AT-47 | I, E, R | getestet (bestanden, Simulation) – API und Browser · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.12 | Automatische Profilanlage bei erster Anmeldung über stabile Verzeichnis-ID | P1-11 | AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.13 | Übernahme und Aktualisierung von Vorname, Nachname, Benutzername, E-Mail | P1-11 | AT-58, ZT-AUTH-01.13 | I | getestet (bestanden, Simulation) |
 | AUTH-01.14 | Neue LDAP-Benutzer ohne fachliche Rechte; Freischaltung durch Administrator | P1-11, P1-14 | AT-49 | I | getestet (bestanden, Simulation) |
 | AUTH-01.15 | Keine Speicherung von AD-Passwörtern | P1-11 | ZT-AUTH-01.15 (DB- und Log-Durchsuchung nach Testpasswort) | I | umgesetzt (ZT-AUTH-01.15 ausstehend) |
-| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | getestet (bestanden, Simulation) |
-| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | getestet (bestanden, Simulation) |
+| AUTH-01.16 | Abweisung: deaktiviertes AD-Konto, fehlende Gruppe, intern deaktiviert | P1-11 | AT-19, AT-48, AT-52, AT-61 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
+| AUTH-01.17 | Revalidierung bestehender LDAP-Sitzungen (Standard 5 min, konfigurierbar); Ende spätestens nach Prüfintervall | P1-12 | AT-51, AT-52 | I, R | getestet (bestanden, Simulation) · AD-Anbindung beim Auftraggeber bestätigt (10.12.2026) |
 | AUTH-01.18 | AD nicht verifizierbar → keine neue LDAP-Anmeldung; bestehende Sitzungen nach Intervall sperren bis Bestätigung | P1-12 | AT-53, ZT-AUTH-01.18 | I | getestet (bestanden, Simulation) |
 | AUTH-01.19 | Intern entzogene Rechte wirken bei nächster serverseitiger Anfrage | P1-13 | AT-59 | A | getestet (bestanden) |
 | AUTH-01.20 | LDAP-Sync überschreibt keine internen Rollen, Org-Einheiten, Rechte | P1-11 | AT-58 | I | getestet (bestanden, Simulation) |
