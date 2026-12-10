@@ -29,7 +29,9 @@ const components: Components = {
   h3: ({ children }) => <h3 id={slug(textOf(children))}>{children}</h3>,
   h4: ({ children }) => <h4 id={slug(textOf(children))}>{children}</h4>,
   table: ({ children }) => (
-    <div className="table-wrap">
+    // Breite Tabellen scrollen waagerecht; der Bereich muss dann per Tastatur
+    // erreichbar sein (WCAG 2.1.1, axe scrollable-region-focusable).
+    <div className="table-wrap" role="region" aria-label="Tabelle" tabIndex={0}>
       <table>{children}</table>
     </div>
   ),

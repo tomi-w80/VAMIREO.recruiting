@@ -117,7 +117,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | Fachbereich: Erstanmeldung, Aufgabe „Zur Sichtung“, Entscheidung mit drei gleichrangigen Optionen ohne Vorauswahl (axe) | bestanden |
 | Personalabteilung: Einladung mit Termin, Vorschau (Senden erst danach), Versand an Mailpit, Status „Eingeladen“ erst nach Übergabe; Kalender (axe) | bestanden (S) |
 | 0.3.1: Stellentext mit dem Editor (Aufzählung über die Werkzeugleiste) erfassen; das Portal zeigt die Liste formatiert (axe auf dem Stellenformular mit Editor) | bestanden |
-| 0.3.1: Administration pflegt Anschrift und Kontakt der Gesellschaft; Software-Info und Handbuch in „sys“ → Info (axe) | bestanden |
+| 0.3.1: Administration pflegt Anschrift und Kontakt der Gesellschaft; Software-Info und Handbuch in „sys“ → Info (axe, Handbuch auch in schmaler Ansicht) | bestanden |
 | 0.3.1: Datenschutzbeauftragte Person veröffentlicht das Impressum mit dem Editor | bestanden |
 | 0.3.1: Karriereportal mobil: Firmenkopf aus der Organisation, Impressum und Datenschutzhinweis im Fuß (axe) | bestanden |
 | 0.3.1: Fachbereich sieht in „sys“ nur Software-Info und Handbuch, keine Verwaltungsseiten | bestanden |
@@ -126,6 +126,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
+| CI (0.3.1, axe): Breite Tabellen im Administrationshandbuch scrollten waagerecht, waren aber per Tastatur nicht erreichbar (WCAG 2.1.1, `scrollable-region-focusable`). Lokal nicht aufgefallen, weil die Tabellen dort ohne Scrollen passten | Tabellenbereich ist fokussierbar und als Region benannt; der Browser-Test prüft das Handbuch zusätzlich in schmaler Ansicht (800 px) |
 | 0.3.1 (Entwicklung): Der Editor stürzte auf der Seite „Datenschutz und Impressum“ ab, wenn er neu aufgebaut wurde (Zugriff auf eine bereits zerstörte Editor-Instanz) | Editor wird nur einmal erzeugt; Attribute werden nachträglich gesetzt; Prüfungen auf zerstörte Instanz |
 | axe (0.3.1): Werkzeugleisten-Schaltflächen mit Kurztext („Ü1“, „1.“) passten nicht zum zugänglichen Namen (WCAG 2.5.3) | Symbole statt Kurztext, Name über `aria-label` |
 | axe (0.3.1): Kontaktlinks im Kopf des Karriereportals unter 24 px Zielgröße (WCAG 2.5.8) | Mindesthöhe 24 px |
@@ -152,7 +153,8 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48398465819 | `61f5bea` | alle Jobs bestanden (Dokumentationsstand 0.2.0 vor der Design-Anpassung) |
 | 48443337323 | `dcdc54e` | alle Jobs bestanden (0.3.0: Oberfläche und Browser-Tests Phase 3; `e2e` mit den in der CI gebauten und gescannten Images, 15 bestanden) |
 | 48444982270 | `cb4b6d8` | alle Jobs bestanden: `backend` (166 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (15 bestanden) |
-| _ausstehend_ | 0.3.1 | Ergebnis wird nach dem CI-Lauf eingetragen |
+| 48499825277 | `973af3a` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (15 bestanden, 1 fehlgeschlagen, 3 nicht ausgeführt: Tabellen im Handbuch, §5) |
+| _ausstehend_ | Korrektur | Ergebnis wird nach dem CI-Lauf eingetragen |
 
 Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 

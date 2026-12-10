@@ -164,6 +164,10 @@ test("Administration: Anschrift der Gesellschaft, Datenschutzbeauftragte, Softwa
     page.getByRole("heading", { name: "Administrationshandbuch", level: 1 }),
   ).toBeVisible();
   await axe(page, "Administrationshandbuch");
+  // Schmale Ansicht: breite Tabellen scrollen und müssen per Tastatur
+  // erreichbar sein (in der CI zuerst aufgefallen).
+  await page.setViewportSize({ width: 800, height: 900 });
+  await axe(page, "Administrationshandbuch schmal");
   expect(problems).toEqual([]);
 });
 
