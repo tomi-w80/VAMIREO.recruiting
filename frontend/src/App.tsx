@@ -17,7 +17,10 @@ import { FormFieldsPage } from "./pages/admin/FormFieldsPage";
 import { PrivacyNoticesPage } from "./pages/admin/PrivacyNoticesPage";
 import { SmtpPage } from "./pages/admin/SmtpPage";
 import { TemplatesPage } from "./pages/admin/TemplatesPage";
+import { HolidaysPage } from "./pages/admin/HolidaysPage";
+import { TaskRulesPage } from "./pages/admin/TaskRulesPage";
 import { ApplicationDetailPage } from "./pages/work/ApplicationDetailPage";
+import { CalendarPage } from "./pages/work/CalendarPage";
 import { ApplicationsPage } from "./pages/work/ApplicationsPage";
 import { JobDetailPage } from "./pages/work/JobDetailPage";
 import { JobEditPage } from "./pages/work/JobEditPage";
@@ -107,6 +110,30 @@ export function App() {
           element={
             <Guard perm="system.info.read">
               <SystemPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="kalender"
+          element={
+            <Guard perm="application.list_summary">
+              <CalendarPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/feiertage"
+          element={
+            <Guard perm="system.holidays.manage">
+              <HolidaysPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/fristen"
+          element={
+            <Guard perm="config.escalation.manage">
+              <TaskRulesPage />
             </Guard>
           }
         />

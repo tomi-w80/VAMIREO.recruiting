@@ -60,8 +60,12 @@ TASK_TYPES = (
     "beteiligung",
     "loeschsperre_pruefen",
     "dokument_pruefung_fehlgeschlagen",
+    "unterlagen_ausstehend",
 )
 TASK_STATUSES = ("offen", "erledigt", "aufgehoben")
+DECISION_TYPES = ("einladung", "ablehnung", "vertagung")
+FOLLOW_UP_STATUSES = ("offen", "faellig", "erledigt", "aufgehoben")
+NOTE_VISIBILITIES = ("personal_hr", "alle_beteiligten")
 
 
 class Application(Base):
@@ -106,6 +110,8 @@ class Application(Base):
     due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Versandgekoppelter Übergang, der auf die SMTP-Übergabe wartet (WORKFLOW_STATUSMATRIX §3)
+    pending_transition: Mapped[dict | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = created_at()
     updated_at: Mapped[datetime] = updated_at()
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -124,10 +130,15 @@ class Assignment(Base):
     org_unit_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("org_units.id", ondelete="RESTRICT"))
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     state: Mapped[str] = mapped_column(String(20), nullable=False, default="offen")
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Hinweis der Personalabteilung an den Fachbereich (intern)
+    note: Mapped[str | None] = mapped_column(Text)
     assigned_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     assigned_at: Mapped[datetime] = created_at()
     revoked_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    __mapper_args__ = {"version_id_col": version}
 
 
 class ApplicationDocument(Base):
@@ -172,6 +183,8 @@ class StatusHistory(Base):
     transition_key: Mapped[str] = mapped_column(String(10), nullable=False)
     actor_type: Mapped[str] = mapped_column(String(10), nullable=False)
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Bei versandgekoppelten Übergängen die auslösende Person (actor_type = system)
+    initiated_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = created_at()
 
@@ -215,3 +228,94 @@ class Notification(Base):
     dedup_key: Mapped[str] = mapped_column(String(150), nullable=False)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()
+
+
+class Decision(Base):
+    """Fachbereichsentscheidung (WF-04). Wird nie gelöscht; eine neue Entscheidung derselben Zuweisung
+    setzt `superseded_at` der alten. Es gibt keine automatische Bewertung oder Entscheidung."""
+
+    __tablename__ = "decisions"
+    __table_args__ = (CheckConstraint(check_in("type", DECISION_TYPES), name="type"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("assignments.id", ondelete="CASCADE"))
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    type: Mapped[str] = mapped_column(String(20), nullable=False)
+    reason_internal: Mapped[str | None] = mapped_column(Text)
+    remark: Mapped[str | None] = mapped_column(Text)
+    proposed_slots: Mapped[str | None] = mapped_column(Text)
+    location: Mapped[str | None] = mapped_column(String(300))
+    participants: Mapped[str | None] = mapped_column(Text)
+    follow_up_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("follow_ups.id", ondelete="SET NULL"))
+    sent_directly: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = created_at()
+
+
+class FollowUp(Base):
+    """Wiedervorlage (WF-05)."""
+
+    __tablename__ = "follow_ups"
+    __table_args__ = (
+        CheckConstraint(check_in("status", FOLLOW_UP_STATUSES), name="status"),
+        CheckConstraint("reason <> ''", name="reason"),
+        Index("ix_follow_ups_open", "due_date", postgresql_where=text("status = 'offen'")),
+    )
+    id: Mapped[uuid.UUID] = uuid_pk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    assignment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("assignments.id", ondelete="SET NULL"))
+    due_date: Mapped[date] = mapped_column(Date, nullable=False)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    responsible_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    status: Mapped[str] = mapped_column(String(15), nullable=False, default="offen")
+    due_processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    created_at: Mapped[datetime] = created_at()
+
+
+class Note(Base):
+    """Interne Bemerkung. Nie Bestandteil externer Nachrichten (WORKFLOW_STATUSMATRIX §6)."""
+
+    __tablename__ = "notes"
+    __table_args__ = (CheckConstraint(check_in("visibility", NOTE_VISIBILITIES), name="visibility"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    author_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    visibility: Mapped[str] = mapped_column(String(20), nullable=False, default="alle_beteiligten")
+    created_at: Mapped[datetime] = created_at()
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Rating(Base):
+    """Menschliche Bewertung nach konfigurierbaren Kriterien (keine automatische Bewertung, DS-02)."""
+
+    __tablename__ = "ratings"
+    __table_args__ = (UniqueConstraint("application_id", "user_id", name="uq_ratings_user"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    criteria: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    comment: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = created_at()
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class EscalationEvent(Base):
+    """Erreichte Eskalationsstufe einer Aufgabe. Der eindeutige Schlüssel verhindert Doppelversand (AT-15)."""
+
+    __tablename__ = "escalation_events"
+    __table_args__ = (UniqueConstraint("task_id", "level", name="uq_escalation_events"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False)
+    level: Mapped[int] = mapped_column(Integer, nullable=False)
+    recipients: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    triggered_at: Mapped[datetime] = created_at()

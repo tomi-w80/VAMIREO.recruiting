@@ -12,9 +12,10 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.core.time import add_business_days, format_berlin
+from app.core.time import format_berlin
 from app.models import Application, OrgUnit, StatusHistory
 from app.services import audit, outbox, templates
+from app.services.calendar import add_business_days
 from app.services.numbering import next_application_number
 from app.services.settings import get_system_settings
 from app.services.tasks import create_task, notify, users_with_permission_for_unit
@@ -61,7 +62,7 @@ def record_intake(
     application.number = next_application_number(db, received_at)
     application.received_at = received_at
     application.status = INITIAL_STATUS
-    application.due_at = add_business_days(received_at, settings.intake_due_business_days)
+    application.due_at = add_business_days(db, received_at, settings.intake_due_business_days)
     db.add(application)
     db.flush()
 

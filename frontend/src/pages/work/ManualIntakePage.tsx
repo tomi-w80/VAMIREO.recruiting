@@ -4,16 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { ApplicationSummary, Job } from "../../api/types";
-import { SOURCES, formatBytes, unitLabel } from "../../components/format";
+import { CATEGORIES, SOURCES, formatBytes, unitLabel } from "../../components/format";
 import { Alert, ErrorAlert, Field, SelectField, fieldError } from "../../components/ui";
-
-const CATEGORIES: Record<string, string> = {
-  lebenslauf: "Lebenslauf",
-  anschreiben: "Anschreiben",
-  zeugnis: "Zeugnis",
-  nachweis: "Weiterer Nachweis",
-  sonstiges: "Sonstiges",
-};
 
 interface Staged {
   token: string;

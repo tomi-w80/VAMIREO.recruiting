@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Stand | 09.12.2026 |
+| Stand | 10.12.2026 |
 | Zweck | Liste aller Punkte, die vor der Produktivfreigabe (teilweise auch früher) durch den Auftraggeber zu entscheiden sind. Bis dahin arbeitet die Entwicklung mit dem genannten **Vorschlag**. |
 
 Status: **offen** · **vorgeschlagen** (Vorschlag liegt vor, Bestätigung fehlt) · **entschieden**
@@ -43,3 +43,7 @@ Spalte „Spätestens“: bis zu welcher Phase eine Entscheidung benötigt wird,
 | OE-30 | Bereitstellung der Container-Images: Bau auf dem Zielserver (benötigt Zugriff auf Docker Hub, PyPI, npm; ggf. Proxy-CA) oder Bezug aus einer internen Registry des Auftraggebers? Versionierung der Images nach Release (`0.1.0` …) | Bau auf dem Zielserver mit Versions-Tag; optional interne Registry | IT | Phase 6 (für Testumgebung: Ende Phase 1) | offen |
 | OE-31 | Initiativbewerbungen: im Portal anbieten? Welche Organisationseinheit ist zuständig? | Standardmäßig ausgeschaltet; zuständige Einheit in den Einstellungen festlegen | Personalabteilung | Phase 2 | offen |
 | OE-32 | Profilbilder der Mitarbeitenden: nur eigener, freiwilliger Upload oder zusätzlich Übernahme aus dem AD (`thumbnailPhoto`)? Sichtbar nur für die Person selbst oder auch für andere (z. B. bei Zuständigkeiten)? | **Entscheidung 09.12.2026:** Jede Person lädt ihr Profilbild selbst hoch (freiwillig, keine Übernahme aus dem AD). Das Bild darf anderen internen Benutzern überall angezeigt werden, z. B. bei der Weitergabe von Bewerbungen an Mitarbeitende. Umsetzung: 0.2.0 eigener Upload und Anzeige in der eigenen Kopfzeile; Anzeige bei Zuständigkeiten und Weitergaben mit Phase 3 (P3-04) | Datenschutz, Personalabteilung | Phase 3 | entschieden |
+| OE-33 | Rückholung einer Bewerbung aus dem Fachbereich ohne Entscheidung (z. B. nach Entzug aller Zuweisungen, falscher Fachbereich). Die ursprüngliche Matrix sah dafür keinen Übergang vor | Neuer Übergang T27 `im_fachbereich` → `in_pruefung` durch die Personalabteilung mit interner Begründung (so in 0.3.0 umgesetzt) | Personalabteilung | Phase 3 | vorgeschlagen |
+| OE-34 | Bewertungskriterien für menschliche Bewertungen (Skala 1–5) | „Fachliche Qualifikation“, „Berufserfahrung“, „Persönlicher Eindruck“; in den Einstellungen änderbar (so in 0.3.0 umgesetzt). Keine Summen oder Ranglisten, keine automatische Bewertung | Personalabteilung / Interessenvertretung | Phase 3 | vorgeschlagen |
+| OE-35 | Sichtbarkeit interner Notizen: „nur Personalabteilung“ oder „alle Beteiligten“; dürfen Notizen nachträglich geändert werden? | Zwei Stufen wie vorgeschlagen; Änderung nur durch die verfassende Person mit Kennzeichnung „bearbeitet“; kein Löschen (so in 0.3.0 umgesetzt) | Personalabteilung / Datenschutz | Phase 3 | vorgeschlagen |
+| OE-36 | Soll das Nachreichen angeforderter Unterlagen (Upload durch die Personalabteilung) die Bewerbung automatisch von „Unterlagen angefordert“ nach „In Prüfung“ setzen (T04)? | Nein: Der Wechsel erfolgt bewusst per Aktion „Unterlagen eingegangen“, weil erst eine Person prüfen kann, ob die Unterlagen vollständig sind (so in 0.3.0 umgesetzt). Ein Upload-Weg für Bewerbende ist nicht vorgesehen | Personalabteilung | Phase 4 | vorgeschlagen |

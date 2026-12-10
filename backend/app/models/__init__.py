@@ -2,12 +2,17 @@ from app.models.applications import (
     Application,
     ApplicationDocument,
     Assignment,
+    Decision,
+    EscalationEvent,
+    FollowUp,
+    Note,
     Notification,
+    Rating,
     StatusHistory,
     Task,
 )
 from app.models.audit import AuditEntry
-from app.models.config import BrandingAsset, LdapConfig, Setting
+from app.models.config import BrandingAsset, Holiday, LdapConfig, SavedFilter, Setting, TaskRule
 from app.models.identity import (
     Deputy,
     LoginAttempt,
@@ -28,6 +33,14 @@ __all__ = [
     "Application",
     "ApplicationDocument",
     "Assignment",
+    "Decision",
+    "EscalationEvent",
+    "FollowUp",
+    "Note",
+    "Rating",
+    "Holiday",
+    "SavedFilter",
+    "TaskRule",
     "Notification",
     "StatusHistory",
     "Task",

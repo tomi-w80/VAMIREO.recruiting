@@ -5,6 +5,40 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.3.0] – 2026-12-10
+
+Phase 3: Bewerbungsworkflow. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachweise wurden als Simulation erbracht (Mailpit, SMTP-Testserver, Samba-Testcontainer); die realen Tests und die Abnahme durch den Auftraggeber stehen aus (siehe `docs/TESTREPORT.md`).
+
+### Hinzugefügt
+
+- **Statusabläufe** nach `docs/WORKFLOW_STATUSMATRIX.md`: Übergänge T02–T16 und T23–T27 ausschließlich über `app/workflow`, mit Statusverlauf, Begründungen, Audit und optimistischer Sperre (Konflikt mit Hinweis auf den neuen Status).
+- **Bewerberakte:** Aktionen nur für zulässige und berechtigte Schritte; Korrektur von Stammdaten, Zuständigkeit und Frist mit Pflichtbegründung (Protokoll ohne Inhalte); Nachreichen von Unterlagen mit Virenprüfung; Dublettenhinweis ohne Zusammenführung; interne Notizen mit Sichtbarkeit; freiwillige Bewertungen (Skala 1–5, keine Gesamtpunktzahl).
+- **Prüfung durch die Personalabteilung:** Prüfung beginnen, Unterlagen anfordern (E-Mail mit Rückmeldefrist und Aufgabe), Zurückstellen mit Wiedervorlage, Wieder aufnehmen, Rückzug, administrativer Abschluss, optional „Absage anderweitig mitgeteilt“.
+- **Weiterleitung** an Organisationseinheiten und Personen mit Rückmeldefrist und Hinweis; Aufgabe „Zur Sichtung“, Benachrichtigung und interne E-Mail mit Link; Entzug mit sofortigem Zugriffsverlust; Rückholung in die Prüfung (T27, OE-33).
+- **Entscheidungen im Fachbereich:** Einladung, Ablehnung, Vertagung gleichrangig und ohne Vorauswahl; Aggregationsregel für mehrere Fachbereiche mit Klärungsaufgabe statt automatischer Ablehnung; Direktversand nur mit Recht und bei einheitlicher Entscheidung.
+- **Freigabe und Versand:** Einladung und Absage mit bearbeitbarer Vorschau und Warnhinweis bei übernommenen internen Texten. Der Zielstatus wird erst nach der Übergabe an den Mailserver gesetzt; Fehlschlag behält den Status, Abbruch ist möglich.
+- **Wiedervorlagen, Fristen und Eskalation:** stündlicher, idempotenter Job; Fristen in Werktagen mit Feiertagskalender (Sachsen-Anhalt 2025–2035 vorbelegt); drei Eskalationsstufen je Aufgabenart konfigurierbar.
+- **Übersicht:** Kennzahlen auf der Startseite (aktive und neue Bewerbungen, veröffentlichte Stellen, eigene Zuweisungen, offene und überfällige Aufgaben, fällige Wiedervorlagen, fehlgeschlagene E-Mails, Status), Bewerbungsliste mit Filtern und gespeicherten Filtern, **Tafel** (Ziehen oder per Tastatur über „Status ändern“), **Kalender** für Wiedervorlagen und Fristen.
+- **Profilbilder** der Zuständigen in Akte, Weiterleitung, Entscheidungen, Notizen und Wiedervorlagen (OE-32).
+- **sys:** Feiertage, Fristen und Eskalation; Einstellungen für „Absage anderweitig mitgeteilt“ und Bewertungskriterien.
+- E-Mail-Vorlagen Unterlagenanforderung, Einladung, Absage, Zwischenbescheid, interne Weiterleitung, Erinnerung und Eskalation.
+- Migration `20261210_0004`.
+- Tests: 32 API-Tests zum Ablauf (u. a. alle unzulässigen Status/Übergangs-Paare), 4 Browser-Tests mit axe.
+
+### Geändert
+
+- Werktagsfristen berücksichtigen jetzt Feiertage (auch die Bearbeitungsfrist neuer Bewerbungen).
+- Bewerbungsliste zeigt Name (nur bei lesbaren Akten), Zuständigkeit und laufende Versände; Filter „Nur meine“ umfasst Zuweisungen.
+
+### Offene Entscheidungen
+
+- Neu als Vorschlag: OE-33 (Rückholung aus dem Fachbereich), OE-34 (Bewertungskriterien), OE-35 (Sichtbarkeit von Notizen), OE-36 (kein automatischer Statuswechsel beim Nachreichen).
+
+### Noch nicht enthalten
+
+- Gesprächstermine, Gesprächsergebnis, Zusage und Einstellung (T17–T22), ICS-Dateien, übrige Vorlagen und Kommunikationshistorie (Phase 4).
+- Aufbewahrungsfristen und Löschdatum (Phase 5).
+
 ## [0.2.0] – 2026-12-09
 
 Phase 2: Bewerbungseingang. **Nicht produktionsbereit.** E-Mail- und LDAP-Nachweise wurden als Simulation erbracht (Mailpit, SMTP-Testserver, Samba-Testcontainer); die realen Tests und die Abnahme durch den Auftraggeber stehen aus (siehe `docs/TESTREPORT.md`).

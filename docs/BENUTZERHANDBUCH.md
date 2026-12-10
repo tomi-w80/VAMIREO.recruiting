@@ -2,12 +2,12 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phasen 1 und 2) |
-| Stand | 09.12.2026 |
+| Version | 0.3.0 (Phasen 1 bis 3) |
+| Stand | 10.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
-| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Aufgaben und Benachrichtigungen. Die weitere Bearbeitung von Bewerbungen (Status, Fachbereich, Termine, Entscheidungen) folgt mit Phase 3 und ist in dieser Version noch nicht enthalten. |
+| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen. Gesprächstermine mit Ergebnis, Zusage und Einstellung (Übergänge T17–T22) folgen mit Phase 4. |
 
-Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutzhinweise) beschreibt `ADMINISTRATION.md`.
+Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutzhinweise, Feiertage, Fristen und Eskalation) beschreibt `ADMINISTRATION.md`.
 
 ## 1. Anmeldung und Startseite
 
@@ -40,7 +40,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 Über das Zahnrad oder das Benutzermenü erreichbar:
 
 - **Profil:** Name, Benutzername, E-Mail-Adresse und Kontotyp. Bei Unternehmenskonten kommen Name und E-Mail-Adresse aus dem Active Directory.
-- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint derzeit in Ihrer Kopfzeile; künftig wird es auch anderen Mitarbeitenden angezeigt, etwa wenn Ihnen eine Bewerbung weitergegeben wird. Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
+- **Profilbild:** freiwillig, PNG, JPG oder WEBP bis 1 MB. Es erscheint in Ihrer Kopfzeile und ist für andere Mitarbeitende sichtbar, etwa in der Akte, wenn Ihnen oder Ihrem Fachbereich eine Bewerbung weitergeleitet wurde, bei Entscheidungen, Notizen und Wiedervorlagen (Entscheidung OE-32). Ohne Bild werden Ihre Initialen angezeigt. „Bild entfernen“ löscht es vollständig.
 - **Darstellung:** helles oder dunkles Design. Die Einstellung gilt für diesen Browser. Kopfzeile und Seitennavigation bleiben immer im VAMIREO-Design.
 - **Passwort ändern** (nur lokale Konten) und **Zwei-Faktor-Anmeldung**.
 
@@ -99,7 +99,12 @@ Mit jeder neuen Bewerbung, online oder manuell erfasst:
 
 ### 4.2 Bewerbungsliste
 
-**Arbeitsbereich → Bewerbungen** (Recht `application.list_summary`) zeigt die Bewerbungen in Ihrem Zuständigkeitsbereich mit Nummer, Stelle, Status, Eingang, Herkunft und Bearbeitungsfrist. Die Suche findet Bewerbungsnummer und Stellenbezeichnung. Überfällige Bewerbungen sind markiert.
+**Arbeitsbereich → Bewerbungen** (Recht `application.list_summary`) zeigt die Bewerbungen in Ihrem Zuständigkeitsbereich mit Nummer, Name, Stelle, Status, zuständiger Person, Eingang, Herkunft und Bearbeitungsfrist. Überfällige Bewerbungen und laufende Versände sind markiert.
+
+- **Suche** nach Bewerbungsnummer, Stellenbezeichnung und – nur bei Bewerbungen, die Sie öffnen dürfen – Name.
+- **Filter:** Status, Organisationseinheit, „Nur meine“ (Sie sind in der Personalabteilung zuständig, oder die Bewerbung ist Ihnen, einer von Ihnen vertretenen Person oder Ihrer Organisationseinheit zugewiesen), „Nur überfällige“.
+- **Gespeicherte Filter:** Namen eingeben und „Speichern“; der Filter erscheint als Schaltfläche über der Liste. Gespeicherte Filter sind nur für Sie sichtbar.
+- **Ansicht Liste oder Tafel** (siehe 5.4).
 
 ### 4.3 Bewerbungsdetail
 
@@ -109,9 +114,9 @@ Die Detailansicht (Recht `application.read`) zeigt:
 - **Verfahren:** Stelle oder Initiativbewerbung, Herkunft, Eingang, Bearbeitungsfrist, zuständige Person, angezeigte Version der Datenschutzhinweise,
 - **Unterlagen** mit Prüfstatus: „Wird geprüft“, „Geprüft“ (herunterladbar), „Gesperrt (Schadsoftware)“ oder „Prüfung fehlgeschlagen“. Nur geprüfte Dateien lassen sich öffnen. Jeder Abruf wird protokolliert.
 - **E-Mails** an die Bewerberin bzw. den Bewerber mit Versandstatus. Eine fehlgeschlagene Nachricht kann mit „Erneut senden“ wieder eingereiht werden.
-- **Statusverlauf.**
+- **Statusverlauf** mit Begründungen.
 
-Jeder Aufruf einer Bewerbung wird im Audit-Protokoll vermerkt.
+Ab Version 0.3.0 ist die Detailansicht die Bewerberakte mit allen Bearbeitungsschritten (Abschnitt 5). Jeder Aufruf einer Bewerbung wird im Audit-Protokoll vermerkt.
 
 ### 4.4 Manuelle Erfassung
 
@@ -126,7 +131,87 @@ Jeder Aufruf einer Bewerbung wird im Audit-Protokoll vermerkt.
 
 Nach dem Speichern öffnet sich die neue Bewerbung.
 
-## 5. Hinweise zum Datenschutz
+## 5. Bewerbungen bearbeiten
+
+### 5.1 Übersicht auf der Startseite
+
+Mit dem Recht `application.list_summary` zeigt die Startseite Kennzahlen Ihres Zuständigkeitsbereichs: aktive Bewerbungen, veröffentlichte Stellen, neue Bewerbungen der letzten 7 Tage, Ihre offenen Zuweisungen, offene und überfällige Aufgaben, fällige Wiedervorlagen und fehlgeschlagene E-Mails sowie die aktiven Bewerbungen je Status. Ein Klick auf eine Kennzahl öffnet die passende Liste. Die Kennzahlen zählen nur; sie bewerten keine Personen.
+
+Darunter stehen Ihre **offenen Aufgaben** (z. B. „Eingang prüfen“, „Zur Sichtung“, „Einladung freigeben“, „Widerspruch klären“, „Wiedervorlage“) und **Benachrichtigungen**.
+
+### 5.2 Die Akte
+
+Oben stehen Name, Bewerbungsnummer, Stelle und Status, rechts „Angaben korrigieren“. Darunter:
+
+- **Hinweise:** ein laufender Versand (siehe 5.6) und ein möglicher Doppeleingang (weitere Bewerbungen mit derselben E-Mail-Adresse). Doppeleingänge werden nie automatisch zusammengeführt.
+- **Aktionen:** nur die Schritte, die im aktuellen Status zulässig sind und für die Sie berechtigt sind. Abschließende Aktionen (Rückzug, administrativer Abschluss, Absage anderweitig mitgeteilt) sind gestrichelt umrandet.
+- **Verfahren:** zuständige Organisationseinheit und zuständige Person der Personalabteilung mit Profilbild.
+- **Weiterleitungen und Entscheidungen** mit den Personen der Fachbereiche und ihren Profilbildern.
+- **Wiedervorlagen**, **Angaben**, **Unterlagen** (mit „Unterlage nachreichen“), **E-Mails**, **Interne Notizen**, **Bewertungen** und **Statusverlauf**.
+
+**Angaben korrigieren** (Recht `application.edit`): Kontaktdaten, zuständige Person der Personalabteilung und Bearbeitungsfrist. Ein Grund ist Pflicht; das Protokoll vermerkt, welche Felder geändert wurden, nicht deren Inhalte.
+
+**Gleichzeitige Bearbeitung:** Hat eine andere Person die Bewerbung inzwischen geändert, wird Ihre Aktion abgewiesen und der neue Status genannt. Laden Sie die Akte neu und prüfen Sie die Änderung.
+
+### 5.3 Prüfung durch die Personalabteilung
+
+| Aktion | Wirkung |
+|---|---|
+| Prüfung beginnen | Status „In Prüfung“; Sie werden zuständig, die Aufgabe „Eingang prüfen“ ist erledigt. |
+| Unterlagen anfordern | Angeforderte Unterlagen und Rückmeldefrist eintragen, Nachricht in der Vorschau prüfen und senden. Status „Unterlagen angefordert“, Aufgabe zur Frist. |
+| Unterlagen eingegangen | Zurück nach „In Prüfung“. Nachgereichte Unterlagen laden Sie in der Akte hoch; der Statuswechsel erfolgt bewusst nicht automatisch. |
+| Zurückstellen | Wiedervorlage mit Datum, Grund und verantwortlicher Person ist Pflicht. |
+| Wieder aufnehmen | Aus „Zurückgestellt“ nach „In Prüfung“. |
+| An Fachbereich weiterleiten | Siehe 5.4. |
+| Absage versenden | Siehe 5.6. |
+| Rückzug erfassen, administrativ abschließen | Beendet das Verfahren; offene Aufgaben, Wiedervorlagen und Zuweisungen werden beendet. Der Rückzug ist auch während eines laufenden Versands möglich. |
+| Absage anderweitig mitgeteilt | Nur wenn in den Einstellungen freigeschaltet: Absage per Post, Telefon oder persönlich, ohne E-Mail. |
+
+### 5.4 Weiterleitung an Fachbereiche und Tafel
+
+„An Fachbereich weiterleiten“ öffnet eine Auswahl von Organisationseinheiten und Personen (mit Profilbild). Mehrfachauswahl ist möglich. Optional legen Sie eine Rückmeldefrist und einen internen Hinweis fest. Alle Mitglieder der gewählten Einheit erhalten eine Aufgabe „Zur Sichtung“, eine Benachrichtigung und – wenn die Basisadresse eingestellt ist – eine E-Mail mit Link, nie mit Anhängen.
+
+Im Bereich „Weiterleitungen und Entscheidungen“ können Sie eine Zuweisung **entziehen**. Der Zugriff erlischt sofort. Sind alle Zuweisungen entzogen, holen Sie die Bewerbung mit „Aus dem Fachbereich zurückholen“ (Begründung) in die Prüfung zurück.
+
+**Tafel:** Unter „Bewerbungen → Tafel“ stehen die aktiven Bewerbungen in Spalten je Status. Den Status ändern Sie, indem Sie eine Karte in eine andere Spalte ziehen, oder – auch per Tastatur – mit „Status ändern“ auf der Karte. Angeboten werden nur zulässige Schritte; es öffnet sich derselbe Dialog wie in der Akte. Entscheidungen des Fachbereichs werden in der Akte abgegeben.
+
+### 5.5 Entscheidung im Fachbereich
+
+Personen mit Zuweisung sehen in der Akte „Entscheidung abgeben“. Die drei Möglichkeiten **Einladung**, **Ablehnung** und **Vertagen** sind gleichrangig dargestellt, ohne Vorauswahl. Begründung und Bemerkung sind intern und werden nie an Bewerbende gesendet.
+
+- **Einladung:** optional Terminvorschläge, Ort und Teilnehmende.
+- **Ablehnung:** wird als Vorschlag gespeichert; ohne gesondertes Recht geht keine Nachricht an die Bewerberin bzw. den Bewerber.
+- **Vertagen:** Wiedervorlage mit zukünftigem Datum, Grund und verantwortlicher Person ist Pflicht.
+
+Sie können Ihre Entscheidung ändern, solange das Verfahren im Fachbereich ist. Bei mehreren Fachbereichen gilt: Erst wenn alle gleich entschieden haben, wechselt der Status („Einladung vorgeschlagen“, „Ablehnung vorgeschlagen“ oder „Zurückgestellt“). Weichen die Entscheidungen voneinander ab, erhält die Personalabteilung die Aufgabe „Widerspruch klären“. Es gibt keine automatische Ablehnung.
+
+**Direktversand:** Mit dem Recht `application.send_direct` können Sie eine Einladung oder Absage direkt senden – nur wenn kein anderer Fachbereich abweichend entschieden hat. Es gelten Vorschau und Versandkopplung wie in 5.6.
+
+### 5.6 Freigabe und Versand durch die Personalabteilung
+
+Nach einem Vorschlag erhält die Personalabteilung die Aufgabe „Einladung freigeben“ bzw. „Absage freigeben“. In der Akte stehen dann „Einladung versenden“, „Absage versenden“ sowie „Einladungsvorschlag zurückweisen“ bzw. „Ablehnungsvorschlag zurückweisen“ (mit Begründung, zurück in die Prüfung oder an den Fachbereich).
+
+Beim Versand:
+
+1. Pflichtangaben ausfüllen (bei der Einladung: Beginn, Dauer, Ort, Ansprechperson).
+2. „Vorschau erzeugen“: Die Nachricht wird aus der Vorlage erzeugt. Betreff und Text können Sie anpassen. Stehen Teile interner Notizen oder Begründungen im Text, erscheint ein Hinweis.
+3. „Senden“. Ohne Vorschau ist kein Versand möglich.
+
+Der neue Status („Eingeladen“ bzw. „Abgelehnt“) wird **erst gesetzt, wenn die E-Mail an den Mailserver übergeben ist**. Bis dahin zeigt die Akte „Die E-Mail … wird versendet“. Schlägt der Versand endgültig fehl, bleibt der bisherige Status, die Akte zeigt den Fehler, und die Personalabteilung erhält eine Aufgabe. Sie können dann „Erneut senden“ oder „Versand abbrechen“ wählen.
+
+### 5.7 Wiedervorlagen, Fristen und Kalender
+
+- Am Wiedervorlagedatum erhält die verantwortliche Person eine Aufgabe und eine Benachrichtigung – genau einmal, auch wenn die Prüfung mehrfach läuft (stündlich).
+- Aufgaben haben Fristen in Werktagen (ohne Wochenenden und Feiertage). Bleibt eine Aufgabe offen, wird gestuft erinnert: Stufe 1 die zuständige Person, Stufe 2 zusätzlich die Personalabteilung, Stufe 3 die Eskalationsstelle der Organisationseinheit. Die Tage legt die Administration fest (Standard 3, 5 und 10 Werktage).
+- Ist das Verfahren beendet, gibt es keine weiteren Erinnerungen.
+- **Bewerbungen → Kalender** zeigt Wiedervorlagen und Aufgabenfristen eines Monats, nach Tagen geordnet.
+
+### 5.8 Notizen und Bewertungen
+
+- **Interne Notizen** schreiben alle Beteiligten mit dem entsprechenden Recht. Die Personalabteilung kann eine Notiz auf „Nur Personalabteilung“ beschränken. Eigene Notizen lassen sich bearbeiten; die Bearbeitung wird angezeigt.
+- **Bewertungen** sind freiwillig: je Kriterium eine Einschätzung von 1 bis 5 und ein Kommentar. Die Kriterien legt die Administration fest. Es wird keine Gesamtpunktzahl gebildet und nichts automatisch ausgewertet oder entschieden.
+
+## 6. Hinweise zum Datenschutz
 
 - Bewerbungsunterlagen nicht lokal speichern oder per E-Mail weiterleiten. Die Anwendung versendet nie Anhänge; interne Benachrichtigungen enthalten nur einen Link, der eine Anmeldung erfordert.
 - Sie sehen nur Bewerbungen in Ihrem Geltungsbereich. Eine fremde Bewerbung ist auch über ihre Adresse nicht abrufbar.

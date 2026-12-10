@@ -1,10 +1,23 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAction } from "../../api/hooks";
-import type { ApplicationDetail } from "../../api/types";
+import type { ApplicationDetail, TransitionOption } from "../../api/types";
 import { MAIL_STATUS, SCAN_STATUS, formatBytes, formatDate, formatDateTime } from "../../components/format";
 import { Alert, ErrorAlert, Loading } from "../../components/ui";
+import { AssignDialog } from "./workflow/AssignDialog";
+import { PersonChip } from "./workflow/PersonChip";
+import { TransitionDialog } from "./workflow/TransitionDialog";
+import {
+  AssignmentsPanel,
+  EditDialog,
+  FollowUpsPanel,
+  NotesPanel,
+  PendingBanner,
+  RatingsPanel,
+  UploadForm,
+} from "./workflow/panels";
 
 const scan = (s: string) => SCAN_STATUS[s] ?? { label: s, kind: "" };
 const mail = (s: string) => MAIL_STATUS[s] ?? { label: s, kind: "" };
@@ -16,6 +29,10 @@ export function ApplicationDetailPage() {
     queryFn: () => api.get<ApplicationDetail>(`/applications/${id}`),
     staleTime: 0,
   });
+  const qc = useQueryClient();
+  const [action, setAction] = useState<TransitionOption | null>(null);
+  const [assigning, setAssigning] = useState(false);
+  const [editing, setEditing] = useState(false);
   const requeue = useAction(
     (msgId: string) => api.post(`/applications/${id}/messages/${msgId}/requeue`),
     [["application", id]],
@@ -23,6 +40,24 @@ export function ApplicationDetailPage() {
   if (app.isLoading) return <Loading />;
   if (!app.data) return <ErrorAlert error={app.error} />;
   const a = app.data;
+  const w = a.workflow;
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["application", id] });
+    qc.invalidateQueries({ queryKey: ["applications"] });
+    qc.invalidateQueries({ queryKey: ["tasks"] });
+    qc.invalidateQueries({ queryKey: ["dashboard"] });
+  };
+  const done = () => {
+    setAction(null);
+    setAssigning(false);
+    setEditing(false);
+    refresh();
+  };
+  // Entscheidungen des Fachbereichs laufen über „Entscheidung abgeben“ (Zuweisungsbereich).
+  const actions = w.transitions.filter((t) => t.kind === "status" || t.kind === "release");
+  const assign = w.transitions.find((t) => t.kind === "assign");
+  const canAddAssignment = w.can_assign && (assign || a.status === "im_fachbereich");
+  const closing = new Set(["T23", "T25", "T26"]);
   const address = [a.street, [a.postal_code, a.city].filter(Boolean).join(" "), a.country]
     .filter(Boolean)
     .join(", ");
@@ -38,7 +73,45 @@ export function ApplicationDetailPage() {
             · <span className="badge">{a.status_label}</span>
           </p>
         </div>
+        {w.can_edit && (
+          <button className="btn" onClick={() => setEditing(true)}>
+            Angaben korrigieren
+          </button>
+        )}
       </div>
+      <PendingBanner a={a} refresh={refresh} />
+      {w.duplicates && (
+        <Alert kind="info">
+          Möglicher Doppeleingang: {w.duplicates.count} weitere Bewerbung(en) mit gleicher E-Mail-Adresse (
+          {w.duplicates.numbers.join(", ")}). Bitte prüfen Sie dies manuell; es erfolgt keine automatische
+          Zusammenführung.
+        </Alert>
+      )}
+      {(actions.length > 0 || canAddAssignment) && (
+        <section className="card action-bar" aria-label="Aktionen">
+          <div className="row">
+            {canAddAssignment && (
+              <button className="btn primary" onClick={() => setAssigning(true)}>
+                {assign?.label ?? "Weitere Weiterleitung"}
+              </button>
+            )}
+            {actions
+              .filter((t) => !closing.has(t.key))
+              .map((t) => (
+                <button key={t.key} className="btn" onClick={() => setAction(t)}>
+                  {t.label}
+                </button>
+              ))}
+            {actions
+              .filter((t) => closing.has(t.key))
+              .map((t) => (
+                <button key={t.key} className="btn subtle" onClick={() => setAction(t)}>
+                  {t.label}
+                </button>
+              ))}
+          </div>
+        </section>
+      )}
       <div className="grid grid-2">
         <section className="card" aria-labelledby="person">
           <h2 id="person">Kontakt</h2>
@@ -62,8 +135,12 @@ export function ApplicationDetailPage() {
                 "Initiativbewerbung"
               )}
             </dd>
-            <dt>Zuständig</dt>
+            <dt>Organisationseinheit</dt>
             <dd>{a.owning_org_unit_name}</dd>
+            <dt>Personalabteilung</dt>
+            <dd>
+              <PersonChip person={w.responsible_hr} size={24} />
+            </dd>
             <dt>Eingang</dt>
             <dd>{formatDateTime(a.received_at)}</dd>
             <dt>Herkunft</dt>
@@ -82,6 +159,8 @@ export function ApplicationDetailPage() {
           </dl>
         </section>
       </div>
+      <AssignmentsPanel a={a} refresh={refresh} />
+      <FollowUpsPanel a={a} />
       <section className="card" aria-labelledby="angaben">
         <h2 id="angaben">Angaben</h2>
         <dl className="facts">
@@ -147,6 +226,7 @@ export function ApplicationDetailPage() {
           {a.documents.some((d) => d.scan_status === "pending") && (
             <p className="muted">Dateien in Prüfung sind erst nach der Virenprüfung abrufbar.</p>
           )}
+          {w.can_upload && <UploadForm a={a} refresh={refresh} />}
         </section>
       )}
       {a.messages && (
@@ -188,6 +268,8 @@ export function ApplicationDetailPage() {
           )}
         </section>
       )}
+      <NotesPanel a={a} refresh={refresh} />
+      <RatingsPanel key={`r${a.version}`} a={a} refresh={refresh} />
       <section className="card" aria-labelledby="verlauf">
         <h2 id="verlauf">Statusverlauf</h2>
         <ol>
@@ -195,13 +277,29 @@ export function ApplicationDetailPage() {
             <li key={i}>
               {formatDateTime(h.created_at)} – {h.to_label} ({h.transition_key})
               {h.actor_name ? `, ${h.actor_name}` : ""}
+              {h.reason && <div className="muted pre-line">{h.reason}</div>}
             </li>
           ))}
         </ol>
-        <p className="muted">
-          Weitere Bearbeitungsschritte (Prüfung, Weiterleitung, Entscheidung) folgen mit Version 0.3.0.
-        </p>
       </section>
+      {action && (
+        <TransitionDialog
+          applicationId={a.id}
+          version={a.version}
+          transition={action}
+          onClose={() => setAction(null)}
+          onDone={done}
+        />
+      )}
+      {assigning && (
+        <AssignDialog
+          applicationId={a.id}
+          version={a.version}
+          onClose={() => setAssigning(false)}
+          onDone={done}
+        />
+      )}
+      {editing && <EditDialog a={a} onClose={() => setEditing(false)} onDone={done} />}
     </>
   );
 }

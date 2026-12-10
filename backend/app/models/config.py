@@ -1,14 +1,26 @@
 """In der Datenbank gehaltene, ohne Neustart wirksame Konfiguration."""
 
 import uuid
+from datetime import date as date_
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.models._types import check_in, updated_at
+from app.models._types import check_in, created_at, updated_at, uuid_pk
 
 
 class LdapConfig(Base):
@@ -69,3 +81,52 @@ class BrandingAsset(Base):
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class Holiday(Base):
+    """Feiertag (DB-02). Vorbelegt mit den gesetzlichen Feiertagen in Sachsen-Anhalt; editierbar."""
+
+    __tablename__ = "holidays"
+    __table_args__ = (UniqueConstraint("date", "region", name="uq_holidays_date"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    date: Mapped[date_] = mapped_column(Date, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    region: Mapped[str] = mapped_column(String(10), nullable=False, default="ST")
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class TaskRule(Base):
+    """Bearbeitungsfrist und Eskalationsstufen je Aufgabentyp, gezählt in Arbeitstagen (DB-02).
+
+    Abweichung von der Planung: eine Zeile je Aufgabentyp statt je Stufe (docs/DATENMODELL.md §5).
+    """
+
+    __tablename__ = "task_rules"
+    __table_args__ = (
+        CheckConstraint(
+            "deadline_business_days >= 0 AND level1_business_days > 0 "
+            "AND level2_business_days > level1_business_days AND level3_business_days > level2_business_days",
+            name="days",
+        ),
+    )
+    task_type: Mapped[str] = mapped_column(String(40), primary_key=True)
+    deadline_business_days: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    level1_business_days: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    level2_business_days: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
+    level3_business_days: Mapped[int] = mapped_column(Integer, nullable=False, default=10)
+    escalation_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = updated_at()
+
+
+class SavedFilter(Base):
+    """Persönlich gespeicherte Filter der Bewerbungsübersicht (DB-01)."""
+
+    __tablename__ = "saved_filters"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_saved_filters_name"),)
+    id: Mapped[uuid.UUID] = uuid_pk()
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    query: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = created_at()

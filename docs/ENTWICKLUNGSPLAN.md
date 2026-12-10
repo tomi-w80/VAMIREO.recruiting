@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 09.12.2026 |
-| Aktueller Projektstatus | **Phase 2 – Bewerbungseingang: umgesetzt als Version 0.2.0** (Phase 1 als 0.1.0). Automatisierte Tests lokal und in der CI bestanden; LDAP- und E-Mail-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 3 – Interne Bearbeitung. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 3 – Bewerbungsworkflow: umgesetzt als Version 0.3.0** (Phase 1 als 0.1.0, Phase 2 als 0.2.0). Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 4 – Kommunikation. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -91,22 +91,22 @@ flowchart LR
 
 **Abnahme Phase 2:** AT-01 bis AT-08, AT-20, AT-28, AT-41, AT-43, AT-44.
 
-## 6. Phase 3 – Bewerbungsworkflow
+## 6. Phase 3 – Bewerbungsworkflow (Version 0.3.0)
 
-| ID | Aufgabe | Anforderungen |
-|---|---|---|
-| P3-01 | Statusmaschine nach Matrix, Übergangsendpunkt, Statushistorie, optimistische Sperre | WF-06 |
-| P3-02 | Bewerberakte: Stammdaten, Dokumente, Zeitleiste, Notizen, Bewertungen, Korrekturen, Dublettenhinweis | AK-01, WF-02 |
-| P3-03 | HR-Prüfung: Unterlagen anfordern, Stelle/Fachbereich zuordnen, Verantwortliche und Fristen, Zurückstellen | WF-02 |
-| P3-04 | Zuweisungen an Fachbereiche/Personen, interne Benachrichtigung mit Link, Änderung und Entzug; Profilbilder der zuständigen Personen anzeigen (OE-32) | WF-03 |
-| P3-05 | Fachbereichsentscheidungen (Einladung, Ablehnung, Vertagung), Aggregationsregel, Direktversand-Recht | WF-04 |
-| P3-06 | Freigabe durch HR mit versandgekoppelten Übergängen | WF-04, WF-06 |
-| P3-07 | Wiedervorlagen mit stündlichem, idempotentem Job | WF-05 |
-| P3-08 | Aufgaben, Bearbeitungsfristen, Eskalationen nach Arbeitstagen, Feiertagsverwaltung | DB-02 |
-| P3-09 | Dashboard: rollenbezogene Kennzahlen, Tabelle, Kanban (tastaturbedienbar), Aufgaben, Kalender, Suche, gespeicherte Filter | DB-01 |
-| P3-10 | Dokumentation: Benutzerhandbuch (Akte, Workflow, Dashboard) | §32 |
+| ID | Aufgabe | Anforderungen | Status |
+|---|---|---|---|
+| P3-01 | Statusmaschine nach Matrix, Übergangsendpunkt, Statushistorie, optimistische Sperre | WF-06 | umgesetzt (T01–T16, T23–T27; T17–T22 rund um Gespräch und Zusage folgen mit Phase 4) |
+| P3-02 | Bewerberakte: Stammdaten, Dokumente, Zeitleiste, Notizen, Bewertungen, Korrekturen, Dublettenhinweis | AK-01, WF-02 | umgesetzt; Sichtbarkeit von Notizen und Bewertungskriterien als Vorschlag (OE-34, OE-35) |
+| P3-03 | HR-Prüfung: Unterlagen anfordern, Stelle/Fachbereich zuordnen, Verantwortliche und Fristen, Zurückstellen | WF-02 | umgesetzt; Übergang T04 nach Nachreichen wird bewusst manuell ausgelöst |
+| P3-04 | Zuweisungen an Fachbereiche/Personen, interne Benachrichtigung mit Link, Änderung und Entzug; Profilbilder der zuständigen Personen anzeigen (OE-32) | WF-03 | umgesetzt |
+| P3-05 | Fachbereichsentscheidungen (Einladung, Ablehnung, Vertagung), Aggregationsregel, Direktversand-Recht | WF-04 | umgesetzt; Widerspruch erzeugt Klärungsaufgabe, nie automatische Ablehnung (OE-16) |
+| P3-06 | Freigabe durch HR mit versandgekoppelten Übergängen | WF-04, WF-06 | umgesetzt (Status erst nach SMTP-Übergabe, Abbruch möglich) |
+| P3-07 | Wiedervorlagen mit stündlichem, idempotentem Job | WF-05 | umgesetzt |
+| P3-08 | Aufgaben, Bearbeitungsfristen, Eskalationen nach Arbeitstagen, Feiertagsverwaltung | DB-02 | umgesetzt (dreistufig, Feiertage Sachsen-Anhalt 2025–2035 vorbelegt) |
+| P3-09 | Dashboard: rollenbezogene Kennzahlen, Tabelle, Kanban (tastaturbedienbar), Aufgaben, Kalender, Suche, gespeicherte Filter | DB-01 | umgesetzt; Kalender als Monatsliste |
+| P3-10 | Dokumentation: Benutzerhandbuch (Akte, Workflow, Dashboard) | §32 | umgesetzt |
 
-**Abnahme Phase 3:** AT-09 bis AT-15, AT-26, AT-27, AT-40, AT-45; AT-16/AT-17 im Kern (Versand über Outbox).
+**Abnahme Phase 3:** AT-09 bis AT-15, AT-26, AT-27, AT-40, AT-45; AT-16/AT-17 im Kern (Versand über Outbox). Das Löschdatum aus AT-17 folgt mit den Aufbewahrungsfristen in Phase 5.
 
 ## 7. Phase 4 – Kommunikation
 

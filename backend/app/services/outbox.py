@@ -118,6 +118,9 @@ def _failed(db: Session, msg: EmailMessage, error: str, now: datetime) -> None:
             details={"attempts": msg.attempts, "template": msg.template_key},
             system=True,
         )
+        from app.workflow.engine import pending_failed
+
+        pending_failed(db, msg)
     else:
         msg.status = "ausstehend"
         msg.next_attempt_at = now + BACKOFF[min(msg.attempts - 1, len(BACKOFF) - 1)]
@@ -143,6 +146,11 @@ def dispatch_due(db: Session) -> dict[str, int]:
             msg.lease_until = None
             msg.last_error = None
             counts["sent"] += 1
+            if msg.linked_transition:
+                from app.workflow.engine import complete_pending
+
+                # Versandgekoppelter Übergang wird in derselben Transaktion vollzogen (§3.3).
+                complete_pending(db, msg)
         db.commit()
     return counts
 
@@ -153,3 +161,6 @@ def requeue(db: Session, msg: EmailMessage) -> None:
     msg.attempts = 0
     msg.next_attempt_at = utcnow()
     msg.last_error = None
+    from app.workflow.engine import pending_requeued
+
+    pending_requeued(db, msg)

@@ -3,6 +3,7 @@ import { useAuth } from "../auth/AuthContext";
 import { ADMIN_NAV } from "../components/shell/nav";
 import { SCOPE_LABELS } from "../components/format";
 import { Alert } from "../components/ui";
+import { DashboardCards } from "./work/DashboardCards";
 import { WorkOverview } from "./work/WorkOverview";
 
 export function HomePage() {
@@ -25,6 +26,7 @@ export function HomePage() {
         </Alert>
       )}
 
+      <DashboardCards />
       <WorkOverview />
 
       <div className="grid grid-2">

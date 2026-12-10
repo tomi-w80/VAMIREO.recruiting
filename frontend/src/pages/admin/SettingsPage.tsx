@@ -43,10 +43,15 @@ function SettingsForm({ s }: { s: SystemSettings }) {
     const { logo_custom: _l, version, ...values } = f;
     void _l;
     if (
-      await save.mutateAsync({ version, values }).then(
-        () => true,
-        () => false,
-      )
+      await save
+        .mutateAsync({
+          version,
+          values: { ...values, rating_criteria: values.rating_criteria.map((c) => c.trim()).filter(Boolean) },
+        })
+        .then(
+          () => true,
+          () => false,
+        )
     ) {
       setSaved(true);
       document.documentElement.style.setProperty("--brand-override", f.branding_primary_color);
@@ -229,6 +234,40 @@ function SettingsForm({ s }: { s: SystemSettings }) {
             ...(units.data ?? []).map((u) => ({ value: u.id, label: unitLabel(u) })),
           ]}
         />
+      </fieldset>
+      <fieldset>
+        <legend>Bewerbungsablauf</legend>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={f.rejection_without_email_enabled}
+            onChange={(e) => {
+              setF({ ...f, rejection_without_email_enabled: e.target.checked });
+              setSaved(false);
+            }}
+          />
+          <span>
+            „Absage anderweitig mitgeteilt“ zulassen (Absage per Post, Telefon oder persönlich ohne E-Mail,
+            T26)
+          </span>
+        </label>
+        <div className="field">
+          <label htmlFor="criteria">Bewertungskriterien (eines je Zeile, höchstens 10)</label>
+          <textarea
+            id="criteria"
+            rows={4}
+            value={f.rating_criteria.join("\n")}
+            aria-invalid={err("rating_criteria") ? true : undefined}
+            onChange={(e) => {
+              setF({ ...f, rating_criteria: e.target.value.split("\n") });
+              setSaved(false);
+            }}
+          />
+          <span className="hint">
+            Freiwillige Skala 1–5 in der Akte. Es wird keine Gesamtpunktzahl gebildet.
+          </span>
+          {err("rating_criteria") && <span className="error">{err("rating_criteria")}</span>}
+        </div>
       </fieldset>
       <fieldset>
         <legend>Erscheinungsbild</legend>

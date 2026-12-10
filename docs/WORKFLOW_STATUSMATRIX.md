@@ -71,6 +71,9 @@ Legende:
 | T24 | `eingestellt`, `abgelehnt`, `zurueckgezogen` | `abgeschlossen` | `application.close` | – | – | Verfahren administrativ geschlossen; Löschdatum bleibt bzw. wird nach Regel neu berechnet |
 | T25 | alle aktiven Status | `abgeschlossen` | `application.close` | – | Begründung (z. B. „Stelle entfallen“); Angabe, ob und wie die Bewerberin bzw. der Bewerber informiert wurde | Abschlussaktionen §1 |
 | T26 | `ablehnung_vorgeschlagen` und Status aus T14 | `abgelehnt` | `application.release` | Option „Absage anderweitig mitgeteilt“ ist in der Konfiguration aktiviert (OE-15) | Kanal (Post/Telefon/persönlich), Datum, Bemerkung | wie T14, aber ohne E-Mail; Kommunikationseintrag „manuell dokumentiert“ |
+| T27 | `im_fachbereich` | `in_pruefung` | `application.transition` | – (Vorschlag OE-33, z. B. nach Entzug aller Zuweisungen) | Begründung (intern) | Aktive Zuweisungen werden entzogen, offene Sichtungsaufgaben aufgehoben; Entscheidungen bleiben in der Akte |
+
+**Umsetzungsstand 0.3.0:** T01–T16 und T23–T27 sind umgesetzt (`backend/app/workflow/transitions.py`, Abgleich mit dieser Tabelle durch `tests/api/test_workflow.py::test_matrix_document_matches_code`). T17–T22 (Gespräch, Entscheidungsfindung, Zusage, Einstellung) folgen mit Phase 4 und werden bis dahin abgewiesen. Ein T12 enthält den Termin vorerst als Angaben in der Einladung; die Terminverwaltung mit ICS-Datei folgt mit Phase 4 (VG-01). Freigaberegeln (BET-01) folgen mit Phase 5.
 
 **Nicht vorgesehen (abgewiesen):** Wiedereröffnung beendeter Verfahren (stattdessen neue Bewerbung, siehe OE-15). Rücksprung aus `zusage_erteilt` außer über T23/T25. Jede Statusänderung durch Personen ohne passendes Recht, auch über die Kanban-Ansicht oder einen direkten API-Aufruf.
 
@@ -86,6 +89,7 @@ Für T12, T14, T15, T20 und T21 gilt das Pflichtenheft-Verständnis: Eingeladen,
 3. Nach erfolgreicher SMTP-Übergabe vollzieht der Worker den Übergang als `actor_type = system` mit `initiated_by_user_id`. Vorher prüft er, dass sich Status und `pending_transition` zwischenzeitlich nicht geändert haben.
 4. Schlägt der Versand endgültig fehl, bleibt der alte Status bestehen und `pending_transition` behält die Fehlermarke. Die Personalabteilung erhält eine Aufgabe `versand_fehlgeschlagen` und kann erneut senden, die Adresse korrigieren, den Vorgang abbrechen oder (bei Absagen, falls aktiviert) T26 wählen. Fehlgeschlagene Nachrichten werden nie als versendet dargestellt (AT-16).
 5. Solange ein Übergang aussteht, sind weitere Statusübergänge gesperrt. Ausgenommen sind „Versand abbrechen“ und T23.
+6. „Versand abbrechen“ (Personalabteilung mit `application.release` oder die auslösende Person) setzt eine noch nicht übergebene Nachricht auf `abgebrochen`; der Status bleibt unverändert. Eine Nachricht, die gerade übergeben wird, kann nicht abgebrochen werden.
 
 ## 4. Fachbereichsentscheidungen (WF-04)
 

@@ -96,7 +96,8 @@ function AppTab({
 
 export function Sidebar({ open }: { open: boolean }) {
   const { me, can, branding } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const full = pathname + search;
   const area = pathname.startsWith("/admin") ? "sys" : "recruiting";
   const work = visibleEntries(WORK_NAV, can);
   const sys = visibleEntries(SYS_NAV, can) as NavGroup[];
@@ -105,8 +106,8 @@ export function Sidebar({ open }: { open: boolean }) {
   // Die Gruppe mit der aktuellen Seite ist aufgeklappt, außer sie wurde auf dieser Seite zugeklappt.
   const [activeClosedOn, setActiveClosedOn] = useState<string | null>(null);
   const activeGroupId =
-    (entries.find((e) => isGroup(e) && e.items.some((i) => isActive(i, pathname))) as NavGroup | undefined)
-      ?.id ?? null;
+    (entries.find((e) => isGroup(e) && e.items.some((i) => isActive(i, full))) as NavGroup | undefined)?.id ??
+    null;
   const isOpen = (id: string) => (id === activeGroupId ? activeClosedOn !== pathname : openGroups.has(id));
 
   const toggle = (id: string) => {
@@ -147,7 +148,7 @@ export function Sidebar({ open }: { open: boolean }) {
         <ul className="plain">
           {entries.map((e) =>
             isGroup(e) ? (
-              <Group key={e.id} group={e} path={pathname} open={isOpen(e.id)} onToggle={() => toggle(e.id)} />
+              <Group key={e.id} group={e} path={full} open={isOpen(e.id)} onToggle={() => toggle(e.id)} />
             ) : (
               <li key={e.to}>
                 <NavLink to={e.to} end className="nav-entry">

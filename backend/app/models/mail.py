@@ -4,14 +4,14 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
 from app.models._types import check_in, created_at, updated_at, uuid_pk
 
 SMTP_SECURITY = ("starttls", "tls", "none_internal_relay")
-MESSAGE_STATUSES = ("ausstehend", "wird_gesendet", "an_smtp_uebergeben", "fehlgeschlagen")
+MESSAGE_STATUSES = ("ausstehend", "wird_gesendet", "an_smtp_uebergeben", "fehlgeschlagen", "abgebrochen")
 AUDIENCES = ("extern", "intern")
 
 
@@ -93,4 +93,6 @@ class EmailMessage(Base):
     handed_over_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     message_id_header: Mapped[str] = mapped_column(String(200), nullable=False)
     created_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Übergang, der nach der SMTP-Übergabe vollzogen wird (WORKFLOW_STATUSMATRIX §3)
+    linked_transition: Mapped[dict | None] = mapped_column(JSONB)
     created_at: Mapped[datetime] = created_at()

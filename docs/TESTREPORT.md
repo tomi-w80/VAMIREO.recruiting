@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.2.0 (Phasen 1 und 2) |
-| Testdatum | 09.12.2026 |
+| Version | 0.3.0 (Phasen 1 bis 3) |
+| Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
 
@@ -17,7 +17,7 @@
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.2.0` und `vamireo-recruiting-proxy:0.2.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.3.0` und `vamireo-recruiting-proxy:0.3.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -26,18 +26,18 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **134 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **166 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 96 bestanden (darunter Kopfzeile und Profilbild, `test_workspace.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 128 bestanden (darunter 32 zum Bewerbungsablauf in `test_workflow.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (88 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (96 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
-| Frontend: Unit | `vitest run` | **3 bestanden** |
+| Frontend: Unit | `vitest run` | **5 bestanden** |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **11 bestanden** (5 aus Phase 1, 6 aus Phase 2) lokal auf frischem Stack, auch nach der Umstellung auf das VAMIREO-Design; ein zeitabhängiger Fehlschlag gefunden und behoben (§5) |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **15 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3) lokal auf frischem Stack |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -47,7 +47,29 @@
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
 
-### 3.1 Phase 2 (neu in 0.2.0)
+### 3.1 Phase 3 (neu in 0.3.0)
+
+Nachweise in `backend/tests/api/test_workflow.py` (API, echte Datenbank, SMTP-Testserver) und `e2e/tests/phase3.spec.ts` (Browser, Mailpit).
+
+| AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|---|
+| AT-09 | Weiterleitung an Fachbereich | Zuweisung an Einheit und Person; Aufgabe „Zur Sichtung“ und Benachrichtigung für die Mitglieder; Zugriff der Fachbereichsleitung nur nach Zuweisung; im Browser mit Profilbildern der Zuständigen | bestanden (S) | ja (E-Mail) |
+| AT-10 | Fremde Bewerbung per URL/API | Fachbereich ohne Zuweisung erhält 404 für Akte und Übergänge; Namenssuche nur in lesbaren Akten | bestanden | – |
+| AT-11 | Fachbereich wählt Einladung | Entscheidung gespeichert, Status „Einladung vorgeschlagen“, Aufgabe „Einladung freigeben“ für die Personalabteilung; im Browser mit drei gleichrangigen Optionen ohne Vorauswahl | bestanden | – |
+| AT-12 | Ablehnung ohne Versandrecht | Vorschlag gespeichert, keine Nachricht in der Outbox; Direktversand ohne Recht → 403 | bestanden | – |
+| AT-13 | Vertagung ohne Datum, Grund oder Verantwortlichen | jeweils abgewiesen (auch Datum heute, Person ohne Zugriff) | bestanden | – |
+| AT-14 | Wiedervorlagedatum erreicht | Aufgabe und Benachrichtigung genau einmal, auch bei wiederholter Jobausführung. Geprüft wird die Jobfunktion; der stündliche Zeitplan im Worker ist konfiguriert, seine Auslösung nicht gesondert getestet | bestanden | – |
+| AT-15 | Fristüberschreitung | Stufen 1–3 nach Werktagen ausgelöst, je Stufe genau einmal; Wochenenden und Feiertage zählen nicht | bestanden | – |
+| AT-16 | Freigabe der Einladung | Status erst nach SMTP-Übergabe; Fehlschlag behält den Status, erzeugt Aufgabe, Abbruch möglich; im Browser mit Vorschau, Versand an Mailpit und anschließendem Status „Eingeladen“ | bestanden (S) | ja |
+| AT-17 | Freigabe der Absage | Absage nach Übergabe, Verfahren abgeschlossen, Aufgaben beendet. **Löschdatum nicht geprüft** – Aufbewahrungsfristen folgen mit Phase 5 | teilweise | ja |
+| AT-26 | Gleichzeitige Änderungen | veralteter Stand → 409 mit aktuellem Status und Version; keine Überschreibung | bestanden | – |
+| AT-27 | Unzulässiger Statuswechsel | alle Paare aus 15 Status und 20 Übergängen, die die Matrix nicht vorsieht, abgewiesen; Status bleibt unverändert; Matrix-Dokument und Code abgeglichen | bestanden | – |
+| AT-40 | Entzug der Zuweisung | Zugriff sofort entzogen (404), Aufgaben beendet; Rückholung in die Prüfung (T27) | bestanden | – |
+| AT-45 | Abgeschlossene Bewerbung mit offener Erinnerung | Abschluss beendet Aufgaben, Wiedervorlagen und weitere Eskalationen | bestanden | – |
+
+Weitere Phase-3-Tests ohne eigene AT-Nummer: widersprüchliche Entscheidungen erzeugen eine Klärungsaufgabe statt einer Ablehnung (WF-04.6), Direktversand nur bei einheitlicher Entscheidung (AT-39), Vorschau warnt vor übernommenen internen Texten, Notizen-Sichtbarkeit und Bewertungen, Korrekturen im Protokoll ohne Inhalte, Dublettenhinweis, Kennzahlen, Kalender, gespeicherte Filter, Filter „Nur meine“ für Fachbereiche, Profilbilder für Kolleginnen und Kollegen (OE-32), Feiertage und Fristen nur mit Systemrecht, keine Kennzahlen für Administratoren ohne fachliche Rolle.
+
+### 3.2 Phase 2 (neu in 0.2.0)
 
 | AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
 |---|---|---|---|---|
@@ -65,7 +87,7 @@ Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung d
 | AT-43 | SMTP-Konfiguration | Testversand aus der Oberfläche an Mailpit; Passwort erscheint in keiner Antwort; Änderung ohne Neustart wirksam | bestanden (S) | ja |
 | AT-44 | Schutz der Unterlagen | Abruf nur mit Recht im Geltungsbereich (sonst 404), anonymer Abruf 401, Dateien in Quarantäne nie abrufbar | bestanden | – |
 
-### 3.2 Phase 1 – in 0.2.0 ergänzt
+### 3.3 Phase 1 – in 0.2.0 ergänzt
 
 | AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
 |---|---|---|---|---|
@@ -73,7 +95,7 @@ Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung d
 | AT-35 | Parallelbetrieb | `check-parallel.sh`: projektbezogene Namen, kein `container_name`; Fremdprojekt mit eigener Datenbank und eigenem Redis bleibt beim Neustart unberührt, Daten erhalten | bestanden (S) | ja |
 | AT-56 | Ungültige Zertifikate | zusätzlich abgelaufenes Serverzertifikat einer vertrauten CA abgewiesen (lokaler TLS-Server, nicht das Test-AD); Gegenprobe mit gültigem Zertifikat | bestanden (S) | ja |
 
-Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT-57 bis AT-61, AT-10 Basis, AT-33 vorab, AT-36 Teil) liefen mit der Testsuite 0.2.0 erneut und haben denselben Status wie im Report 0.1.0.
+Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT-57 bis AT-61, AT-10 Basis, AT-33 vorab, AT-36 Teil) liefen mit der Testsuite 0.3.0 erneut und haben denselben Status wie im Report 0.1.0. Die Abnahmetests aus Phase 2 liefen ebenfalls erneut mit unverändertem Ergebnis; AT-41 umfasst jetzt zusätzlich die internen Seiten aus Phase 3 (Akte, Dialoge, Tafel, Kalender, Feiertage, Fristen).
 
 ## 4. End-to-End-Tests (Playwright)
 
@@ -90,11 +112,18 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Bestätigung (AT-01, AT-02, AT-06, AT-28) | bestanden (S) |
 | Personalabteilung: Aufgabe, Benachrichtigung (Startseite und Glocke in der Kopfzeile, axe), geprüfte Unterlage, Dokumentschutz und manuelle Erfassung (AT-06, AT-08, AT-44) | bestanden (S) |
 | Initiativbewerbung vollständig per Tastatur mit sichtbarem Fokus (AT-41) | bestanden |
+| Einrichtung: Fachbereich mit Fachbereichsleitung (zuweisungsbezogen); Feiertage und Fristen in „sys“ (axe); keine Kennzahlen für die Administration | bestanden |
+| Personalabteilung: Kennzahlen, Tafel per Tastatur („Status ändern“), Prüfung beginnen, Weiterleitung mit Profilbild der Zuständigen (axe auf Startseite, Tafel, Dialog, Akte) | bestanden |
+| Fachbereich: Erstanmeldung, Aufgabe „Zur Sichtung“, Entscheidung mit drei gleichrangigen Optionen ohne Vorauswahl (axe) | bestanden |
+| Personalabteilung: Einladung mit Termin, Vorschau (Senden erst danach), Versand an Mailpit, Status „Eingeladen“ erst nach Übergabe; Kalender (axe) | bestanden (S) |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| axe (0.3.0): Schaltfläche „Status ändern“ auf der Tafel hatte einen zugänglichen Namen ohne den sichtbaren Text (WCAG 2.5.3) | Name „Status ändern für BW-…“ |
+| 0.3.0: Der Listenfilter „Nur meine“ berücksichtigte nur die Zuständigkeit in der Personalabteilung; die Kennzahl „Meine offenen Zuweisungen“ führte Fachbereiche damit auf eine leere Liste (Fund bei der Dokumentationsdurchsicht) | Filter umfasst aktive Zuweisungen an die Person, vertretene Personen und eigene Einheiten; Test ergänzt |
+| 0.3.0 (Entwicklung): Versandgekoppelte Übergänge wurden in derselben Datenbanksitzung mit veraltetem Zustand abgeschlossen | Sperrabfragen laden den Datensatz neu (`populate_existing`) |
 | **CI: Test-AD startete nicht** (der private TLS-Schlüssel gehörte nach dem Checkout einem fremden Benutzer; Samba startet dann nicht). Die LDAP-Integrationstests wurden in der CI deshalb **übersprungen statt ausgeführt**. Betrifft auch 0.1.0, siehe §7. | Entrypoint kopiert die Zertifikate mit korrekten Rechten; in der CI sind LDAP und ClamAV Pflicht (fehlender Dienst = Fehlschlag statt Überspringen); der CI-Schritt bricht ab, wenn das Test-AD nicht `healthy` wird |
 | axe: sichtbarer Text des Design-Umschalters passte nicht zum zugänglichen Namen | sichtbarer Text „Helles Design“ / „Dunkles Design“ |
 | axe: Links in der Fehlerübersicht mit zu geringem Kontrast | Links erben die Textfarbe der Meldung, unterstrichen |
@@ -113,7 +142,10 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48395889867 | `b069d4c` | alle Jobs bestanden: `backend` (129 bestanden, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (11 bestanden, Parallelbetriebstest bestanden) |
 | 48398465819 | `61f5bea` | alle Jobs bestanden (Dokumentationsstand 0.2.0 vor der Design-Anpassung) |
 
-Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request sichtbar.
+| 48443337323 | `dcdc54e` | alle Jobs bestanden (0.3.0: Oberfläche und Browser-Tests Phase 3; `e2e` mit den in der CI gebauten und gescannten Images, 15 bestanden) |
+| 48444982270 | `cb4b6d8` | alle Jobs bestanden: `backend` (166 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (15 bestanden) |
+
+Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 
 ## 7. Korrektur zum Testreport 0.1.0
 

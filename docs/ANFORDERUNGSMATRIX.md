@@ -3,8 +3,8 @@
 | Merkmal | Wert |
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
-| Stand | 09.12.2026 |
-| Implementierungsstand | Version 0.2.0 (Phasen 1 und 2). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Stand | 10.12.2026 |
+| Implementierungsstand | Version 0.3.0 (Phasen 1 bis 3). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -39,7 +39,7 @@
 | UI-01.6 | Einheitliche Gestaltung von Anmeldeseite, Dashboard, Unterseiten, Portal | P1-17, P2-02 | AT-37 | M | umgesetzt (Portal und interne Oberfläche mit gemeinsamen Gestaltungsregeln; Review AT-37 offen) |
 | UI-01.7 | Responsiv für Desktop, Tablet, Smartphone | P1-17, P2-02 | AT-28, ZT-UI-01.7 | E | in Arbeit (Portal auf Smartphone-Viewport per E2E getestet, AT-28; interne Oberfläche mit einklappbarer Navigation, bisher nur per Screenshot geprüft) |
 | UI-01.8 | Deutsche Oberfläche, verständliche Fehlermeldungen | alle | AT-02, ZT-UI-01.8 | E | in Arbeit (Portal und Eingang: Fehlerübersicht mit Sprungmarken, E2E) |
-| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | in Arbeit (Portal: Tastaturbedienung und sichtbarer Fokus per E2E, axe ohne Befund; interne Seiten teilweise axe-geprüft) |
+| UI-01.9 | Tastaturbedienbarkeit, ausreichende Kontraste | P1-17, P2-02, P3-09 | AT-41, ZT-UI-01.9 (axe) | E | in Arbeit (Portal: Tastaturbedienung und sichtbarer Fokus per E2E, axe ohne Befund; interne Seiten teilweise axe-geprüft, ab 0.3.0 auch Akte, Dialoge für Weiterleitung, Entscheidung und Versand, Tafel, Kalender, Feiertage und Fristen; Screenreader-Test offen) |
 | UI-01.10 | Fehlende Designreferenzen dokumentieren; kein Ersatzlogo erfinden | P0-06 | OE-04 (Review) | M | umgesetzt (OE-04) |
 
 ### TA – Technische Architektur (§4)
@@ -160,33 +160,33 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| WF-02.1 | Zentrale Übersicht aller zuständigen neuen Bewerbungen | P3-09 | ZT-WF-02.1 | A, E | offen |
-| WF-02.2 | Daten und Dokumente einsehen, ergänzen, korrigieren | P3-02 | ZT-WF-02.2 | A, E | offen |
-| WF-02.3 | Fehlende Unterlagen anfordern | P3-03 | ZT-WF-02.3 | A | offen |
-| WF-02.4 | Stelle und Fachbereich zuordnen/ändern | P3-03 | ZT-WF-02.4 | A | offen |
-| WF-02.5 | Zuständige und Bearbeitungsfristen festlegen | P3-03 | ZT-WF-02.5 | A | offen |
-| WF-02.6 | Interne Bemerkungen | P3-02 | ZT-WF-02.6 | A | offen |
-| WF-02.7 | Weiterleiten, zurückstellen, ablehnen | P3-03, P3-06 | AT-09, AT-17, ZT-WF-02.7 | A | offen |
-| WF-03.1 | Zuweisung an einen/mehrere Fachbereiche bzw. Personen | P3-04 | AT-09 | A, E | offen |
-| WF-03.2 | Automatische E-Mail mit authentifizierungspflichtigem Link, keine Anhänge | P3-04 | AT-09, ZT-WF-03.2 | I | offen |
-| WF-03.3 | Fachbereiche sehen nur ausdrücklich zugewiesene Bewerbungen | P1-13, P3-04 | AT-10 | A | offen |
-| WF-03.4 | Änderung/Entzug; Zugriff erlischt sofort | P3-04 | AT-40 | A | offen |
-| WF-04.1 | Drei Entscheidungen mit den jeweiligen Angaben | P3-05 | AT-11, AT-12, AT-13 | A, E | offen |
-| WF-04.2 | Personalabteilung wird benachrichtigt | P3-05 | AT-11 | I | offen |
-| WF-04.3 | Ohne Berechtigung keine externe Nachricht | P3-05 | AT-12 | A | offen |
-| WF-04.4 | Direktversand mit ausdrücklicher Berechtigung | P3-05, P3-06 | AT-39 | A | offen |
-| WF-04.5 | Interne Gründe/Notizen nicht in externe Nachrichten | P4-01 | ZT-WF-04.5 | U, A | offen |
-| WF-04.6 | Mehrere Fachbereiche: Einzelentscheidungen gespeichert, keine automatische Ablehnung | P3-05 | ZT-WF-04.6 | A | offen |
-| WF-05.1 | Vertagung nur mit zukünftigem Datum, Grund, Verantwortlichem | P3-07 | AT-13 | A | offen |
-| WF-05.2 | Am Wiedervorlagedatum Aufgabe und Benachrichtigung | P3-07 | AT-14 | I | offen |
-| WF-05.3 | Anzeige im Dashboard; erneute Entscheidung möglich | P3-07, P3-09 | ZT-WF-05.3 | E | offen |
-| WF-05.4 | Keine doppelte Benachrichtigung bei wiederholter Jobausführung | P3-07 | AT-14 | I | offen |
+| WF-02.1 | Zentrale Übersicht aller zuständigen neuen Bewerbungen | P3-09 | ZT-WF-02.1 | A, E | getestet (bestanden) – Liste, Tafel und Kennzahlen (API und Browser-Test) |
+| WF-02.2 | Daten und Dokumente einsehen, ergänzen, korrigieren | P3-02 | ZT-WF-02.2 | A, E | getestet (bestanden) – Korrektur mit Pflichtbegründung und Protokoll; Nachreichen von Unterlagen umgesetzt (Prüfung wie Online-Upload), ohne eigenen Test |
+| WF-02.3 | Fehlende Unterlagen anfordern | P3-03 | ZT-WF-02.3 | A | getestet (bestanden, Simulation) – Anforderung per E-Mail mit Rückmeldefrist und Aufgabe (SMTP-Testserver) |
+| WF-02.4 | Stelle und Fachbereich zuordnen/ändern | P3-03 | ZT-WF-02.4 | A | umgesetzt – Stelle per Korrektur änderbar, Fachbereich per Weiterleitung; Stellenwechsel ohne eigenen Test |
+| WF-02.5 | Zuständige und Bearbeitungsfristen festlegen | P3-03 | ZT-WF-02.5 | A | getestet (bestanden) – Zuständigkeit beim Prüfungsbeginn, Änderung und neue Frist per Korrektur |
+| WF-02.6 | Interne Bemerkungen | P3-02 | ZT-WF-02.6 | A | getestet (bestanden) – Notizen mit Sichtbarkeit (Vorschlag OE-35) |
+| WF-02.7 | Weiterleiten, zurückstellen, ablehnen | P3-03, P3-06 | AT-09, AT-17, ZT-WF-02.7 | A | getestet (bestanden, Simulation) |
+| WF-03.1 | Zuweisung an einen/mehrere Fachbereiche bzw. Personen | P3-04 | AT-09 | A, E | getestet (bestanden) (API und Browser-Test) |
+| WF-03.2 | Automatische E-Mail mit authentifizierungspflichtigem Link, keine Anhänge | P3-04 | AT-09, ZT-WF-03.2 | I | umgesetzt – interne Benachrichtigung getestet; E-Mail mit Link nur bei gesetzter Basisadresse, ohne Anhänge; Inhalt der internen E-Mail ohne eigenen Test |
+| WF-03.3 | Fachbereiche sehen nur ausdrücklich zugewiesene Bewerbungen | P1-13, P3-04 | AT-10 | A | getestet (bestanden) |
+| WF-03.4 | Änderung/Entzug; Zugriff erlischt sofort | P3-04 | AT-40 | A | getestet (bestanden) |
+| WF-04.1 | Drei Entscheidungen mit den jeweiligen Angaben | P3-05 | AT-11, AT-12, AT-13 | A, E | getestet (bestanden) (API und Browser-Test, drei gleichrangige Optionen ohne Vorauswahl) |
+| WF-04.2 | Personalabteilung wird benachrichtigt | P3-05 | AT-11 | I | getestet (bestanden) |
+| WF-04.3 | Ohne Berechtigung keine externe Nachricht | P3-05 | AT-12 | A | getestet (bestanden) |
+| WF-04.4 | Direktversand mit ausdrücklicher Berechtigung | P3-05, P3-06 | AT-39 | A | getestet (bestanden) – nur mit Recht und ohne abweichende Entscheidung anderer Fachbereiche |
+| WF-04.5 | Interne Gründe/Notizen nicht in externe Nachrichten | P4-01 | ZT-WF-04.5 | U, A | in Arbeit – interne Platzhalter in externen Vorlagen gesperrt, Warnhinweis in der Vorschau bei übernommenen internen Texten (getestet); vollständige Vorlagenprüfung mit Phase 4 |
+| WF-04.6 | Mehrere Fachbereiche: Einzelentscheidungen gespeichert, keine automatische Ablehnung | P3-05 | ZT-WF-04.6 | A | getestet (bestanden) – Widerspruch erzeugt Klärungsaufgabe |
+| WF-05.1 | Vertagung nur mit zukünftigem Datum, Grund, Verantwortlichem | P3-07 | AT-13 | A | getestet (bestanden) |
+| WF-05.2 | Am Wiedervorlagedatum Aufgabe und Benachrichtigung | P3-07 | AT-14 | I | getestet (bestanden) |
+| WF-05.3 | Anzeige im Dashboard; erneute Entscheidung möglich | P3-07, P3-09 | ZT-WF-05.3 | E | umgesetzt – Kalender und Kennzahl „Fällige Wiedervorlagen“; erneute Entscheidung aus „Zurückgestellt“ |
+| WF-05.4 | Keine doppelte Benachrichtigung bei wiederholter Jobausführung | P3-07 | AT-14 | I | getestet (bestanden) |
 | WF-05.5 | Aufbewahrungsregeln bleiben trotz Vertagung wirksam | P5-04 | ZT-WF-05.5 | I | offen |
-| WF-06.1 | Statusmodell mit 15 Status | P3-01 | ZT-WF-06.1 | U | offen |
-| WF-06.2 | Übergänge serverseitig per dokumentierter Matrix | P3-01 | AT-27, ZT-WF-06.2 (alle unzulässigen Paare) | U, A | offen |
-| WF-06.3 | Protokoll: vorheriger/neuer Status, Zeitpunkt, Akteur | P3-01 | ZT-WF-06.3 | A | offen |
-| WF-06.4 | Keine unbemerkte Überschreibung (optimistische Sperre) | P3-01 | AT-26 | A | offen |
-| WF-06.5 | Versandstatus getrennt; Fehlschläge nie als versendet | P3-06 | AT-16, AT-07 | I | offen |
+| WF-06.1 | Statusmodell mit 15 Status | P3-01 | ZT-WF-06.1 | U | getestet (bestanden) – Matrix-Dokument und Code abgeglichen |
+| WF-06.2 | Übergänge serverseitig per dokumentierter Matrix | P3-01 | AT-27, ZT-WF-06.2 (alle unzulässigen Paare) | U, A | getestet (bestanden) – alle unzulässigen Paare aus Status und Übergang |
+| WF-06.3 | Protokoll: vorheriger/neuer Status, Zeitpunkt, Akteur | P3-01 | ZT-WF-06.3 | A | getestet (bestanden) |
+| WF-06.4 | Keine unbemerkte Überschreibung (optimistische Sperre) | P3-01 | AT-26 | A | getestet (bestanden) |
+| WF-06.5 | Versandstatus getrennt; Fehlschläge nie als versendet | P3-06 | AT-16, AT-07 | I | getestet (bestanden, Simulation) – Status erst nach Übergabe; Fehlschlag behält Status, Abbruch möglich |
 
 ### VG-01, EM-01 – Gespräche und E-Mail (§16, §17)
 
@@ -200,7 +200,7 @@
 | EM-01.3 | Zuverlässiger Versand mit begrenzten Wiederholungen | P2-07 | AT-07, ZT-EM-01.3 | I | getestet (bestanden, Simulation) |
 | EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | offen |
 | EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | in Arbeit (für die Eingangsvorlagen umgesetzt und getestet; übrige Vorlagen Phase 4) |
-| EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | offen |
+| EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | in Arbeit – Vorschau und Bearbeitung vor dem Versand für Unterlagenanforderung, Einladung und Absage (Browser-Test); übrige Vorlagen Phase 4 |
 | EM-01.7 | Historie: Empfänger, Betreff, Inhalt, Zeitpunkt, Mitarbeiter, Versandstatus | P4-03 | AT-16, ZT-EM-01.7 | A | offen |
 | EM-01.8 | Zustände ausstehend/übergeben/fehlgeschlagen; kein Zustellversprechen; Dublettenvermeidung | P2-07 | ZT-EM-01.8 | I | getestet (bestanden, Simulation) |
 
@@ -208,16 +208,16 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AK-01.1 | Zentrale Akte mit allen Bestandteilen und chronologischer Zeitleiste | P3-02 | ZT-AK-01.1 | E | offen |
-| AK-01.2 | Mehrere Bewerbungen derselben Person getrennt; Dublettenhinweis ohne Zusammenführung | P3-02 | ZT-AK-01.2 | A | offen |
-| AK-01.3 | Suche und Filter berechtigungskonform | P3-09 | AT-10, ZT-AK-01.3 | A | offen |
-| DB-01.1 | Rollenbezogene Kennzahlen (alle aus §19) | P3-09 | ZT-DB-01.1 | A | offen |
-| DB-01.2 | Ansichten: Tabelle, Kanban, Aufgaben, Kalender, Suche, individuelle Filter | P3-09 | ZT-DB-01.2 | E | offen |
-| DB-01.3 | Kanban unterliegt denselben Workflow- und Rechteregeln | P3-09 | AT-27, ZT-DB-01.3 | A, E | offen |
-| DB-02.1 | Konfigurierbare Bearbeitungsfristen und Stufen (3/5/10) | P3-08 | AT-15 | I | offen |
-| DB-02.2 | Wochenenden und Feiertage berücksichtigen | P3-08 | AT-15, ZT-DB-02.2 | U | offen |
-| DB-02.3 | Erledigte Aufgaben lösen keine Erinnerungen aus | P3-08 | AT-45 | I | offen |
-| DB-02.4 | Eindeutige Ereignisse verhindern Doppelversand | P3-08 | ZT-DB-02.4 | I | offen |
+| AK-01.1 | Zentrale Akte mit allen Bestandteilen und chronologischer Zeitleiste | P3-02 | ZT-AK-01.1 | E | getestet (bestanden) (Browser-Test) |
+| AK-01.2 | Mehrere Bewerbungen derselben Person getrennt; Dublettenhinweis ohne Zusammenführung | P3-02 | ZT-AK-01.2 | A | getestet (bestanden) |
+| AK-01.3 | Suche und Filter berechtigungskonform | P3-09 | AT-10, ZT-AK-01.3 | A | getestet (bestanden) |
+| DB-01.1 | Rollenbezogene Kennzahlen (alle aus §19) | P3-09 | ZT-DB-01.1 | A | in Arbeit – Kennzahlen umgesetzt und getestet; „anstehende Vorstellungsgespräche“ folgt mit Phase 4 |
+| DB-01.2 | Ansichten: Tabelle, Kanban, Aufgaben, Kalender, Suche, individuelle Filter | P3-09 | ZT-DB-01.2 | E | getestet (bestanden) – Tabelle, Tafel, Aufgaben, Kalender (Monatsliste), Suche, gespeicherte Filter |
+| DB-01.3 | Kanban unterliegt denselben Workflow- und Rechteregeln | P3-09 | AT-27, ZT-DB-01.3 | A, E | getestet (bestanden) – Tafel nutzt die serverseitig zulässigen Übergänge; per Tastatur bedienbar (Browser-Test) |
+| DB-02.1 | Konfigurierbare Bearbeitungsfristen und Stufen (3/5/10) | P3-08 | AT-15 | I | getestet (bestanden) |
+| DB-02.2 | Wochenenden und Feiertage berücksichtigen | P3-08 | AT-15, ZT-DB-02.2 | U | getestet (bestanden) |
+| DB-02.3 | Erledigte Aufgaben lösen keine Erinnerungen aus | P3-08 | AT-45 | I | getestet (bestanden) |
+| DB-02.4 | Eindeutige Ereignisse verhindern Doppelversand | P3-08 | ZT-DB-02.4 | I | getestet (bestanden) |
 
 ### BP-01, ST-02 – Pool und Statistik (§21, §22)
 
@@ -240,7 +240,7 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| AD-01.1 | Administration für alle in §23 genannten Bereiche | P1-17, P2-03, P2-07, P3-08, P4-01, P5-04 | ZT-AD-01.1 (Checkliste) | E, M | in Arbeit (Benutzer, Rollen, Organisation, LDAP, Einstellungen, Protokoll, System) |
+| AD-01.1 | Administration für alle in §23 genannten Bereiche | P1-17, P2-03, P2-07, P3-08, P4-01, P5-04 | ZT-AD-01.1 (Checkliste) | E, M | in Arbeit (Benutzer, Rollen, Organisation, LDAP, Einstellungen, Protokoll, System; ab 0.2.0 SMTP, Vorlagen, Formular, Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation) |
 | AD-01.2 | Kritische Einstellungen besonders geschützt, Änderungen protokolliert | P1-05, P1-06 | ZT-AD-01.2 | A | getestet (bestanden) |
 | AD-01.3 | Passwörter und Zugangsdaten nie im Klartext | P1-05 | AT-43, ZT-AUTH-01.8 | A | getestet (bestanden) (LDAP; SMTP Phase 2) |
 
@@ -298,7 +298,7 @@
 | NF-06 | RPO 24 h | P6-04 | AT-25 | R | offen |
 | NF-07 | RTO max. 4 h | P6-04 | AT-25 | R | offen |
 | NF-08 | Löschroutine mindestens täglich | P5-04 | AT-23, ZT-NF-08 | I | offen |
-| NF-09 | Wiedervorlagenprüfung mindestens stündlich | P3-07 | AT-14 | I | offen |
+| NF-09 | Wiedervorlagenprüfung mindestens stündlich | P3-07 | AT-14 | I | getestet (bestanden) – Jobfunktion; stündlicher Zeitplan im Worker konfiguriert, dessen Auslösung nicht gesondert getestet |
 | NF-10 | WCAG 2.2 AA für das öffentliche Portal | P2-02 | AT-41, ZT-NF-10 (axe + manuelle Prüfung) | E, M | in Arbeit (axe ohne Befund, Tastaturbedienung per E2E; manuelle Prüfung mit Screenreader offen) |
 | NF-11 | Keine Abhängigkeit von anderen VAMIREO-Projekten | P1-02 | AT-33, AT-34, AT-35 | R | in Arbeit (Parallelbetrieb und Neustart ohne Beeinträchtigung getestet, AT-35 Simulation) |
 | NF-12 | Zeitzone Europe/Berlin; eindeutige interne Zeitspeicherung (§28 Text) | P1-04 | ZT-NF-12 (Sommer-/Winterzeit, Jahreswechsel) | U | getestet (bestanden) |
@@ -323,7 +323,7 @@
 |---|---|---|---|---|
 | LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | in Arbeit |
 | LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | umgesetzt |
-| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md und BENUTZERHANDBUCH.md auf Stand 0.2.0; weitere Phasen folgen) |
+| LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md und BENUTZERHANDBUCH.md auf Stand 0.3.0; weitere Phasen folgen) |
 | LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | offen |
 | LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand Phase 2) |
 | LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | umgesetzt |

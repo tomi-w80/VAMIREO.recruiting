@@ -34,6 +34,8 @@ export const WORK_NAV: NavEntry[] = [
         perm: "application.list_summary",
         match: (p) => p.startsWith("/bewerbungen/") && p !== "/bewerbungen/erfassen",
       },
+      { to: "/bewerbungen?view=tafel", label: "Tafel", perm: "application.list_summary" },
+      { to: "/kalender", label: "Kalender", perm: "application.list_summary" },
       { to: "/bewerbungen/erfassen", label: "Bewerbung erfassen", perm: "application.create_manual" },
     ],
   },
@@ -79,6 +81,7 @@ export const SYS_NAV: NavGroup[] = [
       { to: "/admin/formularfelder", label: "Formularfelder", perm: "config.form.manage" },
       { to: "/admin/datenschutz", label: "Datenschutzhinweise", perm: "config.privacy_notices.manage" },
       { to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" },
+      { to: "/admin/fristen", label: "Fristen und Eskalation", perm: "config.escalation.manage" },
     ],
   },
   {
@@ -88,6 +91,7 @@ export const SYS_NAV: NavGroup[] = [
     items: [
       { to: "/admin/einstellungen", label: "Einstellungen", perm: "system.settings.manage" },
       { to: "/admin/e-mail", label: "E-Mail-Versand", perm: "system.smtp.manage" },
+      { to: "/admin/feiertage", label: "Feiertage", perm: "system.holidays.manage" },
       { to: "/admin/protokoll", label: "Audit-Protokoll", perm: "audit.read" },
       { to: "/admin/system", label: "Systeminformationen", perm: "system.info.read" },
     ],
@@ -103,6 +107,11 @@ export function visibleEntries(entries: NavEntry[], can: (perm: string) => boole
     .filter((e) => (isGroup(e) ? e.items.length > 0 : !e.perm || can(e.perm)));
 }
 
+/** `path` enthält ggf. die Suchparameter; Einträge mit Parametern gelten nur bei genau diesen. */
 export function isActive(item: NavItem, path: string): boolean {
-  return path === item.to || (item.match?.(path) ?? false);
+  const [pathname = "", search = ""] = path.split("?");
+  if (item.to.includes("?")) return path === item.to;
+  const view = new URLSearchParams(search).get("view");
+  if (pathname === "/bewerbungen" && view === "tafel") return false;
+  return pathname === item.to || (item.match?.(pathname) ?? false);
 }

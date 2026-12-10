@@ -99,3 +99,16 @@ def job_postings_schedule() -> dict[str, int]:
 
     with get_sessionmaker()() as db:
         return run_schedule(db)
+
+
+@celery_app.task(name="recruiting.workflow_hourly")
+def workflow_hourly() -> dict[str, int]:
+    """Wiedervorlagen (WF-05) und Eskalationen (DB-02) – idempotent, stündlich."""
+    from app.services import escalation
+    from app.workflow.engine import process_due_follow_ups
+
+    with get_sessionmaker()() as db:
+        follow_ups = process_due_follow_ups(db)
+    with get_sessionmaker()() as db:
+        escalations = escalation.run(db)
+    return {"follow_ups": follow_ups, "escalations": escalations}
