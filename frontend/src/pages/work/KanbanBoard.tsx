@@ -139,7 +139,7 @@ export function KanbanBoard({
                     <button
                       className="btn small"
                       onClick={() => void openMenu(a.id)}
-                      aria-label={`Status von ${a.number} ändern`}
+                      aria-label={`Status ändern für ${a.number}`}
                     >
                       Status ändern
                     </button>
