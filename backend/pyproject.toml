@@ -1,6 +1,6 @@
 [project]
 name = "vamireo-recruiting"
-version = "0.5.0"
+version = "0.5.1"
 description = "VAMIREO.recruiting – digitales Bewerbermanagement (Backend)"
 requires-python = ">=3.12"
 dependencies = [

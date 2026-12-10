@@ -1,23 +1,77 @@
-/* Öffentliches Karriereportal: mobil zuerst, gut lesbar, ohne externe Ressourcen (WCAG 2.2 AA). */
+/* Öffentliches Karriereportal: mobil zuerst, gut lesbar, ohne externe Ressourcen (WCAG 2.2 AA).
+ * Gestaltung angelehnt an die Website der Gesellschaft (0.5.1): weißer Kopf, hellblaues Band,
+ * warmgrauer Inhalt, Stellen als farbige Leisten, Fußzeile in Erdbraun und Grün.
+ * Schriften: nur lokal installierte Schriften (keine Webfonts, CLAUDE.md Regel 10).
+ * Farben sind gegenüber der Website so abgedunkelt, dass Texte mindestens 4,5 : 1 erreichen. */
 .portal {
+  --portal-accent: #1a73ab; /* überschrieben aus sys → Einstellungen → Karriereportal */
+  --portal-page: #ece9e8;
+  --portal-text: #302c2d;
+  --portal-band: #b8cbe6;
+  --portal-band-text: #1d3550;
+  --portal-earth: #6f6460;
+  --portal-green: #abcc6b;
+  --portal-open: #cdc6c3;
+  --portal-heading: var(--portal-accent);
+  --portal-link: #165a8a; /* 6,1 : 1 auf Warmgrau, 7,3 : 1 auf Weiß */
+  --portal-font:
+    "Roboto Condensed", "Arial Narrow", "Liberation Sans Narrow", "Nimbus Sans Narrow", "Helvetica Neue",
+    var(--font-sans);
+  --brand: var(--portal-accent);
+  --brand-contrast: #ffffff;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--portal-page);
+  color: var(--portal-text);
+  font-family: var(--portal-font);
+}
+[data-theme="dark"] .portal {
+  --portal-page: var(--bg);
+  --portal-text: var(--text);
+  --portal-band: #26384d;
+  --portal-band-text: #dce8f7;
+  --portal-earth: #4a423f;
+  --portal-green: #55692f;
+  --portal-open: #3a3532;
+  --portal-heading: #8cc4ef;
+  --portal-link: var(--focus);
+}
+.portal a {
+  color: var(--portal-link);
 }
 .portal-head {
+  background: var(--surface);
+}
+.portal-head-inner {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+.portal-brand {
+  display: inline-flex;
+  align-items: center;
 }
 .portal-brand .logo-frame {
   width: 210px;
   height: 48px;
 }
+.portal-logo {
+  display: block;
+  max-width: 260px;
+  max-height: 72px;
+  width: auto;
+  height: auto;
+}
 .portal-title {
-  font-weight: 600;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
   color: var(--text-muted);
 }
 .portal-company {
@@ -27,8 +81,8 @@
 }
 .portal-company-name {
   font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--text);
+  font-size: 1.1rem;
+  color: var(--portal-heading);
 }
 .portal-contact {
   margin-left: auto;
@@ -36,25 +90,57 @@
   flex-direction: column;
   align-items: flex-end;
   font-style: normal;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
   line-height: 1.4;
 }
 .portal-contact a,
-.portal-legal a {
+.portal-legal a,
+.portal-band a {
   /* Mindestgröße für Zeige- und Tippziele (WCAG 2.5.8) */
   display: inline-block;
   min-height: 24px;
   padding: 2px 0;
 }
 .portal-contact a {
-  color: var(--focus);
+  color: var(--portal-link);
+}
+.portal-band {
+  background: var(--portal-band);
+}
+.portal-band ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  list-style: none;
+}
+.portal-band li + li {
+  border-left: 2px solid var(--surface);
+}
+.portal-band a {
+  padding: 6px var(--space-5);
+  color: var(--portal-band-text);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.portal-band a:hover {
+  text-decoration: underline;
+}
+.portal-band a.active {
+  background: var(--portal-accent);
+  color: #ffffff;
 }
 .portal-main {
   width: 100%;
-  max-width: 860px;
+  max-width: 1024px;
   margin: 0 auto;
-  padding: var(--space-5) var(--space-4) var(--space-6);
+  padding: var(--space-5) var(--space-5) var(--space-6);
   flex: 1;
   font-size: 1rem;
 }
@@ -62,29 +148,132 @@
   outline: none;
 }
 .portal-main h1 {
-  font-size: 1.75rem;
+  font-size: 2.1rem;
+  font-weight: 300;
+  color: var(--portal-heading);
+  margin-top: var(--space-2);
+}
+.portal-main h2 {
+  color: var(--portal-heading);
+}
+.portal-intro {
+  max-width: 78ch;
+  margin-bottom: var(--space-5);
 }
 .portal-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2) var(--space-5);
-  padding: var(--space-4);
-  text-align: center;
-  font-size: 0.85rem;
-  border-top: 1px solid var(--border);
+  border-top: 8px solid var(--portal-green);
+  background: var(--portal-earth);
 }
 .portal-legal ul {
   display: flex;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-5);
+  max-width: 1024px;
 }
 .portal-legal a {
-  color: var(--focus);
-  font-weight: 600;
+  color: #ffffff;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.portal-legal a:hover {
+  text-decoration: underline;
+}
+.portal-foot :focus-visible {
+  outline-color: #ffffff;
+}
+.portal-copy {
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  background: var(--portal-green);
+  color: var(--portal-text);
+  text-align: right;
+  font-size: 0.85rem;
+}
+/* Stellen als aufklappbare Leisten */
+.job-accordion {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-5);
+  border-bottom: 2px solid var(--portal-earth);
+  padding-bottom: var(--space-4);
+}
+.job-accordion > li {
+  margin-bottom: 3px;
+}
+.acc > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-4);
+  min-height: 44px;
+  padding: 10px var(--space-4) 10px 42px;
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+  background: var(--portal-accent);
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.acc > summary::-webkit-details-marker {
+  display: none;
+}
+.acc > summary::before {
+  content: "+";
+  position: absolute;
+  left: 16px;
+  top: 8px;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.acc[open] > summary {
+  background: var(--portal-open);
+  color: var(--portal-text);
+}
+.acc[open] > summary::before {
+  content: "\2212";
+}
+.acc > summary:hover .acc-title {
+  text-decoration: underline;
+}
+.acc > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.acc-title {
+  font-size: 1.05rem;
+}
+.acc-meta {
+  font-weight: 400;
+  font-size: 0.92rem;
+}
+.acc-body {
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 0;
+}
+.acc-body h3 {
+  color: var(--portal-heading);
+  margin-top: var(--space-4);
+}
+.acc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: var(--space-5) 0 0;
+}
+.job-count {
+  margin-bottom: var(--space-2);
 }
 .legal-meta {
   margin-top: var(--space-5);
@@ -97,21 +286,6 @@
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: var(--space-3);
-}
-.job-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.job-card h2 {
-  font-size: 1.2rem;
-}
-.job-card h2 a {
-  color: var(--text);
-  text-decoration-thickness: 1px;
-}
-.job-card h2 a:hover {
-  color: var(--focus);
 }
 dl.facts.wide {
   margin-bottom: var(--space-5);
@@ -172,7 +346,7 @@ details.privacy {
 }
 details.privacy summary {
   cursor: pointer;
-  color: var(--focus);
+  color: var(--portal-link);
   text-decoration: underline;
   padding: var(--space-2) 0;
 }
@@ -199,11 +373,29 @@ details.privacy summary {
 }
 .initiative {
   margin-top: var(--space-5);
+  padding: var(--space-5);
+  background: var(--surface);
+  border-left: 6px solid var(--portal-green);
 }
 
 @media (max-width: 640px) {
-  .portal-head {
+  .portal-head-inner {
     flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  .portal-band ul {
+    justify-content: flex-start;
+    padding: 0;
+  }
+  .portal-band a {
+    padding: 8px var(--space-4);
+  }
+  .portal-main {
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+  .portal-copy {
+    text-align: center;
   }
   .portal-contact {
     margin-left: 0;
@@ -220,7 +412,11 @@ details.privacy summary {
     height: 37px;
   }
   .portal-main h1 {
-    font-size: 1.45rem;
+    font-size: 1.6rem;
+  }
+  .portal-logo {
+    max-width: 200px;
+    max-height: 56px;
   }
   dl.facts {
     grid-template-columns: 1fr;

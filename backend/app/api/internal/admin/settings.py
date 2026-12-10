@@ -1,6 +1,7 @@
 """Systemeinstellungen und Corporate Design (AD-01, UI-01)."""
 
 import hashlib
+from typing import Any
 
 from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import ValidationError
@@ -25,11 +26,19 @@ _LOGO_TYPES = {b"\x89PNG\r\n\x1a\n": "image/png", b"\xff\xd8\xff": "image/jpeg",
 _MAX_LOGO = 1_000_000
 
 
+def _field_message(error: Any) -> str:
+    """Eigene Prüftexte der Einstellungen (z. B. Kontrast) anzeigen, sonst einen allgemeinen Hinweis."""
+    if error.get("type") == "value_error":
+        return str(error.get("msg", "")).removeprefix("Value error, ") or "Ungültiger Wert"
+    return "Ungültiger Wert"
+
+
 def _out(db: Session) -> SystemSettingsOut:
     s = get_system_settings(db)
     return SystemSettingsOut(
         version=get_system_settings_version(db),
         logo_custom=db.get(BrandingAsset, "logo") is not None,
+        portal_logo_custom=db.get(BrandingAsset, "portal_logo") is not None,
         release_notification=release_notes.status(db),
         **s.model_dump(),
     )
@@ -53,7 +62,7 @@ def write(
     try:
         new = SystemSettings.model_validate({**old, **body.values})
     except ValidationError as exc:
-        fields = {".".join(str(p) for p in e["loc"]): "Ungültiger Wert" for e in exc.errors()}
+        fields = {".".join(str(p) for p in e["loc"]): _field_message(e) for e in exc.errors()}
         raise bad_request("Bitte prüfen Sie die markierten Eingaben.", fields) from exc
     if new.initiative_org_unit_id and db.get(OrgUnit, new.initiative_org_unit_id) is None:
         raise bad_request("Die Organisationseinheit existiert nicht.", {"initiative_org_unit_id": "Unbekannt"})
@@ -76,10 +85,10 @@ def write(
     return _out(db)
 
 
-@router.put("/logo", response_model=Message)
-async def upload_logo(
-    file: UploadFile = File(...), actor: Principal = Depends(_settings), db: Session = Depends(get_db)
-) -> Message:
+_LOGO_SAVED = {"logo": "Das Logo wurde gespeichert.", "portal_logo": "Das Logo des Karriereportals wurde gespeichert."}
+
+
+async def _store_logo(key: str, file: UploadFile, actor: Principal, db: Session) -> Message:
     data = await file.read(_MAX_LOGO + 1)
     if len(data) > _MAX_LOGO:
         raise bad_request("Das Logo darf höchstens 1 MB groß sein.")
@@ -89,30 +98,57 @@ async def upload_logo(
     if content_type is None:
         raise bad_request("Zulässig sind PNG, JPG oder WEBP.")
     digest = hashlib.sha256(data).hexdigest()
-    asset = db.get(BrandingAsset, "logo")
+    asset = db.get(BrandingAsset, key)
     if asset is None:
-        asset = BrandingAsset(key="logo", content_type=content_type, data=data, sha256=digest, updated_at=utcnow())
+        asset = BrandingAsset(key=key, content_type=content_type, data=data, sha256=digest, updated_at=utcnow())
         db.add(asset)
     else:
         asset.content_type, asset.data, asset.sha256, asset.updated_at = content_type, data, digest, utcnow()
     asset.updated_by = actor.user.id
+    action = "config.logo.updated" if key == "logo" else "config.portal_logo.updated"
     audit.record(
         db,
-        "config.logo.updated",
+        action,
         actor.actor,
         object_type="config",
-        object_id="logo",
+        object_id=key,
         details={"sha256": digest, "content_type": content_type},
     )
     db.commit()
-    return Message(message="Das Logo wurde gespeichert.")
+    return Message(message=_LOGO_SAVED[key])
+
+
+def _delete_logo(key: str, actor: Principal, db: Session) -> None:
+    asset = db.get(BrandingAsset, key)
+    if asset is not None:
+        db.delete(asset)
+        action = "config.logo.reset" if key == "logo" else "config.portal_logo.reset"
+        audit.record(db, action, actor.actor, object_type="config", object_id=key)
+        db.commit()
+
+
+@router.put("/logo", response_model=Message)
+async def upload_logo(
+    file: UploadFile = File(...), actor: Principal = Depends(_settings), db: Session = Depends(get_db)
+) -> Message:
+    return await _store_logo("logo", file, actor, db)
 
 
 @router.delete("/logo", response_model=Message)
 def reset_logo(actor: Principal = Depends(_settings), db: Session = Depends(get_db)) -> Message:
-    asset = db.get(BrandingAsset, "logo")
-    if asset is not None:
-        db.delete(asset)
-        audit.record(db, "config.logo.reset", actor.actor, object_type="config", object_id="logo")
-        db.commit()
+    _delete_logo("logo", actor, db)
     return Message(message="Das mitgelieferte Original-Logo wird wieder verwendet.")
+
+
+@router.put("/portal-logo", response_model=Message)
+async def upload_portal_logo(
+    file: UploadFile = File(...), actor: Principal = Depends(_settings), db: Session = Depends(get_db)
+) -> Message:
+    """Eigenes Logo nur für das Karriereportal, z. B. das Logo der Gesellschaft (0.5.1)."""
+    return await _store_logo("portal_logo", file, actor, db)
+
+
+@router.delete("/portal-logo", response_model=Message)
+def reset_portal_logo(actor: Principal = Depends(_settings), db: Session = Depends(get_db)) -> Message:
+    _delete_logo("portal_logo", actor, db)
+    return Message(message="Das Karriereportal zeigt wieder das Logo der Anwendung.")

@@ -186,6 +186,9 @@ export interface SystemSettings {
   initiative_enabled: boolean;
   initiative_org_unit_id: string | null;
   portal_company_id: string | null;
+  portal_heading: string;
+  portal_intro_html: string;
+  portal_accent_color: string;
   intake_due_business_days: number;
   rejection_without_email_enabled: boolean;
   rating_criteria: string[];
@@ -196,6 +199,8 @@ export interface SystemSettings {
   stats_min_group_size: number;
   audit_retention_months: number;
   logo_custom: boolean;
+  /** Eigenes Logo nur für das Karriereportal hinterlegt (nur lesend). */
+  portal_logo_custom: boolean;
   /** Zuletzt per E-Mail gemeldete Version (nur lesend). */
   release_notification: { version: string; notified_at: string; recipients: number } | null;
 }

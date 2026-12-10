@@ -8,6 +8,19 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.models import Setting
+from app.services import richtext
+
+
+def contrast_with_white(color: str) -> float:
+    """Kontrastverhältnis nach WCAG 2.2 zwischen #RRGGBB und Weiß."""
+
+    def channel(c: int) -> float:
+        x = c / 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (int(color[i : i + 2], 16) for i in (1, 3, 5))
+    lum = 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+    return 1.05 / (lum + 0.05)
 
 
 class SystemSettings(BaseModel):
@@ -40,6 +53,11 @@ class SystemSettings(BaseModel):
     )
     # Gesellschaft im Kopf des Karriereportals (leer = einzige bzw. erste aktive Gesellschaft)
     portal_company_id: uuid.UUID | None = None
+    # Gestaltung der Stellenübersicht im Karriereportal (0.5.1): Überschrift, Einleitung (formatiert),
+    # Akzentfarbe der Stellenleisten. Die Farbe muss mit weißer Schrift WCAG-AA-Kontrast erreichen.
+    portal_heading: str = Field(default="Unsere Stellenangebote", min_length=1, max_length=120)
+    portal_intro_html: str = Field(default="", max_length=20000)
+    portal_accent_color: str = "#1a73ab"
     # Update-Mitteilung per E-Mail an alle Mitarbeitenden bei jeder neuen Version (0.3.1, OE-41)
     release_mail_enabled: bool = True
     # Verknüpfungen zu anderen VAMIREO-Anwendungen im App-Umschalter (leer = nicht angezeigt)
@@ -66,6 +84,29 @@ class SystemSettings(BaseModel):
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
             raise ValueError("Farbe im Format #RRGGBB angeben")
         return v.lower()
+
+    @field_validator("portal_accent_color")
+    @classmethod
+    def _accent(cls, v: str) -> str:
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+            raise ValueError("Farbe im Format #RRGGBB angeben")
+        if contrast_with_white(v) < 4.5:
+            raise ValueError("Zu hell: Weiße Schrift auf dieser Farbe ist nicht ausreichend lesbar (mind. 4,5 : 1)")
+        return v.lower()
+
+    @field_validator("portal_heading")
+    @classmethod
+    def _heading(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Bitte eine Überschrift angeben")
+        return v
+
+    @field_validator("portal_intro_html")
+    @classmethod
+    def _intro(cls, v: str) -> str:
+        cleaned = richtext.sanitize(v)
+        return cleaned if richtext.text_content(cleaned) else ""
 
     @field_validator("app_base_url", "link_doku_url", "link_erp_url", "link_project_url")
     @classmethod
