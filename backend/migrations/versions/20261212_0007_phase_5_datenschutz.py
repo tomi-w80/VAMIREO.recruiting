@@ -289,9 +289,7 @@ def upgrade() -> None:
             name=op.f("fk_pool_entries_application_id_applications"),
             ondelete="CASCADE",
         ),
-        sa.ForeignKeyConstraint(
-            ["consent_id"], ["consents.id"], name=op.f("fk_pool_entries_consent_id_consents")
-        ),
+        sa.ForeignKeyConstraint(["consent_id"], ["consents.id"], name=op.f("fk_pool_entries_consent_id_consents")),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_pool_entries")),
     )
     op.create_index(op.f("ix_pool_entries_application_id"), "pool_entries", ["application_id"], unique=False)

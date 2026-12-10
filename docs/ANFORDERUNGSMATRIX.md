@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Implementierungsstand | Version 0.4.0 (Phasen 1 bis 4). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.5.0 (Phasen 1 bis 5). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -194,11 +194,11 @@
 |---|---|---|---|---|---|
 | VG-01.1 | Termine mit Datum, Uhrzeit, Dauer, Ort, Teilnehmern, Ansprechpartner, Videolink, Notizen, Ergebnis | P4-02 | ZT-VG-01.1 | A, E | getestet (bestanden) – API-Tests und Browser-Test (Termin, Teilnehmende, Videolink); Notiz und Ergebnis per API-Test |
 | VG-01.2 | Einladung, Verschiebung, Absage per E-Mail; optionale ICS-Datei | P4-02 | ZT-VG-01.2 | I | getestet (bestanden, Simulation) – ICS mit UID/SEQUENCE, METHOD REQUEST bzw. CANCEL; SMTP-Testserver und Mailpit |
-| VG-01.3 | Abschlussentscheidung erfassen | P4-04 | ZT-VG-01.3 | A | getestet (bestanden) – T17 bis T22 per API-Test; Freigaberegeln für die Zusage (BET-01) folgen mit Phase 5 |
+| VG-01.3 | Abschlussentscheidung erfassen | P4-04 | ZT-VG-01.3 | A | getestet (bestanden) – T17 bis T22 per API-Test; seit 0.5.0 mit Freigaberegeln für die Zusage (BET-01) |
 | EM-01.1 | SMTP konfigurierbar inkl. Testversand und Versandprotokoll | P2-07 | AT-43 | I, R | getestet (bestanden, Simulation) – Testversand; Versandprotokoll je Bewerbung |
 | EM-01.2 | SMTP-Zugangsdaten geschützt | P2-07 | AT-43 | A | getestet (bestanden) |
 | EM-01.3 | Zuverlässiger Versand mit begrenzten Wiederholungen | P2-07 | AT-07, ZT-EM-01.3 | I | getestet (bestanden, Simulation) |
-| EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | in Arbeit – alle Vorlagen außer „Bewerberpool“ vorhanden und bearbeitbar (Vorschau mit Beispieldaten getestet); Bewerberpool folgt mit dem Talentpool in Phase 5 |
+| EM-01.4 | Alle Vorlagen aus §17.2 frei bearbeitbar | P4-01 | ZT-EM-01.4 | A, E | getestet (bestanden) – alle Vorlagen einschließlich „Bitte um Einwilligung in den Bewerberpool“ (0.5.0) vorhanden und bearbeitbar |
 | EM-01.5 | Platzhalter; nicht auflösbare Pflichtplatzhalter vor Versand erkennen | P4-01 | ZT-EM-01.5 | U | getestet (bestanden) – für alle Vorlagen; Platzhalter `gespraechsdatum`, `gespraechsort`, `videolink`, `eintrittsdatum` ergänzt |
 | EM-01.6 | Vorschau und Bearbeitung vor manuellem Versand | P4-01 | ZT-EM-01.6 | E | getestet (bestanden) – alle manuell ausgelösten Bewerbermails (Unterlagenanforderung, Einladung, Terminverschiebung, Terminabsage, Absage, Zusage, Zwischenbescheid); Browser-Test für Einladung, Verschiebung, Absage des Termins und Zwischenbescheid |
 | EM-01.7 | Historie: Empfänger, Betreff, Inhalt, Zeitpunkt, Mitarbeiter, Versandstatus | P4-03 | AT-16, ZT-EM-01.7 | A | getestet (bestanden, Simulation) – inkl. erneutem Senden als Kopie (API- und Browser-Test) |
@@ -223,18 +223,18 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| BP-01.1 | Aufnahme nur mit gesonderter, dokumentierter Einwilligung | P5-01 | AT-21 | A | offen |
-| BP-01.2 | Einwilligung anfordern; Textversion, Zeitpunkt, Gültigkeit dokumentieren | P5-01 | ZT-BP-01.2 | A, E | offen |
-| BP-01.3 | Pool durchsuchen, neue Stelle zuordnen | P5-01 | ZT-BP-01.3 | A | offen |
-| BP-01.4 | Widerruf erfassen | P5-01 | AT-22 | A | offen |
-| BP-01.5 | Bei Ablauf/Widerruf Pool-Zuordnung beenden und löschen (soweit keine andere Rechtsgrundlage) | P5-01, P5-04 | AT-22, ZT-BP-01.5 | I | offen |
-| BP-01.6 | Keine automatische Aufnahme | P5-01 | AT-21 | A | offen |
-| ST-02.1 | Auswertungen nach Zeitraum, Stelle, Einrichtung, Fachbereich, Herkunft | P5-02 | AT-29 | A | offen |
-| ST-02.2 | Durchschnittliche Bearbeitungsdauer, Zeit bis zur ersten Entscheidung | P5-02 | ZT-ST-02.2 | U | offen |
-| ST-02.3 | Anzahl Gespräche, Einstellungen, Ablehnungen, überfällige Vorgänge | P5-02 | ZT-ST-02.3 | A | offen |
-| ST-02.4 | Filter nach Zeitraum, Fachbereich, Einrichtung, Stelle; berechtigungskonform | P5-02 | AT-29 | A | offen |
-| ST-02.5 | CSV- und Excel-Export mit Berechtigungsprüfung | P5-02 | ZT-ST-02.5 | A | offen |
-| ST-02.6 | Nach Löschung nur anonymisierte Statistik; Kleingruppenschutz | P5-02, P5-04 | ZT-ST-02.6 | I | offen |
+| BP-01.1 | Aufnahme nur mit gesonderter, dokumentierter Einwilligung | P5-01 | AT-21 | A | getestet (bestanden) – AT-21 per API-Test (`test_pool_requires_consent`) und im Browser |
+| BP-01.2 | Einwilligung anfordern; Textversion, Zeitpunkt, Gültigkeit dokumentieren | P5-01 | ZT-BP-01.2 | A, E | getestet (bestanden, Simulation) – Link per E-Mail (Mailpit), Fassung des Einwilligungstexts, Zeitpunkt, Kanal und Gültigkeit gespeichert; Einwilligungstext ist ein Entwurf (OE-46) |
+| BP-01.3 | Pool durchsuchen, neue Stelle zuordnen | P5-01 | ZT-BP-01.3 | A | getestet (bestanden) – Suche nach Name, Nummer, Stelle, Schlagwort; Zuordnung zu veröffentlichter Stelle |
+| BP-01.4 | Widerruf erfassen | P5-01 | AT-22 | A | getestet (bestanden) – Widerruf im Portal (Browser-Test) und Erfassung durch die Personalabteilung |
+| BP-01.5 | Bei Ablauf/Widerruf Pool-Zuordnung beenden und löschen (soweit keine andere Rechtsgrundlage) | P5-01, P5-04 | AT-22, ZT-BP-01.5 | I | getestet (bestanden) – Ablauf und Widerruf beenden den Eintrag; danach Löschung zum Löschdatum (`test_withdrawal_ends_pool_and_allows_deletion`, `test_pool_consent_expires`) |
+| BP-01.6 | Keine automatische Aufnahme | P5-01 | AT-21 | A | getestet (bestanden) – Aufnahme nur durch eine Person mit gültiger Einwilligung |
+| ST-02.1 | Auswertungen nach Zeitraum, Stelle, Einrichtung, Fachbereich, Herkunft | P5-02 | AT-29 | A | getestet (bestanden) – Zeitraum, Stelle, Einrichtung, Fachbereich, Herkunft |
+| ST-02.2 | Durchschnittliche Bearbeitungsdauer, Zeit bis zur ersten Entscheidung | P5-02 | ZT-ST-02.2 | U | getestet (bestanden) – Durchschnitte erst ab k Fällen |
+| ST-02.3 | Anzahl Gespräche, Einstellungen, Ablehnungen, überfällige Vorgänge | P5-02 | ZT-ST-02.3 | A | getestet (bestanden) |
+| ST-02.4 | Filter nach Zeitraum, Fachbereich, Einrichtung, Stelle; berechtigungskonform | P5-02 | AT-29 | A | getestet (bestanden) – AT-29: Filter nach Fachbereich, nur Bewerbungen im Geltungsbereich (`test_statistics_filter_and_scope`) |
+| ST-02.5 | CSV- und Excel-Export mit Berechtigungsprüfung | P5-02 | ZT-ST-02.5 | A | getestet (bestanden) – CSV und Excel nur mit `stats.export`; Export protokolliert |
+| ST-02.6 | Nach Löschung nur anonymisierte Statistik; Kleingruppenschutz | P5-02, P5-04 | ZT-ST-02.6 | I | getestet (bestanden) – anonymisierte Fakten gelöschter Bewerbungen, Werte unter k unterdrückt (k = 5, OE-26) |
 
 ### AD-01 – Administration (§23)
 
@@ -248,14 +248,14 @@
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| DS-01.1 | Konfigurierbare Aufbewahrungsfristen, automatische Löschdatumsberechnung, tägliche Löschroutine | P5-04 | AT-23 | I | offen |
-| DS-01.2 | Standard nach Absage sechs Monate (vor Produktivbetrieb bestätigen) | P5-04 | AT-17 | A | offen |
-| DS-01.3 | Begründete, befristete, protokollierte Löschsperren | P5-04 | AT-24 | I | offen |
-| DS-01.4 | Dokumente, Kommunikationsdaten, Suchindizes, temporäre Kopien einbezogen | P5-04 | AT-23, ZT-DS-01.4 | I | offen |
-| DS-01.5 | Backups mit Fristen; nach Restore Löschungen erneut anwenden | P5-04, P6-04 | AT-31 | I | offen |
+| DS-01.1 | Konfigurierbare Aufbewahrungsfristen, automatische Löschdatumsberechnung, tägliche Löschroutine | P5-04 | AT-23 | I | getestet (bestanden) – Regeln konfigurierbar, Löschdatum beim Abschluss, tägliche Routine 02:17 Uhr (Aufruf durch den Zeitplaner im laufenden Betrieb nicht automatisiert geprüft) |
+| DS-01.2 | Standard nach Absage sechs Monate (vor Produktivbetrieb bestätigen) | P5-04 | AT-17 | A | getestet (bestanden) – 6 Monate nach Absage, vom Auftraggeber am 10.12.2026 bestätigt (OE-08) |
+| DS-01.3 | Begründete, befristete, protokollierte Löschsperren | P5-04 | AT-24 | I | getestet (bestanden) – Grund, Prüfdatum, Aufgabe bei Fälligkeit, Audit (AT-24) |
+| DS-01.4 | Dokumente, Kommunikationsdaten, Suchindizes, temporäre Kopien einbezogen | P5-04 | AT-23, ZT-DS-01.4 | I | getestet (bestanden) – Akte, Dateien, Notizen, Bewertungen, Nachrichten, Termine, Aufgaben, Einwilligungen; verwaiste Dateien werden entfernt. Es gibt keinen separaten Suchindex |
+| DS-01.5 | Backups mit Fristen; nach Restore Löschungen erneut anwenden | P5-04, P6-04 | AT-31 | I | in Arbeit – Löschjournal außerhalb der Datenbank und `reapply-deletions` getestet; Backup-Skripte mit Fristen folgen in Phase 6 (P6-04) |
 | DS-01.6 | Keine unbeabsichtigte Rückkehr gelöschter Bewerbungen | P6-04 | AT-31 | I | offen |
-| DS-02.1 | Auskunft, Export, Berichtigung, Löschung, Einschränkung, Widerruf | P5-05 | ZT-DS-02.1 | A, E | offen |
-| DS-02.2 | Exporte besonders geschützt | P5-05 | ZT-DS-02.2 | A | offen |
+| DS-02.1 | Auskunft, Export, Berichtigung, Löschung, Einschränkung, Widerruf | P5-05 | ZT-DS-02.1 | A, E | getestet (bestanden) – Auskunft als ZIP, Berichtigung über Stammdaten, vorzeitige Löschung, Einschränkung, Widerruf |
+| DS-02.2 | Exporte besonders geschützt | P5-05 | ZT-DS-02.2 | A | getestet (bestanden) – Export nur mit `dsr.manage`, ohne Zwischenspeicherung (no-store), Abruf protokolliert |
 | DS-02.3 | Versionierte Datenschutzhinweise im Portal | P2-04 | ZT-DS-02.3 | A | getestet (bestanden) – Text ist ein Entwurf (OE-09) |
 | DS-02.4 | Keine Übermittlung an externe KI; keine automatisierte Bewertung/Auswahl/Ablehnung | alle | ZT-DS-02.4 (Code-Review, Netzwerkisolation) | M | umgesetzt (keine externen Dienste) |
 | DS-02.5 | Nur fiktive Daten in Entwicklung und Test | alle | ZT-DS-02.5 (Review der Fixtures) | M | getestet (bestanden) |
@@ -273,18 +273,18 @@
 | SI-01.7 | Verschlüsselte Backups; keine Secrets im Code; keine Bewerberdaten in Fehlerprotokollen | P1-01, P1-03, P6-04 | ZT-SI-01.7 (Secret-Scan, Log-Prüfung) | I | in Arbeit (keine Secrets im Code, keine Bewerberdaten in Logs; Backups Phase 6) |
 | SI-01.8 | Prüfung von Abhängigkeiten und Images auf Schwachstellen | P1-01, P6-02 | ZT-SI-01.8 | I | getestet (bestanden): pip-audit, npm audit und Trivy in der CI ohne kritische/hohe Befunde |
 | SI-01.9 | API-Doku und Verwaltungsendpunkte nicht ungeschützt | P1-03 | ZT-SI-01.9 | A | getestet (bestanden) |
-| SI-02.1 | Protokollierung aller in §26 genannten Ereignisse | P1-06 + jeweilige Aufgaben | ZT-SI-02.1 (je Ereignistyp) | A | in Arbeit (Ereignisse aus Phase 1) |
+| SI-02.1 | Protokollierung aller in §26 genannten Ereignisse | P1-06 + jeweilige Aufgaben | ZT-SI-02.1 (je Ereignistyp) | A | in Arbeit (Ereignisse aus Phasen 1–5 protokolliert; Vollständigkeitsprüfung je Ereignistyp in Phase 6) |
 | SI-02.2 | Akteur, Zeitpunkt, Aktion, Referenz; keine unnötigen sensiblen Inhalte | P1-06 | ZT-SI-02.2 | U | umgesetzt |
 | SI-02.3 | Schutz gegen unberechtigte Veränderung | P1-06 | ZT-SI-02.3 (Hash-Kette, DB-Rechte) | I | getestet (bestanden) |
-| SI-02.4 | Eigenes Berechtigungs- und Löschkonzept für Protokolle | P1-06, P5-06 | ZT-SI-02.4 | A | in Arbeit (Leserecht; Aufbewahrung Phase 5) |
+| SI-02.4 | Eigenes Berechtigungs- und Löschkonzept für Protokolle | P1-06, P5-06 | ZT-SI-02.4 | A | getestet (bestanden) – Lese- und Exportrecht getrennt; Aufbewahrung 24 Monate mit `purge-audit-log` (OE-49) |
 
 ### BET-01 – Beteiligung und Freigaben (§27)
 
 | ID | Anforderung | Aufgabe | Tests | Ebene | Status |
 |---|---|---|---|---|---|
-| BET-01.1 | Konfigurierbare Beteiligung von Interessenvertretungen und Schwerbehindertenvertretung | P5-03 | ZT-BET-01.1 | A | offen |
-| BET-01.2 | Zusätzliche Freigabeschritte; optionale Freigabe durch Geschäftsführung | P5-03 | ZT-BET-01.2 | A | offen |
-| BET-01.3 | Zugriff auf notwendige Vorgänge beschränkt und protokolliert | P5-03 | ZT-BET-01.3 | A | offen |
+| BET-01.1 | Konfigurierbare Beteiligung von Interessenvertretungen und Schwerbehindertenvertretung | P5-03 | ZT-BET-01.1 | A | getestet (bestanden) – generische Regeln je Rolle und Einheit (welche Gremien: OE-10) |
+| BET-01.2 | Zusätzliche Freigabeschritte; optionale Freigabe durch Geschäftsführung | P5-03 | ZT-BET-01.2 | A | getestet (bestanden) – erforderliche Freigaben vor der Zusage (T21); Freigabe durch Geschäftsführung als Regel möglich |
+| BET-01.3 | Zugriff auf notwendige Vorgänge beschränkt und protokolliert | P5-03 | ZT-BET-01.3 | A | getestet (bestanden) – Geltungsbereich „Beteiligung“ nur bei offener Anfrage; Abruf und Entscheidung protokolliert |
 
 ### NF – Nichtfunktionale Anforderungen (§28)
 
@@ -297,7 +297,7 @@
 | NF-05 | Datensicherung mindestens täglich | P6-04 | AT-25, ZT-NF-05 | I | offen |
 | NF-06 | RPO 24 h | P6-04 | AT-25 | R | offen |
 | NF-07 | RTO max. 4 h | P6-04 | AT-25 | R | offen |
-| NF-08 | Löschroutine mindestens täglich | P5-04 | AT-23, ZT-NF-08 | I | offen |
+| NF-08 | Löschroutine mindestens täglich | P5-04 | AT-23, ZT-NF-08 | I | getestet (bestanden) – tägliche Routine (Funktion getestet; Zeitplan im Betrieb nicht automatisiert geprüft) |
 | NF-09 | Wiedervorlagenprüfung mindestens stündlich | P3-07 | AT-14 | I | getestet (bestanden) – Jobfunktion; stündlicher Zeitplan im Worker konfiguriert, dessen Auslösung nicht gesondert getestet |
 | NF-10 | WCAG 2.2 AA für das öffentliche Portal | P2-02 | AT-41, ZT-NF-10 (axe + manuelle Prüfung) | E, M | in Arbeit (axe ohne Befund, Tastaturbedienung per E2E; manuelle Prüfung mit Screenreader offen) |
 | NF-11 | Keine Abhängigkeit von anderen VAMIREO-Projekten | P1-02 | AT-33, AT-34, AT-35 | R | in Arbeit (Parallelbetrieb und Neustart ohne Beeinträchtigung getestet, AT-35 Simulation) |
@@ -324,7 +324,7 @@
 | LF-01 | Quellcode, Compose, Migrationen, `.env.example` | P1–P6 | Repository | in Arbeit |
 | LF-02 | `README.md`, `CHANGELOG.md`, `CLAUDE.md` | P0-07 | Repository | umgesetzt |
 | LF-03 | `INSTALLATION.md`, `ADMINISTRATION.md`, `BENUTZERHANDBUCH.md` | P1-19, P2-11, P3-10, P3-13, P4-05, P6-08 | Review | in Arbeit (INSTALLATION.md, ADMINISTRATION.md und BENUTZERHANDBUCH.md auf Stand 0.3.1, in der Anwendung unter sys → Info → Handbuch; weitere Phasen folgen) |
-| LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | offen |
+| LF-04 | `DATENSCHUTZ.md`, `SICHERHEIT.md`, `BACKUP_RESTORE.md`, `UPDATE.md` | P5-07, P6-08 | Review | in Arbeit (`DATENSCHUTZ.md` seit 0.5.0 als Entwurf; übrige Phase 6) |
 | LF-05 | `TESTPLAN.md`, `TESTREPORT.md`, `ANFORDERUNGSMATRIX.md` | P0-05, P1-19, je Phase | Review | in Arbeit (Stand 0.3.1) |
 | LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | umgesetzt |
 | LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | in Arbeit |

@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phasen 1 bis 4) |
+| Version | 0.5.0 (Phasen 1 bis 5) |
 | Stand | 10.12.2026 |
 | Status | Grundinstallation für Test- und Abnahmeumgebungen. **Nicht für den Produktivbetrieb freigegeben.** Backup, Restore, Update und Deinstallation folgen in Phase 6 (`BACKUP_RESTORE.md`, `UPDATE.md`). |
 
@@ -11,7 +11,7 @@
 | Komponente | Anforderung |
 |---|---|
 | Betriebssystem | Linux-Server (x86_64) mit Docker Engine ≥ 24 und Docker Compose v2 |
-| Ressourcen (0.4.0) | 2 vCPU, 6 GB RAM (davon bis 2 GB für ClamAV), 20 GB freier Speicher zuzüglich Platz für Bewerbungsunterlagen (Referenzumgebung für spätere Lasttests: OE-05) |
+| Ressourcen (0.5.0) | 2 vCPU, 6 GB RAM (davon bis 2 GB für ClamAV), 20 GB freier Speicher zuzüglich Platz für Bewerbungsunterlagen (Referenzumgebung für spätere Lasttests: OE-05) |
 | Netzwerk | Ein externer Reverse-Proxy (z. B. vorhandener Nginx, Traefik, HAProxy) übernimmt TLS und leitet auf den veröffentlichten Port weiter. Ausgehend: LDAPS/STARTTLS zum Domänencontroller, SMTP zum Mailserver, HTTPS zu den ClamAV-Signaturservern (`database.clamav.net`) oder einem internen Spiegel (OE-13). |
 | Build | Zugriff auf Docker Hub, PyPI und npm beim Erstellen der Images (oder vorab gebaute Images aus einer internen Registry, OE-30) |
 
@@ -27,6 +27,7 @@ Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (n
                                                                             ├── db (PostgreSQL 17)
                                                                             ├── redis (Celery-Broker)
                                                                             ├── Volume documents (Unterlagen)
+                                                                            ├── Volume deletion_journal (Löschjournal)
                                                                             └── LDAP/AD (ausgehend)
                                                      worker / scheduler (Celery) ──▶ db, redis, LDAP, SMTP, clamav
 ```
@@ -36,7 +37,7 @@ Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (n
 | `proxy` | Auslieferung der Oberfläche, Weiterleitung `/api`, Sicherheits-Header, Rate-Limits | `edge` |
 | `migrate` | Führt beim Start die Datenbankmigrationen aus und beendet sich | `internal` |
 | `backend` | REST-API | `edge`, `internal`, `egress` |
-| `worker` | Hintergrundaufgaben (E-Mail-Versand, Virenprüfung, LDAP-Revalidierung, Stellen-Zeitsteuerung, Bereinigung) | `internal`, `egress` |
+| `worker` | Hintergrundaufgaben (E-Mail-Versand, Virenprüfung, LDAP-Revalidierung, Stellen-Zeitsteuerung, Bereinigung, tägliche Löschroutine um 02:17 Uhr) | `internal`, `egress` |
 | `scheduler` | Zeitplan der Hintergrundaufgaben (Celery Beat) | `internal` |
 | `db` | PostgreSQL 17 | `internal` |
 | `redis` | Nachrichtenbroker (mit Passwort) | `internal` |
@@ -45,7 +46,7 @@ Browser ──HTTPS──▶ externer Reverse-Proxy ──HTTP──▶ proxy (n
 - Netzwerk `internal` ist als `internal: true` angelegt: Datenbank und Redis haben keinen Internetzugang und keinen veröffentlichten Port.
 - Alle Netzwerk- und Volume-Namen beginnen mit dem Compose-Projektnamen (Standard `vamireo-recruiting`). Mehrere Installationen oder andere Projekte auf demselben Host kollidieren deshalb nicht, solange Projektname und Port verschieden sind.
 - Alle Container der Anwendung laufen mit schreibgeschütztem Dateisystem, ohne zusätzliche Linux-Capabilities und mit `no-new-privileges`. Ausnahme: Das offizielle ClamAV-Image braucht ein beschreibbares Dateisystem; es läuft mit `no-new-privileges` und ist nur aus dem internen Netz erreichbar.
-- Volumes: `db_data` (Datenbank), `documents` (Bewerbungsunterlagen, nur `backend` und `worker`), `clamav_db` (Virensignaturen). `documents` gehört in jede Datensicherung zusammen mit der Datenbank.
+- Volumes: `db_data` (Datenbank), `documents` (Bewerbungsunterlagen, nur `backend` und `worker`), `deletion_journal` (Löschjournal seit 0.5.0, nur `backend` und `worker`), `clamav_db` (Virensignaturen). `documents` gehört in jede Datensicherung zusammen mit der Datenbank. `deletion_journal` wird **getrennt** davon gesichert: Es dient dazu, nach einer Wiederherstellung die seither erfolgten Löschungen erneut anzuwenden (siehe `ADMINISTRATION.md` 18).
 - Nach dem ersten Start lädt ClamAV die Signaturen herunter. Das dauert einige Minuten; bis dahin ist der Dienst nicht `healthy` und `worker` startet nicht. Uploads werden in dieser Zeit angenommen und geprüft, sobald ClamAV bereit ist.
 
 ## 3. Installation
@@ -100,11 +101,11 @@ Beim Bauen werden die Systempakete der Basis-Images aktualisiert (Debian-Spiegel
 Hinter einem TLS-prüfenden Proxy kann beim Bauen eine zusätzliche CA übergeben werden. Sie wird nur während des Builds verwendet und gelangt nicht ins Image:
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.4.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.5.0 .
 ```
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.4.0 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.5.0 .
 ```
 
 Kontrolle:
@@ -173,6 +174,9 @@ Unverschlüsselte Verbindungen und das Abschalten der Zertifikatsprüfung sind n
 | Stoppen | `docker compose stop` |
 | Starten | `docker compose start` |
 | Integrität des Audit-Protokolls prüfen | `docker compose exec backend recruiting-cli verify-audit` |
+| Löschroutine sofort ausführen | `docker compose exec backend recruiting-cli run-retention` |
+| Löschungen nach einer Wiederherstellung erneut anwenden | `docker compose exec backend recruiting-cli reapply-deletions` |
+| Alte Audit-Einträge entfernen (Vorschau, dann ausführen) | `docker compose run --rm migrate recruiting-cli purge-audit-log --dry-run` bzw. ohne `--dry-run` |
 
 Technische Protokolle enthalten keine Bewerberdaten und keine Passwörter.
 
@@ -188,5 +192,6 @@ Die Demodaten sind fiktiv (Adressen unter `example.invalid`). Das Test-AD ist ei
 
 ## 7. Noch nicht enthalten (folgt laut Entwicklungsplan)
 
-- Interne Bearbeitung, Fachbereichsbeteiligung, Termine, Entscheidungen (Phasen 3–5)
-- Backup/Restore, Update- und Deinstallationsskripte (Phase 6). Bis dahin: Datenbank **und** Volume `documents` gemeinsam sichern.
+- Backup/Restore, Update- und Deinstallationsskripte (Phase 6). Bis dahin: Datenbank **und** Volume `documents` gemeinsam sichern, `deletion_journal` getrennt davon.
+
+**Hinweis zum Update auf 0.5.0:** Die Migration setzt für bereits beendete Verfahren ein Löschdatum (Einstellung: 3 Monate nach Eintritt, sonst 6 Monate nach Abschluss). Liegt es in der Vergangenheit, löscht die nächste tägliche Löschroutine (02:17 Uhr) diese Bewerbungen. Soll eine Bewerbung erhalten bleiben, vorher eine Löschsperre anlegen. Die Anstehenden zeigt die Löschübersicht.

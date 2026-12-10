@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phasen 1 bis 4) |
+| Version | 0.5.0 (Phasen 1 bis 5) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
@@ -17,7 +17,7 @@
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.4.0` und `vamireo-recruiting-proxy:0.4.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.0` und `vamireo-recruiting-proxy:0.5.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -26,12 +26,12 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **196 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **215 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 158 bestanden (darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 177 bestanden (darunter 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (100 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (109 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
@@ -47,6 +47,22 @@
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
 
+### 3.00 Phase 5 (neu in 0.5.0)
+
+Nachweise in `backend/tests/api/test_phase5.py` (API, echte Datenbank, Dateisystem, SMTP-Testserver) und `e2e/tests/release-0.5.0.spec.ts` (Browser, Mailpit).
+
+| AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|---|
+| AT-17 | Freigabe der Absage | Absage nach Übergabe dokumentiert; Löschdatum = Absagedatum + 6 Monate, in der Akte angezeigt | bestanden (S) | ja |
+| AT-21 | Bewerberpool ohne Einwilligung | Aufnahme ohne gültige Einwilligung abgewiesen (409); im Browser erscheint „In den Pool aufnehmen“ erst nach erteilter Einwilligung | bestanden | – |
+| AT-22 | Einwilligung widerrufen | Widerruf im Portal und durch Erfassung beendet den Pool-Eintrag; ohne weiteren Speichergrund löscht die Routine die Bewerbung zum Löschdatum; Ablauf nach 12 Monaten ebenso | bestanden (S) | – |
+| AT-23 | Löschfrist erreicht | Akte und alle abhängigen Datensätze (Unterlagen, Notizen, Bewertungen, Nachrichten, Termine, Aufgaben, Einwilligungen) gelöscht, Datei aus dem Volume entfernt; Löschnachweis, anonymisierter Fakt, Journal-Eintrag; Audit-Eintrag ohne Namen; Abruf danach 404 | bestanden | – |
+| AT-24 | Aktive Löschsperre | Routine löscht nicht; Sperre mit Grund, Prüfdatum und Audit; Prüfaufgabe bei Fälligkeit; nach Aufhebung wird gelöscht | bestanden | – |
+| AT-29 | Statistik nach Fachbereich | Filter nach Einheit liefert nur deren Bewerbungen; Personen mit Einheits-Geltungsbereich sehen nur ihre Einheit; Werte unter k unterdrückt; Export nur mit Recht | bestanden | – |
+| AT-31 | Wiederherstellung mit zwischenzeitlich gelöschten Daten | **Teil:** wieder eingespielter Datensatz wird über das Löschjournal erneut gelöscht (`reapply-deletions`). Backup und Restore selbst folgen in Phase 6 | teilweise | ja |
+
+Weitere Phase-5-Tests: Regeländerung wirkt nur auf künftige Abschlüsse, Einstellung zählt ab Eintritt, vorzeitige Löschung nur mit Bestätigung, Einschränkung sperrt Bearbeitung und erlaubt Berichtigung, Datenauskunft vollständig ohne technische Schlüssel, Einwilligung über den Portal-Link, erforderliche Freigabe sperrt die Zusage und begrenzt den Zugriff Beteiligter, Rückzug beendet offene Anfragen, Excel-Export mit gültiger Struktur, Audit-Filter und -Export, Bereinigung des Audit-Protokolls mit gültiger Hash-Kette.
+
 ### 3.0 Phase 4 (neu in 0.4.0)
 
 Nachweise in `backend/tests/api/test_phase4.py` (API, echte Datenbank, SMTP-Testserver) und `e2e/tests/phase4.spec.ts` (Browser, Mailpit).
@@ -54,7 +70,7 @@ Nachweise in `backend/tests/api/test_phase4.py` (API, echte Datenbank, SMTP-Test
 | AT | Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
 |---|---|---|---|---|
 | AT-16 | Freigabe der Einladung | Einladung mit Termin, Ort oder Videolink und internen Teilnehmenden; Kalenderdatei `termin.ics` (RFC 5545) im Anhang; Status „Eingeladen“ erst nach SMTP-Übergabe. Verschieben sendet dieselbe UID mit höherer SEQUENCE; interne Teilnehmende erhalten eine eigene Datei ohne Namen der Bewerberin bzw. des Bewerbers. Im Browser in Mailpit geprüft | bestanden (S) | ja (Import in Outlook/Exchange) |
-| AT-17 | Freigabe der Absage | unverändert gegenüber 0.3.0. **Löschdatum nicht geprüft** – Aufbewahrungsfristen folgen mit Phase 5 | teilweise | ja |
+| AT-17 | Freigabe der Absage | unverändert gegenüber 0.3.0. Löschdatum seit 0.5.0 geprüft (3.00) | teilweise (0.4.0) | ja |
 | AT-39 | Direktversand durch Fachbereich mit ausdrücklichem Recht | Regression: Versand nur mit Recht und bei einheitlicher Entscheidung, protokolliert; ohne Recht 403 | bestanden | – |
 | AT-43 | SMTP-Konfiguration | Regression: Testversand im Browser an Mailpit, Passwort in keiner Antwort | bestanden (S) | ja |
 
@@ -140,11 +156,21 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 0.4.0: Zwischenbescheid mit Vorschau senden und erneut senden; Kommunikationsverlauf mit Text und Kennzeichnung der Kopie (axe) | bestanden (S) |
 | 0.4.0: sys → Vorlagen: Vorschau mit Beispieldaten (axe) | bestanden |
 | 0.4.0: Termin absagen: zurück in die Prüfung, Absage mit Kalenderdatei `METHOD:CANCEL` | bestanden (S) |
+| 0.5.0: Rückzug; Einwilligung per Link anfordern (E-Mail in Mailpit), Zustimmung auf der Portalseite ohne Anmeldung, Aufnahme in den Pool mit Schlagworten, Bewerberpool-Seite (axe auf Akte, Portalseite und Pool) | bestanden (S) |
+| 0.5.0: Widerruf auf der Portalseite beendet den Pool-Eintrag (axe) | bestanden |
+| 0.5.0: Auswertungen mit CSV-Export ohne Personendaten; Beteiligungsregel anlegen (axe auf Seite und Dialog) | bestanden |
+| 0.5.0: Datenschutzbeauftragte: Fristen (Absage 6 Monate), vorzeitige Löschung über die Löschübersicht mit Löschnachweis, Audit-Protokoll mit Export (axe) | bestanden |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.0 (Entwicklung): Die Bereinigung des Audit-Protokolls scheiterte am Schutz-Trigger, der jedes `DELETE` abweist | Wartungsschalter `recruiting.audit_maintenance` nur für die Transaktion des Befehls; Trigger lässt nur dann Löschen zu; Test `test_purge_audit_log_keeps_chain_valid` |
+| 0.5.0 (Entwicklung): Aufbewahrungsregel erhöhte die Versionsnummer doppelt (manuell und durch die optimistische Sperre) | nur noch die Sperre zählt hoch |
+| 0.5.0 (Entwicklung): Die Datenauskunft prüfte auf einen falschen Prüfstatus der Unterlagen („sauber“ statt „clean“) und hätte geprüfte Unterlagen nicht exportiert | korrekter Statuswert; Test `test_data_subject_export` prüft die Dateien im ZIP |
+| 0.5.0 (Entwicklung): Der Test „Beteiligung erst ab Phase 5“ erwartete noch die Sperre des Geltungsbereichs | Test auf die neue Freigabe umgestellt |
+| 0.5.0 (Browser-Test, Fehler im Test): erwarteter Regeltext statt der angezeigten Kurzbezeichnung, mehrdeutige Schaltfläche „Einwilligen“/„Nicht einwilligen“, axe in einer Seite ohne eigenen Browser-Kontext, Beschreibung im Eingabefeld statt als Text, falscher Pfad zum Audit-Protokoll | Tests angepasst; die Anwendung war jeweils korrekt |
+| 0.5.0 (CI-Vorprüfung): Migration `20261212_0007` entsprach nicht der Formatierung (`ruff format`) | formatiert |
 | 0.4.0 (Entwicklung): Kalenderdatei maskierte Semikolons falsch (`\;` als ungültige Escape-Sequenz im Python-Quelltext) | korrekte Maskierung; Test `test_ics_escaping_and_folding` |
 | 0.4.0 (Entwicklung): Der Policy-Abdeckungstest kannte nur Richtlinien `application.*` unter `/applications`; die neuen Gesprächsendpunkte prüfen `interview.*` | Test lässt `object:interview.*` zu; Architektur §16.9 |
 | 0.4.0 (Browser-Test): Nach einer 429-Antwort der Anmeldebremse leert die Anmeldeseite das Passwortfeld; die Anmeldehilfe im neuen Test füllte es nicht erneut aus (Fehler im Test) | Passwort wird je Versuch neu eingetragen |
@@ -201,7 +227,9 @@ Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Da
 6. Editor: Test mit Screenreader und Einfügen aus Word/Outlook (TESTPLAN §6).
 7. Fachliche Durchsicht von Oberfläche, Portal und Logo-Darstellung (AT-36/AT-37, OE-04).
 8. Kalenderdateien: Import in Outlook/Exchange des Auftraggebers; Gesprächsdokumentation, Zusage und Einstellung im Browser (bisher nur API-Tests).
-9. AT-17 vollständig erst mit dem Löschdatum (Phase 5).
+9. AT-31 vollständig mit Backup und Restore (Phase 6).
+10. Aufbewahrungsfristen außer der Absage, Einwilligungstext für den Bewerberpool, Umfang der Datenauskunft und `DATENSCHUTZ.md` durch die Datenschutzbeauftragte prüfen (OE-08, OE-46, OE-48).
+11. Tägliche Löschroutine: Auslösung um 02:17 Uhr im laufenden Betrieb beobachten (nicht automatisiert geprüft). Vor dem Update auf 0.5.0 die Löschübersicht beachten: Bereits beendete Verfahren erhalten ein Löschdatum.
 
 ## 9. Rückmeldungen des Auftraggebers aus der realen Umgebung
 

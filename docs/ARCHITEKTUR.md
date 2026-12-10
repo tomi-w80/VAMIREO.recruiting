@@ -362,12 +362,12 @@ VAMIREO.recruiting/
 | API-Dokumentation unter `/api/internal/docs` | nur `openapi.json` für Berechtigte, keine Swagger-Oberfläche | Swagger UI lädt Skripte von einem CDN (Verstoß gegen „keine externen Laufzeitabhängigkeiten“) |
 | `i18n/de.ts` für alle Texte | Texte direkt in den Komponenten (nur Deutsch) | Eine Sprache gefordert; Auslagerung bei Bedarf |
 | Rate-Limits über Nginx und Redis | Nginx `limit_req` (Anmeldung 10/min, API 20/s je IP) und datenbankgestützte Zählung fehlgeschlagener Anmeldungen | Zustand bleibt in PostgreSQL; Redis bleibt reiner Broker |
-| Geltungsbereich „Beteiligung“ | im Datenmodell vorhanden, Vergabe gesperrt | wird mit den Beteiligungsprozessen (Phase 5) freigeschaltet |
+| Geltungsbereich „Beteiligung“ | im Datenmodell vorhanden, Vergabe gesperrt | seit 0.5.0 freigeschaltet (siehe 16.10) |
 | Pre-Commit-Hooks | nicht eingerichtet; dieselben Prüfungen laufen in der CI | – |
 
 ### 16.3 Noch nicht umgesetzt (laut Entwicklungsplan später)
 
-Stand 0.3.0: Übergänge T17–T22 mit Gesprächsterminen, Zusage und Einstellung (Phase 4), weitere Kommunikationsvorlagen (Phase 4), Löschfristen und Löschjournal, Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). `app/workflow` enthält seit 0.2.0 den Übergang T01 (`workflow/intake.py`), seit 0.3.0 T02–T16 und T23–T27 (`workflow/transitions.py`, `workflow/engine.py`).
+Stand 0.5.0: Backup-, Restore-, Update- und Deinstallationsskripte (Phase 6). Übergänge T17–T22 kamen mit 0.4.0, Löschfristen und Löschjournal mit 0.5.0. `app/workflow` enthält seit 0.2.0 den Übergang T01 (`workflow/intake.py`), seit 0.3.0 T02–T16 und T23–T27 (`workflow/transitions.py`, `workflow/engine.py`).
 
 ### 16.4 Build hinter TLS-prüfenden Proxys
 
@@ -423,3 +423,14 @@ Beide Dockerfiles akzeptieren ein optionales BuildKit-Secret `extra_ca` (PEM). E
 - **Kommunikation:** `POST /applications/{id}/messages[/preview]` (Einzelnachricht ohne Statuswechsel, Positivliste `MANUAL_TEMPLATES`) und `POST /applications/{id}/messages/{m}/resend` (Kopie mit neuem Idempotenzschlüssel `erneut:<id>:<n>`), Recht `application.communication.send`. Vorlagenvorschau `POST /admin/email-templates/{id}/preview` mit fiktiven Beispieldaten (`templates.SAMPLE_VALUES`).
 - **Zuständigkeit (P4-06):** Beim Wechsel von `responsible_hr_user_id` über `PATCH /applications/{id}` entstehen Hinweis und Versandauftrag „interne_zuweisung“ (nur mit öffentlicher Adresse, weil die Nachricht einen Link enthält).
 - **Dashboard/Kalender:** geplante Gespräche sichtbar mit Recht `interview.read` im Geltungsbereich oder als eingetragene teilnehmende Person (`participant_user_ids @> [user]`).
+
+### 16.10 Umgesetzt in 0.5.0 (Phase 5 – Weitere Funktionen)
+
+- **Löschkonzept:** `app/services/retention.py` berechnet das Löschdatum beim Eintritt in einen beendeten Status (`workflow/engine.py::_close`), verwaltet Löschsperren und Einschränkungen und löscht eine Bewerbung vollständig (`delete_application`: Datensätze per Kaskade, Dateien nach dem Commit, anonymisierter Fakt vorher). Celery-Beat-Eintrag `retention-daily` (02:17 Uhr Europe/Berlin) → `recruiting.retention_daily`. Jede Löschung wird an das Journal im Volume `deletion_journal` (`/data/journal`) angehängt; `recruiting-cli reapply-deletions` wendet es nach einer Wiederherstellung erneut an, `run-retention` startet die Routine sofort.
+- **Audit-Aufbewahrung:** `recruiting-cli purge-audit-log [--dry-run]` nutzt die Eigentümerrolle (`migration_database_url`) und setzt für die Transaktion `recruiting.audit_maintenance = 'on'`; nur dann lässt der Trigger `audit_log_immutable` ein `DELETE` zu. `verify_chain` beginnt beim ältesten verbliebenen Eintrag.
+- **Bewerberpool:** `app/services/pool.py`; öffentlicher Router `api/public/consent.py` (`/api/public/v1/pool-consent/{token}`, Token nur als SHA-256-Hash gespeichert, Antwort ohne weitere Bewerberdaten; Begrenzung über die allgemeine API-Rate im Proxy). Portalseite `/karriere/einwilligung/:token`.
+- **Beteiligung:** `app/services/approvals.py`. T19 erzeugt Anfragen, T21 prüft fehlende erforderliche Freigaben, `_close` zieht offene Anfragen zurück. `authz/policy.py::application_condition` wertet den Geltungsbereich `participation` als „offene Anfrage für eine der Rollen der Zuweisung“ aus.
+- **Auswertungen:** `app/services/statistics.py` (laufende Bewerbungen gefiltert über `application_condition(principal, "stats.read")`, gelöschte über `application_facts` nur bei globaler bzw. Einheits-Berechtigung). CSV (Semikolon, BOM, Schutz vor Formel-Injektion) und XLSX ohne zusätzliche Abhängigkeit (minimales Office-Open-XML).
+- **Betroffenenrechte:** `GET /applications/{id}/dsr-export` (ZIP mit `data.json` ohne technische Schlüssel und Hashes, dazu geprüfte Dokumente); Einschränkung sperrt Workflow, Notizen, Bewertungen, Uploads und Versand.
+- **Policy-Abdeckung:** neuer Marker `require_any_object_permission` („object_any:…“) für den Datenschutzbereich der Akte, der mit einem von mehreren Objektrechten abrufbar ist. Der Abdeckungstest akzeptiert für Pfade unter `/applications` jetzt `object:application.*`, `object:interview.*`, `object:pool.*`, `object:approval.*`, `object:dsr.*` und `object_any:application.*`.
+- **Diagramme:** eigene SVG-Säulen und Balkentabellen (keine Diagrammbibliothek); Farbe aus dem Token `--chart-1` (hell `#0069b4`, dunkel `#5aa2e6`), jedes Diagramm mit Tabellenansicht.

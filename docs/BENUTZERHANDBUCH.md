@@ -2,12 +2,12 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.4.0 (Phasen 1 bis 4) |
+| Version | 0.5.0 (Phasen 1 bis 5) |
 | Stand | 10.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
-| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf. Löschfristen, Talentpool und Statistik folgen mit Phase 5. |
+| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht. |
 
-Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutz und Impressum, Feiertage, Fristen und Eskalation) beschreibt `ADMINISTRATION.md` (Administrationshandbuch). Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder neuen Version fortgeschrieben.
+Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutz und Impressum, Feiertage, Fristen und Eskalation, Aufbewahrungsfristen, Beteiligungsregeln) beschreibt `ADMINISTRATION.md` (Administrationshandbuch). Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder neuen Version fortgeschrieben.
 
 ## 1. Anmeldung und Startseite
 
@@ -32,7 +32,7 @@ Menüs der Kopfzeile schließen mit der Escape-Taste oder einem Klick daneben.
 **Seitennavigation**
 
 - Oben der **Anwendungsumschalter**: „recruiting“ ist der fachliche Bereich, „sys“ die Verwaltung. In „sys“ sehen alle die Gruppe **Info** mit Software-Info und Handbuch (siehe 1.3); Verwaltungsseiten nur mit dem jeweiligen Recht. Hat die Administration die Adressen von VAMIREO.doku, VAMIREO.erp oder VAMIREO.project hinterlegt, erscheinen diese Anwendungen ebenfalls.
-- Darunter die Menüpunkte. **Bewerbungen** und **Stellen** sind Gruppen, die sich per Klick auf- und zuklappen lassen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
+- Darunter die Menüpunkte. Je nach Recht erscheinen seit 0.5.0 zusätzlich **Bewerberpool** (in der Gruppe Bewerbungen), **Auswertungen** und **Löschübersicht**. **Bewerbungen** und **Stellen** sind Gruppen, die sich per Klick auf- und zuklappen lassen; die Gruppe der aktuellen Seite ist aufgeklappt. Der aktuelle Eintrag ist farbig hinterlegt und links markiert.
 - Auf schmalen Bildschirmen (Smartphone) ist die Navigation eingeklappt und öffnet sich über die Schaltfläche „Navigation“ links in der Kopfzeile.
 
 ### 1.2 Benutzereinstellungen
@@ -81,6 +81,8 @@ Im Kopf jeder Seite stehen Name, Anschrift und Kontakt der Gesellschaft (gepfleg
 4. **Bestätigung:** Nach dem Absenden zeigt das Portal die Bewerbungsnummer (z. B. `BW-2026-000123`). Eine Eingangsbestätigung kommt per E-Mail. Doppeltes Absenden (z. B. durch erneutes Klicken) erzeugt keine zweite Bewerbung.
 
 Auf eine Stelle, deren Frist abgelaufen ist oder die nicht mehr veröffentlicht ist, kann man sich nicht bewerben; das Portal zeigt dann einen Hinweis.
+
+**Einwilligung in den Bewerberpool (seit 0.5.0).** Bittet die Personalabteilung um die Aufnahme in den Bewerberpool (5.12), erhält die Bewerberin bzw. der Bewerber eine E-Mail mit persönlichem Link (`/karriere/einwilligung/…`, 30 Tage gültig). Die Seite zeigt den Einwilligungstext und die Gültigkeitsdauer. Die Einwilligung wird erst nach Ankreuzen von „Ich habe den Text gelesen und willige ein“ mit **Einwilligen** erteilt; **Nicht einwilligen** lehnt ab. Über denselben Link lässt sich eine erteilte Einwilligung jederzeit **widerrufen**. Andere Bewerberdaten zeigt die Seite nicht.
 
 ## 3. Stellen
 
@@ -268,8 +270,66 @@ Der Bereich **„E-Mails an die Bewerberin bzw. den Bewerber“** zeigt jede E-M
 
 Diese Aktionen setzen das Recht „E-Mails an Bewerbende senden“ voraus.
 
+### 5.11 Beteiligung und Freigaben
+
+Hat die Personalabteilung unter sys → Beteiligung und Freigaben Regeln angelegt (z. B. „Anhörung Betriebsrat“), entstehen beim Schritt **Entscheidungsfindung beginnen** Beteiligungsanfragen an die festgelegte Rolle. Der Bereich **„Beteiligung und Freigaben“** in der Akte zeigt jede Anfrage mit Status (offen, erteilt, verweigert, zurückgezogen), Entscheidung, Kommentar und Zeitpunkt.
+
+- **Entscheiden:** Personen der beteiligten Rolle sehen bei offenen Anfragen **Erteilen** und **Verweigern**; ein Kommentar ist möglich, bei Verweigerung Pflicht. Die Entscheidung ist danach nicht mehr änderbar.
+- **Zugriff der Beteiligten:** Wer die Rolle mit dem Geltungsbereich „Beteiligung“ hat, sieht die Bewerbung nur, solange eine Anfrage offen ist, soweit es ihre Rechte erlauben (Standardrolle Interessenvertretung: Akte und Unterlagen).
+- **Wirkung auf die Zusage:** Ist eine Regel als *erforderlich* markiert, lässt sich **Zusage versenden** erst ausführen, wenn diese Freigabe erteilt ist. Nicht erforderliche Beteiligungen sind Information; sie halten nichts auf.
+- Endet das Verfahren (Einstellung, Absage, Rückzug, Abschluss), werden offene Anfragen zurückgezogen.
+
+### 5.12 Bewerberpool
+
+Abgesagte, zurückgezogene und abgeschlossene Bewerbungen können mit **gesonderter, freiwilliger Einwilligung** in den Bewerberpool aufgenommen werden, um die Person bei künftigen Stellen anzusprechen. Ohne gültige Einwilligung wird die Bewerbung zum Löschdatum gelöscht.
+
+| Aktion | Wirkung |
+|---|---|
+| Einwilligung per Link anfordern | E-Mail mit persönlichem Link (30 Tage gültig, siehe 2). Status „Angefordert“. Erfordert die öffentliche Adresse unter sys → Einstellungen. |
+| Erteilte Einwilligung erfassen | Wenn die Einwilligung auf anderem Weg vorliegt (Brief, E-Mail, persönlich): Form, Datum und optional ein Nachweis (z. B. Aktenzeichen). |
+| In den Pool aufnehmen | Nur mit gültiger Einwilligung. Schlagworte (durch Komma getrennt, z. B. „Pflege, Nachtdienst“) und optional eine Bemerkung. |
+| Schlagworte bearbeiten, Stelle zuordnen | Pflege des Eintrags; „Stelle zuordnen“ vermerkt eine veröffentlichte Stelle, für die die Person in Frage kommt. Die Kontaktaufnahme erfolgt durch Sie, nicht automatisch. |
+| Aus dem Pool nehmen | Beendet den Eintrag; die Einwilligung bleibt bestehen. |
+| Widerruf bzw. Ablehnung erfassen | Wenn die Person auf anderem Weg widerruft oder ablehnt. Der Pool-Eintrag endet sofort. |
+
+Die Einwilligung gilt standardmäßig 12 Monate. Läuft sie ab oder wird sie widerrufen, endet der Pool-Eintrag, und die Bewerbung wird – sofern das Löschdatum erreicht ist – bei der nächsten täglichen Löschung entfernt.
+
+Die Seite **Bewerberpool** listet alle aktiven Einträge mit Suche nach Name, Nummer, Stelle, Schlagwort oder Bemerkung und Filter nach Schlagwort. Sie setzt das Recht „Bewerberpool einsehen“ voraus.
+
+### 5.13 Datenschutz in der Akte
+
+Der Bereich **„Datenschutz und Löschung“** zeigt das **Löschdatum**. Es wird beim Abschluss des Verfahrens aus der Aufbewahrungsregel berechnet (z. B. sechs Monate nach der Absage, bei Einstellung drei Monate nach dem Eintritt) und steht bis dahin als „wird beim Abschluss festgelegt“. Darunter steht, was eine Löschung gerade aufschiebt (Löschsperre, gültige Pool-Einwilligung).
+
+| Aktion | Recht | Wirkung |
+|---|---|---|
+| Löschsperre anlegen | Löschsperren verwalten | Grund und Prüfdatum sind Pflicht, z. B. bei einem laufenden Rechtsstreit. Solange die Sperre besteht, wird nicht gelöscht. Am Prüfdatum entsteht eine Aufgabe „Löschsperre überprüfen“. **Prüfdatum ändern** und **Sperre aufheben** (mit Grund) ebenda. |
+| Verarbeitung einschränken | Verarbeitung einschränken | Grund ist Pflicht. Danach sind Statuswechsel, Notizen, Bewertungen, Uploads und E-Mail-Versand gesperrt; die Akte zeigt einen Hinweis. Berichtigungen der Stammdaten bleiben möglich. **Einschränkung aufheben** gibt die Bearbeitung wieder frei. |
+| Datenauskunft herunterladen | Betroffenenrechte bearbeiten | ZIP-Datei mit allen gespeicherten Angaben als `data.json` und den geprüften Unterlagen. Interne Notizen sind enthalten – vor der Herausgabe prüfen, ob Angaben Dritter zu schwärzen sind. Der Abruf wird protokolliert. |
+| Vorzeitig löschen | Bewerbungen löschen | Für ein Löschverlangen der betroffenen Person. Grund ist Pflicht; zur Bestätigung ist die Bewerbungsnummer einzutippen. Gelöscht werden Akte, Unterlagen, Notizen, Nachrichten und Termine **endgültig**. Zurück bleibt ein Löschnachweis mit Bewerbungsnummer, Zeitpunkt, Art und Regel, ohne Personendaten. Bei aktiver Löschsperre oder ausstehendem Versand ist das nicht möglich; die Sperre muss zuerst aufgehoben werden. |
+
+Berichtigungen (Auskunftsrecht auf Korrektur) nehmen Sie wie gewohnt über **Stammdaten bearbeiten** vor.
+
+### 5.14 Auswertungen
+
+Die Seite **Auswertungen** (Recht „Statistiken einsehen“) zeigt Kennzahlen, durchschnittliche Bearbeitungsdauern und die Verteilung nach Monat, Einrichtung, Fachbereich, Stelle, Herkunft und Status. Filter: Zeitraum (Eingangsdatum), Organisationseinheit und Stelle.
+
+- Es zählen nur Bewerbungen in Ihrem Geltungsbereich. Gelöschte Bewerbungen fließen über anonymisierte Kennzahlen weiter ein, sofern Sie global oder für die Einheit berechtigt sind.
+- **Schutz kleiner Gruppen:** Werte unter der Mindestgruppengröße (Standard 5) erscheinen als „< 5“, Durchschnitte erst ab 5 Fällen. So lassen sich keine Rückschlüsse auf einzelne Personen ziehen.
+- Jedes Diagramm hat eine Tabelle mit denselben Werten.
+- **Export:** „Export CSV“ bzw. „Export Excel“ (Recht „Statistiken exportieren“) mit denselben Filtern. Der Export enthält nur die Kennzahlen, keine Personendaten, und wird protokolliert.
+
+### 5.15 Löschübersicht
+
+Die **Löschübersicht** (Recht „Löschfristen einsehen“) zeigt die in einem wählbaren Zeitraum (30 Tage bis 1 Jahr) anstehenden Löschungen mit Löschdatum, Regel und gegebenenfalls dem Grund des Aufschubs. **Öffnen** zeigt den Bereich „Datenschutz und Löschung“ der Bewerbung, auch für Personen ohne Zugriff auf die Akte (z. B. Datenschutzbeauftragte).
+
+Darunter stehen die **Löschnachweise** (nur bei globaler Berechtigung): Bewerbungsnummer, Zeitpunkt, Art (Fristablauf oder vorzeitig) und Regel.
+
+Die automatische Löschung läuft täglich um 02:17 Uhr. Sie löscht jede abgeschlossene Bewerbung, deren Löschdatum erreicht ist und für die weder eine Löschsperre noch eine gültige Pool-Einwilligung besteht.
+
 ## 6. Hinweise zum Datenschutz
 
 - Bewerbungsunterlagen nicht lokal speichern oder per E-Mail weiterleiten. Die Anwendung versendet nie Anhänge; interne Benachrichtigungen enthalten nur einen Link, der eine Anmeldung erfordert.
 - Sie sehen nur Bewerbungen in Ihrem Geltungsbereich. Eine fremde Bewerbung ist auch über ihre Adresse nicht abrufbar.
 - Die Anwendung trifft keine automatischen Entscheidungen über Bewerbende.
+- Abgeschlossene Bewerbungen werden nach Ablauf der Aufbewahrungsfrist automatisch gelöscht (5.13, 5.15). Wer Unterlagen länger braucht, etwa wegen eines Rechtsstreits, legt rechtzeitig eine Löschsperre an.
+- Auswertungen zeigen nur zusammengefasste Zahlen und schützen kleine Gruppen (5.14).

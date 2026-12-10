@@ -5,6 +5,31 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.0] – 2026-12-10
+
+Phase 5: Weitere Funktionen. **Nicht produktionsbereit.** E-Mail-Nachweise als Simulation (SMTP-Testserver, Mailpit); siehe `docs/TESTREPORT.md`.
+
+### Hinzugefügt
+
+- **Löschkonzept:** Löschdatum je Bewerbung, berechnet beim Abschluss nach der Aufbewahrungsregel (Absage 6 Monate – vom Auftraggeber bestätigt –, Rückzug und Abschluss 6 Monate, Einstellung 3 Monate nach Eintritt). Tägliche Löschroutine um 02:17 Uhr löscht Akte, Unterlagen, Notizen, Nachrichten und Termine vollständig; es bleiben ein Löschnachweis ohne Personendaten und anonymisierte Kennzahlen.
+- **Löschsperren** mit Grund und Prüfdatum (Aufgabe bei Fälligkeit), **Einschränkung der Verarbeitung**, **Datenauskunft** als ZIP und **vorzeitige Löschung** mit Bestätigung durch die Bewerbungsnummer – im neuen Bereich „Datenschutz und Löschung“ der Akte.
+- **Löschübersicht:** anstehende Löschungen und Löschnachweise; der Datenschutzbereich lässt sich dort auch ohne Akteneinsicht öffnen.
+- **Bewerberpool:** Einwilligung per persönlichem Link (Portalseite mit Einwilligen, Ablehnen und Widerruf) oder Erfassung einer anderweitig erteilten Einwilligung; Aufnahme mit Schlagworten, Zuordnung zu Stellen, Suche; Ende bei Widerruf oder Ablauf (12 Monate). Neue E-Mail-Vorlage „Bitte um Einwilligung in den Bewerberpool“.
+- **Beteiligung und Freigaben:** Regeln je Rolle und Organisationseinheit (sys → Datenschutz → Beteiligung und Freigaben); Anfragen beim Beginn der Entscheidungsfindung; erforderliche Freigaben vor der Zusage; Geltungsbereich „Beteiligung“ für Rollenzuweisungen freigeschaltet (Zugriff nur bei offener Anfrage).
+- **Auswertungen:** Kennzahlen, Bearbeitungsdauern, Eingang je Monat und Verteilungen nach Einrichtung, Fachbereich, Stelle, Herkunft und Status; Filter; jede Grafik mit Tabelle; Export als CSV und Excel; Schutz kleiner Gruppen (Werte unter 5 werden nicht ausgewiesen).
+- **sys → Aufbewahrung und Löschung:** Fristen je Abschlussart pflegen.
+- **Audit-Protokoll:** Filter nach Zeitraum und CSV-Export (eigenes Recht); Befehl `purge-audit-log` für die Aufbewahrung (Standard 24 Monate).
+- Einstellungen „Mindestgruppengröße in Auswertungen“ und „Aufbewahrung des Audit-Protokolls“.
+- Löschjournal im eigenen Volume `deletion_journal`; Befehle `reapply-deletions` und `run-retention`.
+- `docs/DATENSCHUTZ.md` (Entwurf zur Prüfung durch die Datenschutzbeauftragte).
+- Migration `20261212_0007`.
+
+### Geändert
+
+- Beim Update erhalten bereits beendete Verfahren ein Löschdatum. Liegt es in der Vergangenheit, löscht die nächste tägliche Routine diese Bewerbungen – bei Bedarf vorher eine Löschsperre anlegen.
+- Bei eingeschränkter Verarbeitung sind Statuswechsel, Notizen, Bewertungen, Uploads und Versand gesperrt.
+- Endet ein Verfahren, werden offene Beteiligungsanfragen zurückgezogen.
+
 ## [0.4.0] – 2026-12-10
 
 Phase 4: Kommunikation. **Nicht produktionsbereit.** E-Mail-Nachweise als Simulation (SMTP-Testserver, Mailpit); die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (siehe `docs/TESTREPORT.md`).
