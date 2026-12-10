@@ -1073,3 +1073,300 @@ a.stat:hover {
 input.num {
   width: 5.5em;
 }
+
+/* Formatierter Text (bereinigtes HTML vom Server) */
+.richtext > :first-child {
+  margin-top: 0;
+}
+.richtext > :last-child {
+  margin-bottom: 0;
+}
+.richtext p,
+.richtext ul,
+.richtext ol,
+.richtext blockquote {
+  margin: 0 0 0.75em;
+}
+.richtext h3 {
+  font-size: 1.1rem;
+  margin: 1em 0 0.4em;
+}
+.richtext h4 {
+  font-size: 1rem;
+  margin: 0.9em 0 0.3em;
+}
+.richtext ul,
+.richtext ol {
+  padding-left: 1.4em;
+}
+.richtext blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: var(--space-3);
+  color: var(--text-muted);
+}
+.richtext a {
+  color: var(--focus);
+}
+
+/* WYSIWYG-Editor */
+.rte-label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.rte-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.rte-box[data-invalid] {
+  border-color: var(--err-fg);
+}
+.rte-box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+.rte-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 4px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.rte-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  min-width: 32px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.rte-btn:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.rte-btn[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--focus);
+  font-weight: 700;
+}
+.rte-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.rte-sep {
+  width: 1px;
+  margin: 3px 4px;
+  background: var(--border);
+}
+.rte-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.rte-link label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.rte-link input {
+  flex: 1 1 240px;
+  width: auto;
+}
+/* Basisregeln von ProseMirror (sonst per <style> eingefügt, was die CSP nicht erlaubt) */
+.rte-content {
+  position: relative;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-variant-ligatures: none;
+  padding: 8px 12px;
+  min-height: 10em;
+  outline: none;
+}
+.rte-content.rows-3 {
+  min-height: 5em;
+}
+.rte-content.rows-4,
+.rte-content.rows-5 {
+  min-height: 7em;
+}
+.rte-content.rows-12,
+.rte-content.rows-14,
+.rte-content.rows-16,
+.rte-content.rows-20 {
+  min-height: 18em;
+}
+.rte-content p,
+.rte-content ul,
+.rte-content ol,
+.rte-content blockquote {
+  margin: 0 0 0.6em;
+}
+.rte-content ul,
+.rte-content ol {
+  padding-left: 1.4em;
+}
+.rte-content h3 {
+  font-size: 1.1rem;
+  margin: 0.8em 0 0.3em;
+}
+.rte-content h4 {
+  font-size: 1rem;
+  margin: 0.7em 0 0.3em;
+}
+.rte-content blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: var(--space-3);
+  color: var(--text-muted);
+}
+.rte-content a {
+  color: var(--focus);
+}
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+.ProseMirror-separator {
+  display: inline !important;
+  border: none !important;
+  margin: 0 !important;
+}
+.ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+}
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+
+/* Software-Info und Handbuch */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.tabs a {
+  padding: 8px 14px;
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.tabs a.active {
+  border-bottom-color: var(--brand);
+  font-weight: 600;
+}
+.tabs a:hover {
+  background: var(--surface-2);
+}
+.markdown h2 {
+  font-size: 1.25rem;
+  margin: 1.6em 0 0.5em;
+  scroll-margin-top: 80px;
+}
+.markdown h3 {
+  font-size: 1.05rem;
+  margin: 1.3em 0 0.4em;
+  scroll-margin-top: 80px;
+}
+.markdown h4 {
+  font-size: 0.98rem;
+  margin: 1.1em 0 0.3em;
+}
+.markdown > div > :first-child,
+.markdown > :first-child {
+  margin-top: 0;
+}
+.markdown ul,
+.markdown ol {
+  padding-left: 1.4em;
+}
+.markdown li {
+  margin: 0.2em 0;
+}
+.markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.markdown pre {
+  background: var(--surface-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+.markdown pre code {
+  background: none;
+  padding: 0;
+}
+.markdown .table-wrap {
+  margin: 0.8em 0;
+}
+.markdown th {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.markdown-inline .markdown p {
+  margin: 0;
+}
+.release {
+  margin-bottom: var(--space-3);
+}
+.release summary {
+  cursor: pointer;
+  font-size: 1.05rem;
+}
+.release-version {
+  font-weight: 700;
+}
+.release[open] summary {
+  margin-bottom: var(--space-3);
+}
+.handbook {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.handbook-toc {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+.handbook-toc h2 {
+  font-size: 1rem;
+  margin-top: 0;
+}
+.handbook-toc ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.handbook-toc li {
+  margin: 4px 0;
+}
+.handbook-toc li.sub {
+  padding-left: var(--space-3);
+}
+@media (max-width: 860px) {
+  .handbook {
+    grid-template-columns: 1fr;
+  }
+  .handbook-toc {
+    position: static;
+    max-height: none;
+  }
+}

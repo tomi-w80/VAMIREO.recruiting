@@ -1,8 +1,9 @@
+import re
 import uuid
 from datetime import date, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models.org import MEMBER_FUNCTIONS, ORG_UNIT_TYPES
 from app.schemas.common import ORM
@@ -139,6 +140,12 @@ class OrgUnitOut(ORM):
     code: str | None
     parent_id: uuid.UUID | None
     escalation_target_user_id: uuid.UUID | None
+    street: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    phone: str | None = None
+    email: str | None = None
+    website: str | None = None
     active: bool
     version: int
     members: list["OrgMemberOut"] = []
@@ -153,7 +160,38 @@ class OrgMemberOut(BaseModel):
     note: str | None
 
 
-class OrgUnitCreate(BaseModel):
+class OrgContact(BaseModel):
+    """Anschrift und Kontakt; leere Angaben werden als „nicht gesetzt“ gespeichert."""
+
+    street: str | None = Field(default=None, max_length=300)
+    postal_code: str | None = Field(default=None, max_length=20)
+    city: str | None = Field(default=None, max_length=200)
+    phone: str | None = Field(default=None, max_length=50)
+    email: EmailStr | None = None
+    website: str | None = Field(default=None, max_length=200)
+
+    @field_validator("street", "postal_code", "city", "phone", "website", mode="before")
+    @classmethod
+    def _blank(cls, v: object) -> object:
+        return (v.strip() or None) if isinstance(v, str) else v
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _blank_email(cls, v: object) -> object:
+        return (v.strip() or None) if isinstance(v, str) else v
+
+    @field_validator("website")
+    @classmethod
+    def _website(cls, v: str | None) -> str | None:
+        if v and not re.fullmatch(r"https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?(/[^\s<>\"]*)?", v):
+            raise ValueError("Adresse im Format https://www.beispiel.de angeben")
+        return v
+
+
+CONTACT_FIELDS = ("street", "postal_code", "city", "phone", "email", "website")
+
+
+class OrgUnitCreate(OrgContact):
     type: OrgUnitType
     name: str = Field(min_length=1, max_length=200)
     code: str | None = Field(default=None, max_length=50)
@@ -161,7 +199,7 @@ class OrgUnitCreate(BaseModel):
     escalation_target_user_id: uuid.UUID | None = None
 
 
-class OrgUnitUpdate(BaseModel):
+class OrgUnitUpdate(OrgContact):
     version: int
     type: OrgUnitType | None = None
     name: str | None = Field(default=None, min_length=1, max_length=200)
@@ -256,9 +294,17 @@ class AuditPage(BaseModel):
     total: int
 
 
+class ReleaseNotificationOut(BaseModel):
+    version: str
+    notified_at: str
+    recipients: int
+
+
 class SystemSettingsOut(SystemSettings):
     version: int
     logo_custom: bool
+    # Zuletzt per E-Mail gemeldete Version (nur lesend)
+    release_notification: ReleaseNotificationOut | None = None
 
 
 class SystemSettingsIn(BaseModel):

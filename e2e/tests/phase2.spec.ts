@@ -121,6 +121,25 @@ test("Einrichtung durch die Administration: Organisation, Personalabteilung, E-M
   });
   expect(saved.status).toBe(200);
 
+  // Personalabteilung (lokales Konto, fiktiv) mit globalem Geltungsbereich – vor der
+  // E-Mail-Einrichtung, damit sie die Update-Mitteilung erhält (Test in release-0.3.1.spec.ts)
+  const user = await call<{ id: string }>(page, "POST", "/admin/users", {
+    username: HR_USER,
+    first_name: "Paula",
+    last_name: "Personaltest",
+    email: "paula.personaltest@example.org",
+    password: HR_PW,
+  });
+  expect(user.status).toBe(201);
+  const roles = await call<{ id: string; key: string }[]>(page, "GET", "/admin/roles");
+  const hr = roles.data.find((r) => r.key === "personalabteilung")!;
+  const grant = await call(page, "POST", `/admin/users/${user.data.id}/roles`, {
+    role_id: hr.id,
+    scope_type: "global",
+    reason: "E2E-Test: Personalabteilung für den Bewerbungseingang",
+  });
+  expect(grant.status).toBe(201);
+
   // Mailpit ist ein simulierter Mailserver im internen Testnetz (keine Zustellung).
   const smtp = await call<{ version: number }>(page, "GET", "/admin/smtp");
   const smtpSaved = await call(page, "PUT", "/admin/smtp", {
@@ -172,24 +191,6 @@ test("Einrichtung durch die Administration: Organisation, Personalabteilung, E-M
     timeout_seconds: 5,
   });
   expect(ldapSaved.status, JSON.stringify(ldapSaved.data)).toBe(200);
-
-  // Personalabteilung (lokales Konto, fiktiv) mit globalem Geltungsbereich
-  const user = await call<{ id: string }>(page, "POST", "/admin/users", {
-    username: HR_USER,
-    first_name: "Paula",
-    last_name: "Personaltest",
-    email: "paula.personaltest@example.org",
-    password: HR_PW,
-  });
-  expect(user.status).toBe(201);
-  const roles = await call<{ id: string; key: string }[]>(page, "GET", "/admin/roles");
-  const hr = roles.data.find((r) => r.key === "personalabteilung")!;
-  const grant = await call(page, "POST", `/admin/users/${user.data.id}/roles`, {
-    role_id: hr.id,
-    scope_type: "global",
-    reason: "E2E-Test: Personalabteilung für den Bewerbungseingang",
-  });
-  expect(grant.status).toBe(201);
 });
 
 test("LDAP-Anmeldung im Browser: Zugang über die Gruppe, aber ohne Rechte (AT-18, Simulation)", async ({ page }) => {
@@ -221,9 +222,17 @@ test("Personalabteilung legt eine Stelle an und veröffentlicht sie mit QR-Code 
   await page.getByLabel("Zuständige Organisationseinheit *").selectOption({ label: "Musterträger gGmbH (fiktiv)" });
   await page.getByLabel("Arbeitsort *").fill("Musterstadt");
   await page.getByLabel("Beschäftigungsumfang *").fill("Teilzeit, 30 Stunden");
-  await page.getByLabel("Aufgaben und Beschreibung *").fill(
-    "Begleitung und Förderung von Menschen mit Beeinträchtigung im Alltag.\nDokumentation und Teamarbeit.",
-  );
+  // WYSIWYG-Editor (0.3.1): Absatz und Aufzählung über die Werkzeugleiste
+  const description = page.getByRole("textbox", { name: "Aufgaben und Beschreibung" });
+  await description.click();
+  await page.keyboard.type("Begleitung und Förderung von Menschen mit Beeinträchtigung im Alltag.");
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("toolbar", { name: "Formatierung: Aufgaben und Beschreibung" })
+    .getByRole("button", { name: "Aufzählung" })
+    .click();
+  await page.keyboard.type("Dokumentation und Teamarbeit");
+  await axe(page, "Stellenformular mit Editor");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name: JOB_TITLE })).toBeVisible();
   await expect(page.getByText("Entwurf").first()).toBeVisible();
@@ -253,6 +262,7 @@ test("Online-Bewerbung mobil mit Upload, Fehlerübersicht, Eingangsnummer und Be
   await axe(page, "Stellenliste");
   await page.getByRole("link", { name: JOB_TITLE }).click();
   await expect(page.getByRole("heading", { name: JOB_TITLE })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Dokumentation und Teamarbeit" })).toBeVisible();
   await axe(page, "Stellenseite");
   await page.getByRole("link", { name: /bewerben/i }).click();
 

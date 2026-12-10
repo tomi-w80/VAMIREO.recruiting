@@ -2,11 +2,14 @@
 # Frontend-Build und Auslieferung über den projekteigenen Nginx (Dienst "proxy").
 # Optional hinter TLS-prüfendem Proxy: --secret id=extra_ca,src=/pfad/zur/ca.pem
 FROM node:22-alpine AS build
-WORKDIR /src
+WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN --mount=type=secret,id=extra_ca,required=false \
     if [ -s /run/secrets/extra_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/extra_ca; fi; \
     npm ci --no-audit --no-fund
+# Software-Info und Handbuch werden beim Build aus diesen Dateien erzeugt (sys → Info)
+COPY CHANGELOG.md VERSION /src/
+COPY docs/BENUTZERHANDBUCH.md docs/ADMINISTRATION.md docs/ENTWICKLUNGSPLAN.md /src/docs/
 COPY frontend/ ./
 RUN npm run build
 
@@ -17,7 +20,7 @@ RUN rm -f /etc/nginx/conf.d/default.conf
 COPY deploy/nginx/recruiting.conf.template /etc/nginx/templates/recruiting.conf.template
 RUN mkdir -p /etc/nginx/snippets
 COPY deploy/nginx/proxy_params.inc /etc/nginx/snippets/proxy_params.inc
-COPY --from=build /src/dist /usr/share/nginx/html/app
+COPY --from=build /src/frontend/dist /usr/share/nginx/html/app
 ENV RECRUITING_TRUSTED_PROXIES=127.0.0.1/32 \
     RECRUITING_BACKEND=backend:8000 \
     NGINX_ENVSUBST_FILTER=^RECRUITING_

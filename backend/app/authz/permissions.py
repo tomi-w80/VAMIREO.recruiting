@@ -51,7 +51,7 @@ CATALOG: tuple[PermissionDef, ...] = (
     _p("config.form.manage", "Konfiguration", "Formularfelder des Bewerbungsformulars", _SYS),
     _p("config.escalation.manage", "Konfiguration", "Bearbeitungsfristen und Eskalationsregeln", _SYS),
     _p("config.retention.manage", "Konfiguration", "Aufbewahrungs- und Löschregeln", _SYS),
-    _p("config.privacy_notices.manage", "Konfiguration", "Datenschutzhinweise und Einwilligungstexte", _SYS),
+    _p("config.privacy_notices.manage", "Konfiguration", "Datenschutzhinweise, Einwilligungstexte und Impressum", _SYS),
     _p("config.approvals.manage", "Konfiguration", "Beteiligungs- und Freigaberegeln", _SYS),
     _p("job.read", "Stellen", "Stellen intern einsehen"),
     _p("job.manage", "Stellen", "Stellen anlegen, bearbeiten, duplizieren"),

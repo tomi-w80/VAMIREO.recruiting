@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { Job, Option } from "../../api/types";
 import { CONTRACT_TYPES, unitLabel } from "../../components/format";
+import { RichTextField } from "../../components/RichTextField";
 import { ErrorAlert, Field, Loading, fieldError } from "../../components/ui";
 
 type Form = {
@@ -236,31 +237,25 @@ function JobForm({ job, initial }: { job?: Job; initial: Form }) {
         </fieldset>
         <fieldset>
           <legend>Text der Ausschreibung</legend>
-          <p className="hint muted">Reiner Text; Leerzeilen trennen Absätze.</p>
-          <div className="field">
-            <label htmlFor="j-desc">Aufgaben und Beschreibung *</label>
-            <textarea
-              id="j-desc"
-              className="prose"
-              rows={10}
-              value={f.description}
-              onChange={set("description")}
-              required
-              maxLength={20000}
-            />
-            {err("description") && <span className="error">{err("description")}</span>}
-          </div>
-          <div className="field">
-            <label htmlFor="j-req">Anforderungen</label>
-            <textarea
-              id="j-req"
-              className="prose"
-              rows={6}
-              value={f.requirements}
-              onChange={set("requirements")}
-              maxLength={20000}
-            />
-          </div>
+          <p className="hint muted">
+            Formatierung über die Werkzeugleiste: Überschriften, Aufzählungen, fett, kursiv und Links. Bilder,
+            Tabellen und Farben sind bewusst nicht möglich.
+          </p>
+          <RichTextField
+            label="Aufgaben und Beschreibung"
+            required
+            rows={10}
+            value={f.description}
+            onChange={(v) => setF((prev) => ({ ...prev, description: v }))}
+            error={err("description")}
+          />
+          <RichTextField
+            label="Anforderungen"
+            rows={6}
+            value={f.requirements}
+            onChange={(v) => setF((prev) => ({ ...prev, requirements: v }))}
+            error={err("requirements")}
+          />
         </fieldset>
         <fieldset>
           <legend>Ansprechpartner</legend>

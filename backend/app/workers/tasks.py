@@ -101,6 +101,15 @@ def job_postings_schedule() -> dict[str, int]:
         return run_schedule(db)
 
 
+@celery_app.task(name="recruiting.release_notify")
+def release_notify() -> dict[str, object]:
+    """Update-Mitteilung an alle Mitarbeitenden, einmal je Version (idempotent)."""
+    from app.services import release_notes
+
+    with get_sessionmaker()() as db:
+        return release_notes.notify(db)
+
+
 @celery_app.task(name="recruiting.workflow_hourly")
 def workflow_hourly() -> dict[str, int]:
     """Wiedervorlagen (WF-05) und Eskalationen (DB-02) – idempotent, stündlich."""

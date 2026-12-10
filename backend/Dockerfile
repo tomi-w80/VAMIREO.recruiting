@@ -23,6 +23,8 @@ COPY --from=build /wheels /wheels
 RUN pip install --no-index --find-links=/wheels vamireo-recruiting && rm -rf /wheels
 WORKDIR /app
 COPY VERSION /app/VERSION
+# Quelle der Update-Mitteilungen per E-Mail (app/services/release_notes.py)
+COPY CHANGELOG.md /app/CHANGELOG.md
 COPY assets/branding /app/assets/branding
 COPY backend/alembic.ini /app/alembic.ini
 COPY backend/migrations /app/migrations

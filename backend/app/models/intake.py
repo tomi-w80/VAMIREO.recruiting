@@ -11,7 +11,9 @@ from app.db.base import Base
 from app.models._types import check_in, created_at, uuid_pk
 
 FORM_FIELD_TYPES = ("text", "textarea", "date", "number", "select", "checkbox")
-PRIVACY_SCOPES = ("portal", "manual", "pool_consent")
+PRIVACY_SCOPES = ("portal", "manual", "pool_consent", "imprint")
+# Textformat: "text" (Fassungen vor 0.3.1, reiner Text) oder "html" (bereinigtes HTML aus dem Editor)
+TEXT_FORMATS = ("text", "html")
 
 
 class FormField(Base):
@@ -39,11 +41,12 @@ class FormField(Base):
 
 
 class PrivacyNotice(Base):
-    """Versionierte Datenschutzhinweise (DS-02.3). Nach der Veröffentlichung unveränderlich."""
+    """Versionierte Datenschutzhinweise (DS-02.3) und Impressum. Nach der Veröffentlichung unveränderlich."""
 
     __tablename__ = "privacy_notices"
     __table_args__ = (
         CheckConstraint(check_in("scope", PRIVACY_SCOPES), name="scope"),
+        CheckConstraint(check_in("text_format", TEXT_FORMATS), name="text_format"),
         UniqueConstraint("scope", "version", name="uq_privacy_notices_scope_version"),
     )
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -51,6 +54,8 @@ class PrivacyNotice(Base):
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
+    # Veröffentlichte Fassungen bleiben unverändert; ältere reine Textfassungen behalten "text".
+    text_format: Mapped[str] = mapped_column(String(10), nullable=False, default="html")
     is_draft_text: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     published_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))

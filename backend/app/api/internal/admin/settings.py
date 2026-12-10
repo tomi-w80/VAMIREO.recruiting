@@ -14,8 +14,9 @@ from app.db.session import get_db
 from app.models import BrandingAsset, OrgUnit
 from app.schemas.admin import SystemSettingsIn, SystemSettingsOut
 from app.schemas.common import Message
-from app.services import audit
+from app.services import audit, release_notes
 from app.services.settings import SystemSettings, get_system_settings, get_system_settings_version, save_system_settings
+from app.workers.trigger import RELEASE, trigger
 
 router = APIRouter(prefix="/admin/settings", tags=["Administration: Einstellungen"])
 _settings = require_system("system.settings.manage")
@@ -27,7 +28,10 @@ _MAX_LOGO = 1_000_000
 def _out(db: Session) -> SystemSettingsOut:
     s = get_system_settings(db)
     return SystemSettingsOut(
-        version=get_system_settings_version(db), logo_custom=db.get(BrandingAsset, "logo") is not None, **s.model_dump()
+        version=get_system_settings_version(db),
+        logo_custom=db.get(BrandingAsset, "logo") is not None,
+        release_notification=release_notes.status(db),
+        **s.model_dump(),
     )
 
 
@@ -53,6 +57,10 @@ def write(
         raise bad_request("Bitte prüfen Sie die markierten Eingaben.", fields) from exc
     if new.initiative_org_unit_id and db.get(OrgUnit, new.initiative_org_unit_id) is None:
         raise bad_request("Die Organisationseinheit existiert nicht.", {"initiative_org_unit_id": "Unbekannt"})
+    if new.portal_company_id:
+        company = db.get(OrgUnit, new.portal_company_id)
+        if company is None or company.type != "gesellschaft":
+            raise bad_request("Bitte eine Gesellschaft auswählen.", {"portal_company_id": "Keine Gesellschaft"})
     save_system_settings(db, new, actor.user.id)
     audit.record(
         db,
@@ -63,6 +71,8 @@ def write(
         details={k: {"old": old[k], "new": v} for k, v in new.model_dump(mode="json").items() if old.get(k) != v},
     )
     db.commit()
+    if new.release_mail_enabled and not old.get("release_mail_enabled", True):
+        trigger(RELEASE)
     return _out(db)
 
 

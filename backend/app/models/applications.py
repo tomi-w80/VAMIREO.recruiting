@@ -102,6 +102,7 @@ class Application(Base):
     country: Mapped[str | None] = mapped_column(String(100))
     earliest_start_date: Mapped[date | None] = mapped_column(Date)
     desired_weekly_hours: Mapped[Decimal | None] = mapped_column(Numeric(4, 1))
+    # Bereinigtes HTML (seit 0.3.1): Portal-Eingaben als reiner Text, umgewandelt; manuelle Erfassung per Editor
     motivation_text: Mapped[str | None] = mapped_column(Text)
     custom_fields: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     privacy_notice_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("privacy_notices.id", ondelete="RESTRICT"))

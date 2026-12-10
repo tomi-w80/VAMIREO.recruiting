@@ -79,7 +79,7 @@ export const SYS_NAV: NavGroup[] = [
     icon: "intake",
     items: [
       { to: "/admin/formularfelder", label: "Formularfelder", perm: "config.form.manage" },
-      { to: "/admin/datenschutz", label: "Datenschutzhinweise", perm: "config.privacy_notices.manage" },
+      { to: "/admin/datenschutz", label: "Datenschutz und Impressum", perm: "config.privacy_notices.manage" },
       { to: "/admin/vorlagen", label: "E-Mail-Vorlagen", perm: "config.templates.manage" },
       { to: "/admin/fristen", label: "Fristen und Eskalation", perm: "config.escalation.manage" },
     ],
@@ -98,8 +98,20 @@ export const SYS_NAV: NavGroup[] = [
   },
 ];
 
-/** Alle Einträge des Systembereichs als flache Liste (z. B. für die Startseite). */
-export const ADMIN_NAV: NavItem[] = SYS_NAV.flatMap((g) => g.items);
+/** Info-Gruppe im Systembereich: für alle angemeldeten Personen sichtbar (keine Rechte nötig). */
+export const INFO_NAV: NavGroup = {
+  id: "info",
+  label: "Info",
+  icon: "info",
+  items: [
+    { to: "/admin/software-info", label: "Software-Info" },
+    { to: "/admin/handbuch", label: "Handbuch", match: (p) => p.startsWith("/admin/handbuch/") },
+  ],
+};
+SYS_NAV.push(INFO_NAV);
+
+/** Verwaltungseinträge des Systembereichs als flache Liste (Startseite; ohne die Info-Gruppe). */
+export const ADMIN_NAV: NavItem[] = SYS_NAV.filter((g) => g !== INFO_NAV).flatMap((g) => g.items);
 
 export function visibleEntries(entries: NavEntry[], can: (perm: string) => boolean): NavEntry[] {
   return entries

@@ -14,6 +14,7 @@ from app.core.errors import conflict
 from app.db.session import get_db
 from app.services import audit, smtp
 from app.services.ldap_config import validate_ca_pem
+from app.workers.trigger import RELEASE, trigger
 
 router = APIRouter(prefix="/admin/smtp", tags=["Administration: E-Mail"])
 _smtp = require_system("system.smtp.manage")
@@ -124,6 +125,8 @@ def write(body: SmtpIn, actor: Principal = Depends(_smtp), db: Session = Depends
         db, "config.smtp.updated", actor.actor, object_type="config", object_id="smtp", details={"fields": changed}
     )
     db.commit()
+    if cfg.enabled:
+        trigger(RELEASE)  # ausstehende Update-Mitteilung, sobald versendet werden kann
     return _out(cfg)
 
 

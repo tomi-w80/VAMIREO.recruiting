@@ -19,7 +19,7 @@ from app.core.time import utcnow
 from app.db.session import get_db
 from app.models import Application, JobPosting, OrgUnit, User
 from app.models.jobs import CONTRACT_TYPES
-from app.services import audit
+from app.services import audit, richtext
 from app.services import jobs as svc
 from app.services.settings import get_system_settings
 
@@ -53,8 +53,9 @@ class JobIn(BaseModel):
     department_id: uuid.UUID | None = None
     responsible_department_id: uuid.UUID
     work_location: str = Field(min_length=2, max_length=300)
-    description: str = Field(min_length=10, max_length=20000)
-    requirements: str = Field(default="", max_length=20000)
+    # Bereinigtes HTML aus dem Editor (app/services/richtext.py)
+    description: str = Field(min_length=1, max_length=50000)
+    requirements: str = Field(default="", max_length=50000)
     employment_scope: str = Field(min_length=2, max_length=200)
     contract_type: Literal[CONTRACT_TYPES]  # type: ignore[valid-type]
     start_date: date | None = None
@@ -65,10 +66,24 @@ class JobIn(BaseModel):
     unpublish_at: datetime | None = None
     cv_required: bool = True
 
-    @field_validator("title", "work_location", "employment_scope", "description")
+    @field_validator("title", "work_location", "employment_scope")
     @classmethod
     def _strip(cls, v: str) -> str:
         return v.strip()
+
+    @field_validator("description")
+    @classmethod
+    def _description(cls, v: str) -> str:
+        cleaned = richtext.sanitize(v)
+        if len(richtext.text_content(cleaned)) < 10:
+            raise ValueError("Bitte mindestens 10 Zeichen Text eingeben")
+        return cleaned
+
+    @field_validator("requirements")
+    @classmethod
+    def _requirements(cls, v: str) -> str:
+        cleaned = richtext.sanitize(v)
+        return cleaned if richtext.text_content(cleaned) else ""
 
 
 class JobUpdate(JobIn):

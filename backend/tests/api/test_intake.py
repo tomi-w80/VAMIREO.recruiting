@@ -87,7 +87,7 @@ def test_full_online_intake(db, hr, org, client):  # noqa: F811
     set_settings(db, app_base_url="https://recruiting.example.invalid")
     job = create_published(hr, org["care"].id, company_id=str(org["company"].id))
     cfg = form(client, job["public_slug"])
-    assert cfg["privacy"]["is_draft_text"] is True and "ENTWURF" in cfg["privacy"]["text"]
+    assert cfg["privacy"]["is_draft_text"] is True and "ENTWURF" in cfg["privacy"]["html"]
     r = submit(client, job["public_slug"], cfg=cfg)
     assert r.status_code == 201, r.text
     number = r.json()["number"]

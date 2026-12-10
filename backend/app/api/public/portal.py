@@ -7,7 +7,7 @@ keine Bewerberdaten heraus. Begrenzung der Anfragen erfolgt im Reverse Proxy (OE
 import uuid
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -18,9 +18,10 @@ from app.authn.deps import client_ip
 from app.core.errors import bad_request, not_found
 from app.core.time import utcnow
 from app.db.session import get_db
-from app.models import ApplicationDocument, FormField, JobPosting, OrgUnit
+from app.models import ApplicationDocument, FormField, JobPosting, OrgUnit, PrivacyNotice
 from app.models.applications import DOCUMENT_CATEGORIES
-from app.services import documents, form_config, intake, jobs, privacy
+from app.services import documents, form_config, intake, jobs, privacy, richtext
+from app.services import org as org_svc
 from app.services.settings import get_system_settings
 from app.workers.trigger import MAIL, SCAN, trigger
 
@@ -118,8 +119,19 @@ class PrivacyOut(BaseModel):
     id: uuid.UUID
     version: int
     title: str
-    text: str
+    # Bereinigtes HTML (ältere Fassungen aus reinem Text umgewandelt)
+    html: str
     is_draft_text: bool
+
+
+def _privacy_out(notice: PrivacyNotice) -> PrivacyOut:
+    return PrivacyOut(
+        id=notice.id,
+        version=notice.version,
+        title=notice.title,
+        html=privacy.as_html(notice),
+        is_draft_text=notice.is_draft_text,
+    )
 
 
 class FormConfig(BaseModel):
@@ -134,14 +146,47 @@ class FormConfig(BaseModel):
     categories: dict[str, str]
 
 
+class CompanyOut(BaseModel):
+    name: str
+    street: str | None
+    postal_code: str | None
+    city: str | None
+    phone: str | None
+    email: str | None
+    website: str | None
+
+
 class PortalInfo(BaseModel):
     initiative_enabled: bool
+    company: CompanyOut | None
+    imprint_available: bool
+    privacy_available: bool
 
 
 @router.get("/info", response_model=PortalInfo)
 def info(db: Session = Depends(get_db)) -> PortalInfo:
     s = get_system_settings(db)
-    return PortalInfo(initiative_enabled=s.initiative_enabled and s.initiative_org_unit_id is not None)
+    unit = org_svc.portal_company(db)
+    return PortalInfo(
+        initiative_enabled=s.initiative_enabled and s.initiative_org_unit_id is not None,
+        company=CompanyOut.model_validate(unit, from_attributes=True) if unit else None,
+        imprint_available=privacy.current(db, "imprint") is not None,
+        privacy_available=privacy.current(db, "portal") is not None,
+    )
+
+
+class LegalOut(PrivacyOut):
+    published_at: str
+
+
+@router.get("/legal/{kind}", response_model=LegalOut)
+def legal(kind: Literal["impressum", "datenschutz"], db: Session = Depends(get_db)) -> LegalOut:
+    """Impressum bzw. aktueller Datenschutzhinweis des Portals (frei gepflegt unter sys → Rechtstexte)."""
+    notice = privacy.current(db, "imprint" if kind == "impressum" else "portal")
+    if notice is None:
+        raise not_found("Dieser Text ist noch nicht veröffentlicht.")
+    assert notice.published_at is not None
+    return LegalOut(**_privacy_out(notice).model_dump(), published_at=notice.published_at.isoformat())
 
 
 def _fields(rows: list[FormField]) -> list[FieldOut]:
@@ -173,7 +218,7 @@ def form(job: str | None = None, initiative: bool = False, db: Session = Depends
         job=detail,
         initiative=initiative,
         fields=_fields(form_config.active_fields(db, job_id)),
-        privacy=PrivacyOut.model_validate(notice, from_attributes=True),
+        privacy=_privacy_out(notice),
         form_token=intake.issue_form_token(),
         max_file_mb=s.upload_max_file_mb,
         max_total_mb=s.upload_max_total_mb,
@@ -303,7 +348,8 @@ def submit(body: ApplicationIn, request: Request, db: Session = Depends(get_db))
             country=body.country,
             earliest_start_date=body.earliest_start_date,
             desired_weekly_hours=body.desired_weekly_hours,
-            motivation_text=body.motivation_text,
+            # Bewerbende geben reinen Text ein; gespeichert wird gleichwertiges, maskiertes HTML.
+            motivation_text=richtext.plain_to_html(body.motivation_text) if body.motivation_text else None,
             custom=body.custom,
         ),
         upload_tokens=body.documents,

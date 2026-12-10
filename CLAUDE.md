@@ -26,3 +26,4 @@ Verbindliche Grundlage ist `docs/PFLICHTENHEFT_VAMIREO_recruiting.md`. Vor Ände
 - Zeitpunkte als UTC speichern, fachlich in `Europe/Berlin` rechnen und anzeigen.
 - Nach jeder Phase: Tests ausführen, `docs/TESTREPORT.md` und `docs/ANFORDERUNGSMATRIX.md` aktualisieren, `CHANGELOG.md` ergänzen. Nicht ausgeführte Tests nie als bestanden ausweisen; Simulationen (Test-AD, Mailpit) kennzeichnen.
 - Entscheidungen mit Auswirkung auf den Auftraggeber in `docs/OFFENE_ENTSCHEIDUNGEN.md` eintragen statt stillschweigend festzulegen.
+- **Handbuch fortschreiben:** Jede Änderung an Bedienung oder Administration ergänzt im selben Commit `docs/BENUTZERHANDBUCH.md` bzw. `docs/ADMINISTRATION.md` (Wunsch des Auftraggebers, 0.3.1). Beide erscheinen in der Anwendung unter sys → Info → Handbuch; `CHANGELOG.md` speist die Software-Info.

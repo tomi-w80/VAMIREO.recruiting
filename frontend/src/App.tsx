@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthContext";
 import { Layout } from "./components/Layout";
@@ -27,6 +28,10 @@ import { JobEditPage } from "./pages/work/JobEditPage";
 import { JobsPage } from "./pages/work/JobsPage";
 import { ManualIntakePage } from "./pages/work/ManualIntakePage";
 
+// Software-Info und Handbuch enthalten umfangreiche Texte und werden erst bei Bedarf geladen.
+const SoftwareInfoPage = lazy(() => import("./pages/info/SoftwareInfoPage"));
+const HandbookPage = lazy(() => import("./pages/info/HandbookPage"));
+
 function Guard({ perm, children }: { perm: string; children: React.ReactElement }) {
   const { can } = useAuth();
   return can(perm) ? children : <Navigate to="/" replace />;
@@ -49,6 +54,22 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
         <Route path="konto" element={<AccountPage />} />
+        <Route
+          path="admin/software-info"
+          element={
+            <Suspense fallback={<Loading />}>
+              <SoftwareInfoPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="admin/handbuch/:book?"
+          element={
+            <Suspense fallback={<Loading />}>
+              <HandbookPage />
+            </Suspense>
+          }
+        />
         <Route
           path="admin/benutzer"
           element={

@@ -5,6 +5,7 @@ import { api } from "../../api/client";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { ApplicationSummary, Job } from "../../api/types";
 import { CATEGORIES, SOURCES, formatBytes, unitLabel } from "../../components/format";
+import { RichTextField } from "../../components/RichTextField";
 import { Alert, ErrorAlert, Field, SelectField, fieldError } from "../../components/ui";
 
 interface Staged {
@@ -263,16 +264,14 @@ export function ManualIntakePage() {
               error={err("desired_weekly_hours")}
             />
           </div>
-          <div className="field">
-            <label htmlFor="motivation">Anschreiben / Nachricht (Text)</label>
-            <textarea
-              id="motivation"
-              rows={5}
-              value={f.motivation_text}
-              onChange={set("motivation_text")}
-              maxLength={5000}
-            />
-          </div>
+          <RichTextField
+            label="Anschreiben / persönliche Nachricht"
+            rows={6}
+            value={f.motivation_text}
+            onChange={(v) => setF((prev) => ({ ...prev, motivation_text: v }))}
+            hint="Text aus Brief oder E-Mail übernehmen; Absätze, Aufzählungen und Hervorhebungen bleiben erhalten."
+            error={err("motivation_text")}
+          />
         </fieldset>
         <fieldset>
           <legend>Unterlagen</legend>

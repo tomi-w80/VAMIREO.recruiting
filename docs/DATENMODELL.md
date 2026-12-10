@@ -118,7 +118,7 @@ erDiagram
 
 **`smtp_config`**: `host`, `port`, `security` (`starttls` \| `tls` \| `none_internal_relay`), `username`, `password_enc`, `from_address`, `from_name`, `reply_to`, `timeout_seconds`, `max_attempts`, `enabled`, `version`, `updated_by`, `updated_at`.
 
-**`settings`**: `key` PK, `value jsonb`, `version`, `updated_by`, `updated_at`. Enthält unter anderem Upload-Grenzwerte, Sitzungszeiten, MFA-Richtlinie, Corporate Design (Primärfarbe, Logo-Referenz), Standard-Organisationseinheit für Initiativbewerbungen, Spam-Schutz und k-Schwelle für Statistiken.
+**`settings`**: `key` PK, `value jsonb`, `version`, `updated_by`, `updated_at`. Enthält unter anderem Upload-Grenzwerte, Sitzungszeiten, MFA-Richtlinie, Corporate Design (Primärfarbe, Logo-Referenz), Standard-Organisationseinheit für Initiativbewerbungen, Spam-Schutz und k-Schwelle für Statistiken. Seit 0.3.1 außerdem `release_notification` (zuletzt per E-Mail gemeldete Version, Zeitpunkt, Anzahl der Empfänger) und in `system` die Einstellung `release_mail_enabled`.
 
 **`number_ranges`**: `scope` (z. B. `application`), `year`, `last_value`, `format` (Standard `BW-{YYYY}-{NNNNNN}`). Vergabe mit `SELECT … FOR UPDATE` innerhalb der Eingangstransaktion. Lücken durch Rollback sind möglich und zulässig; Dubletten nicht.
 
@@ -382,3 +382,14 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `applications.pending_transition`, `email_messages.linked_transition` (0.3.0, neu) | jsonb | versandgekoppelte Übergänge: Zielstatus erst nach SMTP-Übergabe (`WORKFLOW_STATUSMATRIX.md` §3) |
 | `saved_filters` (0.3.0, neu) | `id`, `user_id`, `name` (UNIQUE je Person), `query` jsonb (nur erlaubte Filterschlüssel) | individuelle Filter (DB-01) |
 | `user_avatars` (neu) | `user_id` (PK, FK `users`, `ON DELETE CASCADE`), `content_type`, `data`, `sha256`, `updated_at` | freiwilliges Profilbild für die Kopfzeile; nur von der Person selbst hochgeladen; ab 0.3.0 für alle angemeldeten internen Benutzer abrufbar und bei Zuständigkeiten, Entscheidungen, Notizen und Wiedervorlagen angezeigt (OE-32). Wird mit dem Benutzer gelöscht. |
+
+### 5.1 Änderungen in 0.3.1 (Migration `20261210_0005`)
+
+| Tabelle / Spalte | Änderung | Begründung |
+|---|---|---|
+| `org_units.street`, `postal_code`, `city`, `phone`, `email`, `website` | neu, optional | Anschrift und Kontakt der Gesellschaft im Kopf des Karriereportals |
+| `privacy_notices.scope` | zusätzlicher Wert `imprint` | Impressum versioniert wie die Datenschutzhinweise |
+| `privacy_notices.text_format` | neu, `text` oder `html` (CHECK); bestehende Fassungen `text` | veröffentlichte Fassungen bleiben unverändert (Nachweis je Bewerbung); neue Fassungen sind bereinigtes HTML |
+| `job_postings.description`, `requirements` | Inhalt jetzt bereinigtes HTML; Migration wandelt vorhandenen Text maskiert um | Editor für formatierten Text |
+| `applications.motivation_text` | Inhalt jetzt bereinigtes HTML; Migration wandelt vorhandenen Text maskiert um, Portal-Eingaben werden maskiert gespeichert | einheitliche Darstellung in der Akte |
+| `settings` (Schlüssel `system`) | `portal_company_id` | Auswahl der Gesellschaft im Portalkopf |

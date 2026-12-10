@@ -2,24 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { formatDate } from "../components/format";
+import { RichText } from "../components/RichText";
 import { ErrorAlert, Loading } from "../components/ui";
 import { portalApi } from "./api";
-
-export function Paragraphs({ text }: { text: string }) {
-  // Reiner Text; Absätze und Zeilen bleiben erhalten, kein HTML.
-  return (
-    <>
-      {text
-        .split(/\n\s*\n/)
-        .filter((p) => p.trim())
-        .map((p, i) => (
-          <p key={i} className="pre-line">
-            {p.trim()}
-          </p>
-        ))}
-    </>
-  );
-}
 
 export function JobPage() {
   const { slug = "" } = useParams();
@@ -78,12 +63,12 @@ export function JobPage() {
       </dl>
       <section aria-labelledby="aufgaben">
         <h2 id="aufgaben">Ihre Aufgaben</h2>
-        <Paragraphs text={j.description} />
+        <RichText html={j.description} />
       </section>
-      {j.requirements.trim() && (
+      {j.requirements && (
         <section aria-labelledby="profil">
           <h2 id="profil">Ihr Profil</h2>
-          <Paragraphs text={j.requirements} />
+          <RichText html={j.requirements} />
         </section>
       )}
       {j.contact_display && (

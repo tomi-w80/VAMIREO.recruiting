@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
+    // CHANGELOG.md, VERSION und docs/ liegen außerhalb des Frontend-Verzeichnisses (Software-Info, Handbuch)
+    fs: { allow: [".."] },
     proxy: { "/api": process.env.VITE_BACKEND_URL ?? "http://127.0.0.1:8000" },
   },
   build: {

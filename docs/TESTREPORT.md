@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.0 (Phasen 1 bis 3) |
+| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion mit Ergänzungen des Auftraggebers) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit und SMTP-Testserver sind **Simulation**. Reale Tests gegen AD und Mailserver des Auftraggebers stehen aus (OE-24, OE-03). **Die Anwendung ist nicht produktionsbereit.** |
@@ -17,7 +17,7 @@
 | Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.3.0` und `vamireo-recruiting-proxy:0.3.0` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.3.1` und `vamireo-recruiting-proxy:0.3.1` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -26,18 +26,18 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **166 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **183 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 128 bestanden (darunter 32 zum Bewerbungsablauf in `test_workflow.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 145 bestanden (darunter 32 zum Bewerbungsablauf in `test_workflow.py`, 10 zu formatierten Texten, Impressum und Firmenkopf in `test_richtext_legal.py` und 7 zu Update-Mitteilungen in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (96 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (98 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
-| Frontend: Unit | `vitest run` | **5 bestanden** |
+| Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **15 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3) lokal auf frischem Stack |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **19 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 4 aus 0.3.1) in zwei aufeinanderfolgenden Läufen auf jeweils frischem Stack (Stand mit Update-Mitteilungen) |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -116,11 +116,23 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | Personalabteilung: Kennzahlen, Tafel per Tastatur („Status ändern“), Prüfung beginnen, Weiterleitung mit Profilbild der Zuständigen (axe auf Startseite, Tafel, Dialog, Akte) | bestanden |
 | Fachbereich: Erstanmeldung, Aufgabe „Zur Sichtung“, Entscheidung mit drei gleichrangigen Optionen ohne Vorauswahl (axe) | bestanden |
 | Personalabteilung: Einladung mit Termin, Vorschau (Senden erst danach), Versand an Mailpit, Status „Eingeladen“ erst nach Übergabe; Kalender (axe) | bestanden (S) |
+| 0.3.1: Stellentext mit dem Editor (Aufzählung über die Werkzeugleiste) erfassen; das Portal zeigt die Liste formatiert (axe auf dem Stellenformular mit Editor) | bestanden |
+| 0.3.1: Update-Mitteilung „VAMIREO.recruiting 0.3.1: Neuerungen“ nach Aktivierung des E-Mail-Versands in Mailpit, je Person genau einmal; Versandstand unter sys → Einstellungen (axe) | bestanden (S) |
+| 0.3.1: Administration pflegt Anschrift und Kontakt der Gesellschaft; Software-Info und Handbuch in „sys“ → Info (axe, Handbuch auch in schmaler Ansicht) | bestanden |
+| 0.3.1: Datenschutzbeauftragte Person veröffentlicht das Impressum mit dem Editor | bestanden |
+| 0.3.1: Karriereportal mobil: Firmenkopf aus der Organisation, Impressum und Datenschutzhinweis im Fuß (axe) | bestanden |
+| 0.3.1: Fachbereich sieht in „sys“ nur Software-Info und Handbuch, keine Verwaltungsseiten | bestanden |
 
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| E2E (0.3.1): Gelegentlich scheiterte eine Anmeldung in der schnellen Testfolge an der Anmeldebremse des Proxys (10 Anmeldungen je Minute und IP, gewollt). Die Oberfläche zeigte dabei nur „Die Aktion ist fehlgeschlagen.“ | Verständliche Meldung bei 429 („Zu viele Anfragen in kurzer Zeit …“); der Browser-Test wartet in diesem Fall und meldet sich erneut an. Die Grenze selbst bleibt unverändert. |
+| CI (0.3.1, axe): Breite Tabellen im Administrationshandbuch scrollten waagerecht, waren aber per Tastatur nicht erreichbar (WCAG 2.1.1, `scrollable-region-focusable`). Lokal nicht aufgefallen, weil die Tabellen dort ohne Scrollen passten | Tabellenbereich ist fokussierbar und als Region benannt; der Browser-Test prüft das Handbuch zusätzlich in schmaler Ansicht (800 px) |
+| 0.3.1 (Entwicklung): Der Editor stürzte auf der Seite „Datenschutz und Impressum“ ab, wenn er neu aufgebaut wurde (Zugriff auf eine bereits zerstörte Editor-Instanz) | Editor wird nur einmal erzeugt; Attribute werden nachträglich gesetzt; Prüfungen auf zerstörte Instanz |
+| axe (0.3.1): Werkzeugleisten-Schaltflächen mit Kurztext („Ü1“, „1.“) passten nicht zum zugänglichen Namen (WCAG 2.5.3) | Symbole statt Kurztext, Name über `aria-label` |
+| axe (0.3.1): Kontaktlinks im Kopf des Karriereportals unter 24 px Zielgröße (WCAG 2.5.8) | Mindesthöhe 24 px |
+| 0.3.1 (Entwicklung): Migration erzeugte doppelte Constraint-Namen | Namen in der Migration über `op.f()` |
 | axe (0.3.0): Schaltfläche „Status ändern“ auf der Tafel hatte einen zugänglichen Namen ohne den sichtbaren Text (WCAG 2.5.3) | Name „Status ändern für BW-…“ |
 | 0.3.0: Der Listenfilter „Nur meine“ berücksichtigte nur die Zuständigkeit in der Personalabteilung; die Kennzahl „Meine offenen Zuweisungen“ führte Fachbereiche damit auf eine leere Liste (Fund bei der Dokumentationsdurchsicht) | Filter umfasst aktive Zuweisungen an die Person, vertretene Personen und eigene Einheiten; Test ergänzt |
 | 0.3.0 (Entwicklung): Versandgekoppelte Übergänge wurden in derselben Datenbanksitzung mit veraltetem Zustand abgeschlossen | Sperrabfragen laden den Datensatz neu (`populate_existing`) |
@@ -141,9 +153,11 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48394098201 | `cef78a5` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (Test-AD startete nicht, §5) |
 | 48395889867 | `b069d4c` | alle Jobs bestanden: `backend` (129 bestanden, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (11 bestanden, Parallelbetriebstest bestanden) |
 | 48398465819 | `61f5bea` | alle Jobs bestanden (Dokumentationsstand 0.2.0 vor der Design-Anpassung) |
-
 | 48443337323 | `dcdc54e` | alle Jobs bestanden (0.3.0: Oberfläche und Browser-Tests Phase 3; `e2e` mit den in der CI gebauten und gescannten Images, 15 bestanden) |
 | 48444982270 | `cb4b6d8` | alle Jobs bestanden: `backend` (166 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (15 bestanden) |
+| 48499825277 | `973af3a` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (15 bestanden, 1 fehlgeschlagen, 3 nicht ausgeführt: Tabellen im Handbuch, §5) |
+| 48501324785 | `6a9a6d7` | alle Jobs bestanden: `backend` (176 Tests), `frontend`, `images` (Trivy), `e2e` (19 bestanden) |
+| 48504643026 | `0df5fd2` | alle Jobs bestanden: `backend` (183 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (19 bestanden, darunter Update-Mitteilung über Mailpit) |
 
 Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 
@@ -157,4 +171,6 @@ Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Da
 2. AT-41: Test mit Screenreader (NVDA oder VoiceOver).
 3. ClamAV: Signaturaktualisierung in der Zielumgebung (OE-13).
 4. Datenschutzhinweise für das Portal: Der Text des Auftraggebers fehlt; das System zeigt bis dahin einen als „nicht freigegeben“ gekennzeichneten Entwurf (OE-09).
-5. Fachliche Durchsicht von Oberfläche, Portal und Logo-Darstellung (AT-36/AT-37, OE-04).
+5. Impressum: Inhalt und verantwortliche Person durch den Auftraggeber; ohne veröffentlichtes Impressum zeigt das Portal keinen Impressums-Link (OE-37). Vor einem Echtbetrieb zwingend.
+6. Editor: Test mit Screenreader und Einfügen aus Word/Outlook (TESTPLAN §6).
+7. Fachliche Durchsicht von Oberfläche, Portal und Logo-Darstellung (AT-36/AT-37, OE-04).

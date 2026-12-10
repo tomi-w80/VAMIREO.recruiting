@@ -1,6 +1,6 @@
 [project]
 name = "vamireo-recruiting"
-version = "0.3.0"
+version = "0.3.1"
 description = "VAMIREO.recruiting – digitales Bewerbermanagement (Backend)"
 requires-python = ">=3.12"
 dependencies = [
@@ -20,7 +20,8 @@ dependencies = [
   "celery[redis]==5.7.0",
   "packaging==26.3",
   "redis==8.2.0",
-    "python-multipart==0.0.34",
+  "python-multipart==0.0.34",
+  "nh3==0.3.8",
 ]
 
 [project.optional-dependencies]

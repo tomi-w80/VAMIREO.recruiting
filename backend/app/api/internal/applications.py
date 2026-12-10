@@ -37,7 +37,7 @@ from app.models import (
     User,
 )
 from app.models.applications import APPLICATION_SOURCES, DOCUMENT_CATEGORIES
-from app.services import audit, documents, intake, outbox
+from app.services import audit, documents, intake, outbox, richtext
 from app.services.settings import get_system_settings
 from app.workers.trigger import MAIL, SCAN, trigger
 from app.workflow import engine
@@ -691,7 +691,8 @@ class ManualIn(BaseModel):
     country: str | None = Field(default=None, max_length=100)
     earliest_start_date: date | None = None
     desired_weekly_hours: Decimal | None = Field(default=None, ge=0, le=60, decimal_places=1)
-    motivation_text: str | None = Field(default=None, max_length=5000)
+    # Bereinigtes HTML aus dem Editor
+    motivation_text: str | None = Field(default=None, max_length=20000)
     custom: dict[str, Any] = Field(default_factory=dict)
     documents: list[str] = Field(default_factory=list, max_length=30)
     privacy_provided: bool = False
@@ -736,7 +737,7 @@ def create_manual(
             country=body.country,
             earliest_start_date=body.earliest_start_date,
             desired_weekly_hours=body.desired_weekly_hours,
-            motivation_text=body.motivation_text,
+            motivation_text=richtext.sanitize_optional(body.motivation_text),
             custom=body.custom,
         ),
         source=body.source,

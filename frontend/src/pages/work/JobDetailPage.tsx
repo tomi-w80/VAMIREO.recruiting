@@ -6,6 +6,7 @@ import { useAction } from "../../api/hooks";
 import type { ApplicationSummary, Job } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { CONTRACT_TYPES, formatDate, formatDateTime } from "../../components/format";
+import { RichText } from "../../components/RichText";
 import { Alert, Dialog, ErrorAlert, Field, Loading, useConfirm } from "../../components/ui";
 import { statusBadge } from "./JobsPage";
 
@@ -201,11 +202,11 @@ export function JobDetailPage() {
       <section className="card" aria-labelledby="text">
         <h2 id="text">Ausschreibungstext</h2>
         <h3>Aufgaben</h3>
-        <p className="pre-line">{j.description}</p>
+        <RichText html={j.description} />
         {j.requirements && (
           <>
             <h3>Anforderungen</h3>
-            <p className="pre-line">{j.requirements}</p>
+            <RichText html={j.requirements} />
           </>
         )}
       </section>
