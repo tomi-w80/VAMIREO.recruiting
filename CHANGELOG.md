@@ -21,6 +21,10 @@ Korrektur zu Phase 5: Karriereportal im Stil der Website der Gesellschaft. **Nic
 - **sys → Einstellungen → Karriereportal:** Überschrift der Stellenübersicht, Einleitung (mit Editor formatierbar) und Farbe der Stellenleisten. Zu helle Farben werden mit Hinweis abgelehnt (Kontrast mit weißer Schrift mindestens 4,5 : 1).
 - **Logo des Karriereportals:** eigenes Logo nur für das Portal (z. B. das Logo der Gesellschaft); die Anwendung behält ihr Logo (OE-04). Hochladen und Entfernen werden protokolliert.
 
+### Behoben
+
+- sys → Einstellungen: Die Meldung „Gespeichert. Die Einstellungen gelten ab sofort.“ verschwand sofort wieder, weil das Formular nach dem Speichern mit der neuen Version neu aufgebaut wurde. Sie bleibt jetzt stehen, bis wieder etwas geändert wird.
+
 ## [0.5.0] – 2026-12-10
 
 Phase 5: Weitere Funktionen. **Nicht produktionsbereit.** E-Mail-Nachweise als Simulation (SMTP-Testserver, Mailpit); siehe `docs/TESTREPORT.md`.

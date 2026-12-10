@@ -182,6 +182,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.1 (CI, Lauf 48548455323): Nach dem Speichern der Einstellungen verschwand die Meldung „Gespeichert …“ sofort, weil das Formular mit der neuen Version neu aufgebaut wurde (Zustand ging verloren). Lokal blieb sie wegen langsamerer Antworten kurz sichtbar, in der CI nicht | Hinweiszustand liegt auf der Seite statt im Formular; Browser-Test prüft die Meldung nach dem Speichern |
 | 0.5.1 (Browser-Test, axe): Links im Portal (`#1f6fd6`) erreichten auf dem warmgrauen Hintergrund nur 4,04 : 1 | eigene Linkfarbe `#165a8a` (6,1 : 1) im Portal |
 | 0.5.1 (Browser-Test, axe): Farbmuster mit Beispieltext neben der Farbwahl war bei zu heller Farbe selbst nicht lesbar | Muster entfernt; die Prüfung erfolgt beim Speichern mit Meldung am Feld |
 | 0.5.1 (Browser-Test): Der versteckte Zusatz im Linknamen erzeugte „Jetzt bewerben : …“ mit Leerzeichen | Linkname über `aria-label` („Jetzt bewerben: <Stelle>“, sichtbarer Text am Anfang, WCAG 2.5.3) |
@@ -233,6 +234,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48516688463 | `f91c4e2` | alle Jobs bestanden: `backend` (196 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (24 bestanden, darunter 5 zu Phase 4 über Mailpit) |
 | 48533357621 | `b00def7` | alle Jobs bestanden (0.5.0): `backend` (215 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (28 bestanden, darunter 4 zu Phase 5 über Mailpit) |
 | 48547215139 | `66abe62` | alle Jobs bestanden (0.5.1): `backend` (220 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (31 bestanden, darunter 3 zum Karriereportal im neuen Stil) |
+| 48548455323 | `babe656` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (28 bestanden, 1 fehlgeschlagen, 2 nicht ausgeführt: verschwindende Speichermeldung in den Einstellungen, §5) |
 
 Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
 

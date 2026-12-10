@@ -10,6 +10,9 @@ import { RichTextField } from "../../components/RichTextField";
 import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError, useConfirm } from "../../components/ui";
 
 export function SettingsPage() {
+  // Der Speicherhinweis liegt hier, nicht im Formular: Nach dem Speichern wird das Formular mit der
+  // neuen Version neu aufgebaut (key), und sein eigener Zustand ginge dabei verloren.
+  const [saved, setSaved] = useState(false);
   const s = useQuery({ queryKey: ["settings"], queryFn: () => api.get<SystemSettings>("/admin/settings") });
   if (s.isLoading) return <Loading />;
   if (!s.data) return <ErrorAlert error={s.error} />;
@@ -18,17 +21,24 @@ export function SettingsPage() {
       <div className="page-head">
         <h1>Einstellungen</h1>
       </div>
-      <SettingsForm key={s.data.version} s={s.data} />
+      <SettingsForm key={s.data.version} s={s.data} saved={saved} setSaved={setSaved} />
       <LogoCard custom={s.data.logo_custom} />
       <PortalLogoCard custom={s.data.portal_logo_custom} />
     </>
   );
 }
 
-function SettingsForm({ s }: { s: SystemSettings }) {
+function SettingsForm({
+  s,
+  saved,
+  setSaved,
+}: {
+  s: SystemSettings;
+  saved: boolean;
+  setSaved: (v: boolean) => void;
+}) {
   const { refresh } = useAuth();
   const [f, setF] = useState(s);
-  const [saved, setSaved] = useState(false);
   const save = useAction((body: object) => api.put("/admin/settings", body), [["settings"]]);
   const num = (k: keyof SystemSettings) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setF({ ...f, [k]: Number(e.target.value) });
