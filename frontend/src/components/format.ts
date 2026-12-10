@@ -58,6 +58,7 @@ export const MAIL_STATUS: Record<string, { label: string; kind: "ok" | "warn" | 
   wird_gesendet: { label: "Wird gesendet", kind: "warn" },
   an_smtp_uebergeben: { label: "An Mailserver übergeben", kind: "ok" },
   fehlgeschlagen: { label: "Fehlgeschlagen", kind: "err" },
+  abgebrochen: { label: "Abgebrochen", kind: "" },
 };
 export const formatBytes = (bytes: number) =>
   bytes >= 1024 * 1024
@@ -66,3 +67,33 @@ export const formatBytes = (bytes: number) =>
 /** Einheitenname mit Einrückung nach Tiefe für Auswahllisten. */
 export const unitLabel = (u: { name: string; path: string }) =>
   `${" ".repeat(Math.max(0, u.path.split("/").filter(Boolean).length - 1))}${u.name}`;
+export const STATUS_LABELS: Record<string, string> = {
+  neu_eingegangen: "Neu eingegangen",
+  in_pruefung: "In Prüfung",
+  unterlagen_angefordert: "Unterlagen angefordert",
+  im_fachbereich: "Im Fachbereich",
+  zurueckgestellt: "Zurückgestellt",
+  einladung_vorgeschlagen: "Einladung vorgeschlagen",
+  ablehnung_vorgeschlagen: "Ablehnung vorgeschlagen",
+  eingeladen: "Eingeladen",
+  gespraech_durchgefuehrt: "Gespräch durchgeführt",
+  in_entscheidungsfindung: "In Entscheidungsfindung",
+  zusage_erteilt: "Zusage erteilt",
+  eingestellt: "Eingestellt",
+  abgelehnt: "Abgelehnt",
+  zurueckgezogen: "Zurückgezogen",
+  abgeschlossen: "Abgeschlossen",
+};
+export const CLOSED_STATUSES = ["eingestellt", "abgelehnt", "zurueckgezogen", "abgeschlossen"];
+export const DECISION_LABELS: Record<string, string> = {
+  einladung: "Einladung",
+  ablehnung: "Ablehnung",
+  vertagung: "Vertagung",
+};
+export const CATEGORIES: Record<string, string> = {
+  lebenslauf: "Lebenslauf",
+  anschreiben: "Anschreiben",
+  zeugnis: "Zeugnis",
+  nachweis: "Weiterer Nachweis",
+  sonstiges: "Sonstiges",
+};

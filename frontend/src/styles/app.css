@@ -887,3 +887,189 @@ fieldset.choice label {
   gap: var(--space-2);
   min-height: 32px;
 }
+
+/* Phase 3: Bewerbungsablauf */
+.row.space-between {
+  justify-content: space-between;
+}
+.grid-3 {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.person-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  vertical-align: middle;
+}
+.avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0;
+}
+.subform {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+}
+div.subform {
+  border-style: dashed;
+}
+.pick-list {
+  max-height: 280px;
+  overflow: auto;
+}
+.decision {
+  border-left: 3px solid var(--brand);
+  padding-left: var(--space-3);
+  margin-top: var(--space-2);
+}
+.decision p {
+  margin: var(--space-1, 4px) 0;
+}
+.decision-choice {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+}
+.decision-choice legend {
+  padding: 0 0 var(--space-2);
+}
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  cursor: pointer;
+  min-height: 44px;
+}
+.choice-card.selected {
+  border-color: var(--brand);
+  background: var(--surface-2);
+}
+.choice-card:focus-within {
+  outline: 3px solid var(--focus, var(--brand));
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .decision-choice {
+    grid-template-columns: 1fr;
+  }
+}
+.btn.subtle {
+  border-style: dashed;
+}
+.menu-list li + li {
+  margin-top: var(--space-2);
+}
+.menu-list .btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+.filter-bar {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+}
+.saved-filters {
+  margin-top: var(--space-3);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: var(--surface-2);
+}
+.kanban {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-3);
+  align-items: flex-start;
+}
+.kanban-col {
+  flex: 0 0 250px;
+  background: var(--surface-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+.kanban-col.over {
+  border-color: var(--brand);
+}
+.kanban-head {
+  font-size: 0.95rem;
+  margin: 0 0 var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kanban-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+  cursor: grab;
+}
+.kanban-card .btn {
+  margin-top: var(--space-2);
+}
+.stat-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-bottom: var(--space-4);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+}
+a.stat:hover {
+  border-color: var(--brand);
+}
+.stat.warn {
+  background: var(--warn-bg);
+}
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+.stat-label {
+  color: var(--text-muted);
+}
+.status-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding-left: 1.2em;
+}
+.calendar-list > li + li {
+  margin-top: var(--space-4);
+}
+.calendar-list h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+input.num {
+  width: 5.5em;
+}

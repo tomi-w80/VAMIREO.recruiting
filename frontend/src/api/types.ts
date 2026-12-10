@@ -180,6 +180,8 @@ export interface SystemSettings {
   initiative_enabled: boolean;
   initiative_org_unit_id: string | null;
   intake_due_business_days: number;
+  rejection_without_email_enabled: boolean;
+  rating_criteria: string[];
   link_doku_url: string;
   link_erp_url: string;
   link_project_url: string;
@@ -258,6 +260,11 @@ export interface ApplicationSummary {
   source: string;
   received_at: string;
   due_at: string | null;
+  version: number;
+  overdue: boolean;
+  pending: boolean;
+  applicant_name: string | null;
+  responsible_name: string | null;
 }
 export interface ApplicationDocument {
   id: string;
@@ -275,7 +282,7 @@ export interface OutboxMessage {
   template_key: string | null;
   to_address: string;
   subject: string;
-  status: "ausstehend" | "wird_gesendet" | "an_smtp_uebergeben" | "fehlgeschlagen";
+  status: "ausstehend" | "wird_gesendet" | "an_smtp_uebergeben" | "fehlgeschlagen" | "abgebrochen";
   attempts: number;
   max_attempts: number;
   next_attempt_at: string | null;
@@ -311,10 +318,158 @@ export interface ApplicationDetail extends ApplicationSummary {
     to_label: string;
     transition_key: string;
     actor_name: string | null;
+    reason: string | null;
     created_at: string;
   }[];
   messages: OutboxMessage[] | null;
   can_requeue: boolean;
+  workflow: Workflow;
+}
+export interface PersonRef {
+  id: string;
+  label: string;
+  avatar_url: string | null;
+}
+export interface Decision {
+  id: string;
+  assignment_id: string | null;
+  type: "einladung" | "ablehnung" | "vertagung";
+  decided_by: PersonRef | null;
+  reason_internal: string | null;
+  remark: string | null;
+  proposed_slots: string | null;
+  location: string | null;
+  participants: string | null;
+  sent_directly: boolean;
+  superseded_at: string | null;
+  created_at: string;
+}
+export interface WorkAssignment {
+  id: string;
+  org_unit_id: string | null;
+  org_unit_name: string | null;
+  person: PersonRef | null;
+  members: PersonRef[];
+  state: string;
+  due_at: string | null;
+  note: string | null;
+  assigned_by: string | null;
+  assigned_at: string;
+  revoked_at: string | null;
+  is_mine: boolean;
+  decision: Decision | null;
+}
+export interface FollowUp {
+  id: string;
+  due_date: string;
+  reason: string;
+  responsible: PersonRef | null;
+  status: string;
+  created_at: string;
+}
+export interface Note {
+  id: string;
+  author: PersonRef | null;
+  text: string;
+  visibility: "personal_hr" | "alle_beteiligten";
+  created_at: string;
+  edited_at: string | null;
+  is_mine: boolean;
+}
+export interface Rating {
+  user: PersonRef | null;
+  criteria: Record<string, number>;
+  comment: string | null;
+  updated_at: string;
+  is_mine: boolean;
+}
+export interface TransitionOption {
+  key: string;
+  label: string;
+  targets: string[];
+  kind: string;
+  coupled: boolean;
+  needs: string[];
+}
+export interface Workflow {
+  transitions: TransitionOption[];
+  pending_transition: {
+    key: string;
+    to: string;
+    to_label?: string;
+    failed?: boolean;
+    [k: string]: unknown;
+  } | null;
+  responsible_hr: PersonRef | null;
+  assignments: WorkAssignment[];
+  decisions: Decision[];
+  follow_ups: FollowUp[];
+  notes: Note[] | null;
+  ratings: Rating[] | null;
+  rating_criteria: string[];
+  duplicates: { count: number; numbers: string[] } | null;
+  can_edit: boolean;
+  can_assign: boolean;
+  can_write_notes: boolean;
+  can_write_hr_notes: boolean;
+  can_rate: boolean;
+  can_upload: boolean;
+  can_decide: boolean;
+  can_send_direct: boolean;
+  can_cancel_pending: boolean;
+  rejection_without_email: boolean;
+}
+export interface MessagePreview {
+  template_key: string;
+  to_address: string | null;
+  subject: string;
+  body: string;
+  warnings: string[];
+}
+export interface Dashboard {
+  status_counts: { status: string; label: string; count: number }[];
+  active_total: number;
+  open_tasks: number;
+  overdue_tasks: number;
+  due_follow_ups: number;
+  my_open_assignments: number;
+  new_last_7_days: number;
+}
+export interface CalendarEntry {
+  date: string;
+  kind: "wiedervorlage" | "aufgabe";
+  title: string;
+  application_id: string | null;
+  application_number: string | null;
+}
+export interface SavedFilter {
+  id: string;
+  name: string;
+  query: Record<string, string>;
+}
+export interface PersonOption {
+  id: string;
+  label: string;
+  avatar_url: string | null;
+}
+export interface AssignmentTargets {
+  units: { id: string; name: string; type: string }[];
+  people: PersonOption[];
+}
+export interface Holiday {
+  id: string;
+  date: string;
+  name: string;
+  region: string;
+}
+export interface TaskRule {
+  task_type: string;
+  label: string;
+  deadline_business_days: number;
+  level1_business_days: number;
+  level2_business_days: number;
+  level3_business_days: number;
+  escalation_active: boolean;
 }
 export interface WorkTask {
   id: string;
