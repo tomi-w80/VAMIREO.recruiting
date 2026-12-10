@@ -141,7 +141,6 @@ def test_appointment_validation(db, hr, org):  # noqa: F811
 # --------------------------------------------------------------------------- Verschieben und Absagen
 
 
-@pytest.mark.at("AT-39")
 def test_reschedule_sends_updated_calendar_file(db, hr, org, colleague, tmp_path):  # noqa: F811
     app, _ = invited(db, hr, org, tmp_path, participant_user_ids=[str(colleague.user.id)])
     [iv] = interview_of(db, app.id)
@@ -196,7 +195,6 @@ def test_withdrawal_cancels_planned_interview(db, hr, org, tmp_path):  # noqa: F
 # --------------------------------------------------------------------------- Gespräch bis Einstellung
 
 
-@pytest.mark.at("AT-17")
 def test_interview_to_hire(db, hr, org, tmp_path):  # noqa: F811
     app, _ = invited(db, hr, org, tmp_path)
     [iv] = interview_of(db, app.id)

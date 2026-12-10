@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.3.1 (Phasen 1 bis 3, Korrekturversion 1) |
+| Version | 0.4.0 (Phasen 1 bis 4) |
 | Stand | 10.12.2026 |
 | Bezug | Pflichtenheft §30, `ANFORDERUNGSMATRIX.md` |
 | Ergebnisse | `TESTREPORT.md` |
@@ -155,6 +155,32 @@ Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/te
 | WF-04.6 | Keine automatische Ablehnung bei Widerspruch | `test_conflicting_decisions_never_reject_automatically` | – |
 | DB-01 | Kennzahlen, Kalender, Filter, Tafel | `test_dashboard_calendar_and_saved_filters`, `test_mine_filter_covers_unit_assignments`, E2E (Tafel per Tastatur, axe) | – |
 
+## 4c. Abnahmetests Phase 4
+
+Backend: `tests/api/test_phase4.py` (13 Tests). Browser: `e2e/tests/phase4.spec.ts` (5 Tests, Mailpit als SMTP-Simulation).
+
+| AT | Inhalt | Test | Simulation (S) / real ausstehend (R) |
+|---|---|---|---|
+| AT-16 | Einladung freigegeben, an SMTP übergeben, mit Kalenderdatei; Status erst nach Übergabe | `test_invitation_with_calendar_file_and_participants`, `test_reschedule_sends_updated_calendar_file`, E2E „Einladung enthält Kalenderdatei …“, E2E „Termin verschieben …“ | S, R |
+| AT-17 | Absage freigegeben | unverändert aus Phase 3 (`test_rejection_closes_procedure_after_handover`); Löschdatum folgt mit Phase 5 | S, R |
+| AT-39 | Direktversand durch Fachbereich nur mit ausdrücklichem Recht (Regression) | `test_direct_send_requires_right_and_uniform_decisions`, `test_direct_send_without_right_is_forbidden` | – |
+| AT-43 | SMTP-Konfiguration und Testversand (Regression) | `test_smtp_admin_never_returns_password`, E2E „Einrichtung durch die Administration …“ | S, R |
+
+Ergänzende Tests Phase 4:
+
+| ID | Prüfung | Test |
+|---|---|---|
+| ZT-VG-01.1 | Termin: Zeitpunkt in der Zukunft, Ende nach Beginn, Ort oder Videolink, gültige Teilnehmende | `test_appointment_validation` |
+| ZT-VG-01.2 | Verschieben: gleiche UID, höhere SEQUENCE, Mail an Bewerbende und interne Teilnehmende; interne Datei ohne Bewerbernamen | `test_reschedule_sends_updated_calendar_file`, E2E „Termin verschieben …“ |
+| ZT-VG-01.3 | Absage des Termins (T18) mit `METHOD:CANCEL`; Rückzug sagt geplante Termine ab | `test_cancel_appointment_returns_to_review`, `test_withdrawal_cancels_planned_interview`, E2E „Termin absagen: zurück in die Prüfung …“ |
+| ZT-VG-01.4 | Gespräch dokumentieren erst nach Beginn (T17), Zweitgespräch (T20), Zusage mit Eintrittsdatum (T21), Einstellung (T22) | `test_interview_to_hire`, `test_second_interview_from_decision` |
+| ZT-EM-01.5 | Einzelnachricht (Zwischenbescheid) mit Vorschau, erneutes Senden als protokollierte Kopie, nur mit Recht | `test_manual_message_and_resend`, `test_communication_needs_permission`, E2E „Zwischenbescheid …“ |
+| ZT-EM-01.6 | Vorlagenvorschau mit fiktiven Beispieldaten | `test_template_preview_with_sample_data`, E2E „Vorlagenvorschau …“ |
+| ZT-EX-07 | E-Mail an neu zuständige Personen (P4-06); ohne öffentliche Adresse nur Benachrichtigung in der Anwendung | `test_new_responsible_person_is_informed`, `test_responsible_without_base_url_gets_notification_only` |
+| ZT-NF-ICS | ICS nach RFC 5545: Maskierung, Zeilenfaltung, UTC-Zeitstempel | `test_ics_escaping_and_folding` |
+
+Hinweis zur lokalen Ausführung: Läuft neben dem Compose-Stack ein eigener Test-AD-Container auf Port 16636, bekommt das Test-AD des Stacks keinen Port, und die LDAP-Tests im Browser schlagen mit „Verzeichnisdienst nicht erreichbar“ fehl. Den separaten Container vor dem E2E-Lauf stoppen.
+
 ## 5. Ergänzende Tests Phase 1 (Auswahl)
 
 | ZT | Inhalt | Test |
@@ -187,7 +213,7 @@ Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/te
 | ZT-EX-05 | Firmenkopf aus der Organisation, Auswahl der Gesellschaft, URL-Prüfung | `test_portal_company_from_organisation`, `test_portal_company_setting`; E2E Portal mobil |
 | ZT-EX-06 | Update-Mitteilung: alle aktiven Konten mit E-Mail, einmal je Version, übersprungene Versionen zusammengefasst, kein Versand bei Rückgriff, wartet auf aktiven SMTP-Versand, abschaltbar, Zustellung über die Outbox | `tests/api/test_release_notes.py` (7 Tests); E2E: Mitteilung in Mailpit genau einmal je Person, Versandstand in den Einstellungen (axe) |
 
-## 6. Bekannte Lücken (Stand 0.3.1)
+## 6. Bekannte Lücken (Stand 0.4.0)
 
 | Lücke | Geplant |
 |---|---|
@@ -198,6 +224,8 @@ Alle API-Tests in `backend/tests/api/test_workflow.py`, Browser-Tests in `e2e/te
 | Portal-Lasttest (NF-01) | Phase 6 |
 | Reale Tests (R) gegen AD und Mailserver des Auftraggebers | abhängig von OE-24 und OE-03 |
 | AT-14/AT-15: Auslösung des stündlichen Zeitplans im laufenden Worker nicht automatisiert geprüft (die Jobfunktionen sind getestet) | Betriebstest in der Abnahmeumgebung |
-| Inhalt der internen Weiterleitungs-E-Mail (Link, keine Anhänge) ohne eigenen Test | Phase 4 mit den übrigen Vorlagen |
+| Inhalt der internen Weiterleitungs-E-Mail (Link, keine Anhänge) ohne eigenen Browser-Test; serverseitig über `test_new_responsible_person_is_informed` abgedeckt | – |
 | Ziehen auf der Tafel (Maus) nicht im Browser-Test; geprüft ist die gleichwertige Bedienung über „Status ändern“ | – |
 | Editor: Einfügen aus Word/Outlook nur über die serverseitige Bereinigung geprüft, nicht im Browser; Screenreader-Bedienung der Werkzeugleiste offen | manueller Test vor der Abnahme |
+| T17, T19, T21, T22 (Gespräch dokumentieren, Entscheidung, Zusage, Einstellung) nur per API getestet, nicht im Browser | Browser-Test in Phase 6 |
+| Kalenderdateien nur in Mailpit geprüft, nicht im Import von Outlook/Exchange | manueller Test mit dem Mailsystem des Auftraggebers (OE-03) |

@@ -3,8 +3,8 @@
 | Merkmal | Wert |
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
-| Stand | 09.12.2026 |
-| Aktueller Projektstatus | **Phase 3 – Bewerbungsworkflow: umgesetzt als Version 0.3.0, Korrekturversion 0.3.1** mit Ergänzungen des Auftraggebers (Software-Info, Handbuch, Editor für formatierten Text, Impressum und Firmenkopf im Karriereportal, Update-Mitteilungen per E-Mail). Phase 1 als 0.1.0, Phase 2 als 0.2.0. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und LDAP-Nachweise als Simulation; reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 4 – Kommunikation. Die Anwendung ist **nicht produktionsbereit**. |
+| Stand | 10.12.2026 |
+| Aktueller Projektstatus | **Phase 4 – Kommunikation: umgesetzt als Version 0.4.0** (Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf, Vorlagenvorschau, E-Mail bei neuer Zuständigkeit). Phase 1 als 0.1.0, Phase 2 als 0.2.0, Phase 3 als 0.3.0 mit Korrekturversion 0.3.1. Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail-Nachweise als Simulation; die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (10.12.2026); weitere reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 5 – Weitere Funktionen. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -95,7 +95,7 @@ flowchart LR
 
 | ID | Aufgabe | Anforderungen | Status |
 |---|---|---|---|
-| P3-01 | Statusmaschine nach Matrix, Übergangsendpunkt, Statushistorie, optimistische Sperre | WF-06 | umgesetzt (T01–T16, T23–T27; T17–T22 rund um Gespräch und Zusage folgen mit Phase 4) |
+| P3-01 | Statusmaschine nach Matrix, Übergangsendpunkt, Statushistorie, optimistische Sperre | WF-06 | umgesetzt (T01–T16, T23–T27 in 0.3.0; T17–T22 in 0.4.0) |
 | P3-02 | Bewerberakte: Stammdaten, Dokumente, Zeitleiste, Notizen, Bewertungen, Korrekturen, Dublettenhinweis | AK-01, WF-02 | umgesetzt; Sichtbarkeit von Notizen und Bewertungskriterien als Vorschlag (OE-34, OE-35) |
 | P3-03 | HR-Prüfung: Unterlagen anfordern, Stelle/Fachbereich zuordnen, Verantwortliche und Fristen, Zurückstellen | WF-02 | umgesetzt; Übergang T04 nach Nachreichen wird bewusst manuell ausgelöst |
 | P3-04 | Zuweisungen an Fachbereiche/Personen, interne Benachrichtigung mit Link, Änderung und Entzug; Profilbilder der zuständigen Personen anzeigen (OE-32) | WF-03 | umgesetzt |
@@ -121,16 +121,16 @@ flowchart LR
 
 ## 7. Phase 4 – Kommunikation
 
-| ID | Aufgabe | Anforderungen |
-|---|---|---|
-| P4-01 | Vollständige Vorlagenverwaltung (alle Vorlagen aus §17.2), Platzhalter-Allowlist, Erkennung nicht auflösbarer Pflichtplatzhalter, Vorschau und Bearbeitung vor Versand | EM-01 |
-| P4-02 | Vorstellungsgespräche: Termine, Teilnehmer, Videolink, Notizen, Ergebnis, Verschiebung/Absage, ICS | VG-01 |
-| P4-03 | Kommunikationshistorie mit Versandstatus, manueller Neuversand | EM-01 |
-| P4-04 | Zusage, Einstellung, Abschlussentscheidung | WF-06 |
-| P4-05 | Dokumentation | §32 |
-| P4-06 | **Wunsch des Auftraggebers (10.12.2026):** E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird. Stand 0.3.1: Bei der Weiterleitung an Fachbereiche geht bereits eine E-Mail an die zugewiesenen Personen (Vorlage „Interne Weiterleitung“, nur bei gesetzter Basisadresse); es fehlen die Übernahme der Zuständigkeit in der Personalabteilung durch eine andere Person und ein Hinweis in sys, wenn die Basisadresse fehlt und deshalb keine Mail versendet wird | WF-03, EM-01 |
+| ID | Aufgabe | Anforderungen | Status |
+|---|---|---|---|
+| P4-01 | Vollständige Vorlagenverwaltung (alle Vorlagen aus §17.2), Platzhalter-Allowlist, Erkennung nicht auflösbarer Pflichtplatzhalter, Vorschau und Bearbeitung vor Versand | EM-01 | umgesetzt (Vorlagen Terminverschiebung, Terminabsage, Zusage, interne Zuweisung, interner Termin; Vorschau mit fiktiven Beispieldaten) |
+| P4-02 | Vorstellungsgespräche: Termine, Teilnehmer, Videolink, Notizen, Ergebnis, Verschiebung/Absage, ICS | VG-01 | umgesetzt (ICS mit stabiler UID und SEQUENCE; interne Teilnehmende mit eigener ICS ohne Bewerbernamen) |
+| P4-03 | Kommunikationshistorie mit Versandstatus, manueller Neuversand | EM-01 | umgesetzt (Text, Auslöser, erneutes Senden als Kopie, Einzelnachricht Zwischenbescheid) |
+| P4-04 | Zusage, Einstellung, Abschlussentscheidung | WF-06 | umgesetzt (T17–T22; Freigaberegeln BET-01 für T21 folgen mit Phase 5) |
+| P4-05 | Dokumentation | §32 | umgesetzt (Benutzer- und Administrationshandbuch, Statusmatrix) |
+| P4-06 | **Wunsch des Auftraggebers (10.12.2026):** E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird. Stand 0.3.1: Bei der Weiterleitung an Fachbereiche geht bereits eine E-Mail an die zugewiesenen Personen (Vorlage „Interne Weiterleitung“, nur bei gesetzter Basisadresse); es fehlen die Übernahme der Zuständigkeit in der Personalabteilung durch eine andere Person und ein Hinweis in sys, wenn die Basisadresse fehlt und deshalb keine Mail versendet wird | WF-03, EM-01 | umgesetzt (Hinweis und E-Mail „Interne Zuweisung“ bei neuer Zuständigkeit; Warnung unter sys → Einstellungen) |
 
-**Abnahme Phase 4:** AT-16, AT-17 (vollständig), AT-39, AT-43 (Regression).
+**Abnahme Phase 4:** AT-16, AT-17 (vollständig), AT-39, AT-43 (Regression). Stand 0.4.0: AT-16 und AT-39 automatisiert bestanden (Simulation); AT-17 bis auf das Löschdatum (Phase 5); AT-43 Regression bestanden (Simulation).
 
 ## 8. Phase 5 – Weitere Funktionen
 
