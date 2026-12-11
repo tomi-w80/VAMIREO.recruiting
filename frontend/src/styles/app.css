@@ -1407,6 +1407,99 @@ input.num {
   }
 }
 
+/* Handbuchsuche (TA: Handbuch durchsuchbar) */
+.handbook-search {
+  margin-bottom: var(--space-4);
+}
+.handbook-search label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+.handbook-search input {
+  width: 100%;
+  max-width: 560px;
+}
+.search-hits {
+  margin: var(--space-3) 0 0;
+}
+.search-hits li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+.search-hits p {
+  margin: 4px 0 0;
+}
+mark {
+  background: #fff3a3;
+  color: #1a1a1a;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.print-only {
+  display: none;
+}
+
+/* Druckansicht des Handbuchs (und aller anderen Seiten): nur der Inhalt, schwarz auf weiß */
+@media print {
+  .topbar,
+  .sidebar,
+  .skip-link,
+  .update-banner,
+  .no-print,
+  .handbook-toc {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  html,
+  body,
+  .shell,
+  .content {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .shell-body,
+  .handbook {
+    display: block;
+  }
+  .content {
+    padding: 0;
+    max-width: none;
+  }
+  .card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: none;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr,
+  h2,
+  h3,
+  h4 {
+    page-break-inside: avoid;
+  }
+  h2,
+  h3,
+  h4 {
+    page-break-after: avoid;
+  }
+  a {
+    color: #000;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+  }
+}
+
 /* Auswertungen (ST-02): dünne Balken, Werte als Text, keine Farbe als einziges Merkmal */
 .num {
   text-align: right;

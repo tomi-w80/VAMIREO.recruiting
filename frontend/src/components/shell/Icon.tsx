@@ -18,6 +18,7 @@ const PATHS = {
   logout: "M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3",
   menu: "M4 6h16M4 12h16M4 18h16",
   install: "M12 3v12M7 10l5 5 5-5M5 21h14",
+  print: "M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z",
   info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01",
   theme: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
   stats: "M4 20V10M10 20V4M16 20v-7M2 20h20",

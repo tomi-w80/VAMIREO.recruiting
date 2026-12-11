@@ -52,6 +52,8 @@ Unter **sys → Info**, für alle angemeldeten Personen:
 
 - **Software-Info:** installierte Version, aktueller Entwicklungsstand und was sich in jeder Version geändert hat (neueste Version aufgeklappt).
 - **Handbuch:** dieses Benutzerhandbuch und das Administrationshandbuch, jeweils mit Inhaltsverzeichnis zum Springen. Das Handbuch passt immer zur installierten Version.
+  - **Suchen (ab 0.5.5):** Das Feld „Im Handbuch suchen“ durchsucht beide Handbücher gleichzeitig. Mehrere Wörter müssen alle im selben Abschnitt vorkommen; Groß- und Kleinschreibung spielt keine Rolle. Die Trefferliste zeigt Abschnitt, Handbuch und einen Ausschnitt mit hervorgehobenem Suchwort; ein Klick springt zum Abschnitt, auch in das andere Handbuch.
+  - **Drucken (ab 0.5.5):** Die Schaltfläche **Drucken** öffnet den Druckdialog des Browsers. Gedruckt wird nur der Text des gewählten Handbuchs, ohne Navigation, Suche und Inhaltsverzeichnis, mit der Versionsnummer oben. Über „Als PDF speichern“ im Druckdialog entsteht eine PDF-Datei.
 - **Update-Mitteilung per E-Mail:** Nach jedem Update erhalten Sie einmal eine E-Mail „VAMIREO.recruiting ‹Version›: Neuerungen“ mit denselben Änderungen wie in der Software-Info – sofern für Ihr Konto eine E-Mail-Adresse hinterlegt ist. Die Administration kann diese Mitteilungen abschalten.
 
 ### 1.4 Texte formatieren (Editor)
@@ -88,7 +90,7 @@ VAMIREO.recruiting lässt sich wie eine App auf dem Computer, Smartphone oder Ta
 
 Das Portal ist ohne Anmeldung unter `https://<Adresse>/karriere/` erreichbar und auf Smartphones bedienbar.
 
-Das Portal ist der Stellenseite der Website der Gesellschaft nachempfunden (seit 0.5.1). Im Kopf jeder Seite stehen Logo, Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation und sys → Einstellungen). Darunter liegt ein hellblaues Band mit **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**. Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
+Das Portal ist der Stellenseite der Website der Gesellschaft nachempfunden (seit 0.5.1). Im Kopf jeder Seite stehen Logo, Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation, das Portal-Logo seit 0.5.5 ebenfalls dort). Darunter liegt ein hellblaues Band mit **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**. Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
 
 1. **Stellenangebote:** Überschrift (Standard „Unsere Stellenangebote“) und Einleitungstext, beides frei gepflegt unter sys → Einstellungen → Karriereportal. Darunter steht jede veröffentlichte Stelle als blaue Leiste mit Titel, Ort und Umfang.
    - Ein Klick auf die Leiste (oder Tab und dann Enter bzw. Leertaste) klappt die Stelle auf: Eckdaten, Aufgaben, Profil, Ansprechpartner, die Schaltfläche **Jetzt bewerben** und der Link **Stellenanzeige als eigene Seite**. Ein zweiter Klick klappt sie wieder zu.

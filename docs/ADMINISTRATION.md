@@ -93,6 +93,13 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 - Einheiten ohne verantwortliche oder zuständige Person werden in der Übersicht markiert.
 - **Anschrift und Kontakt** (seit 0.3.1): Straße, PLZ, Ort, Telefon, E-Mail und Internetseite (nur `http(s)://`). Bei Gesellschaften erscheinen diese Angaben im Kopf des Karriereportals (siehe 6, „Gesellschaft im Karriereportal“). Leere Felder werden nicht angezeigt.
 
+### 4.1 Logos (ab 0.5.5)
+
+Unter **sys → Organisation** stehen am Seitenende zwei Karten (Recht `system.settings.manage`; bis 0.5.4 lagen sie unter sys → Einstellungen):
+
+- **Logo der Anwendung:** erscheint oben links in der Kopfzeile. PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. **Entfernen** stellt das VAMIREO-Logo wieder her. Ohne eigenes Logo zeigt die Anwendung unverändert das Original-Logo. Das VAMIREO-Logo bleibt unabhängig davon in Software-Info, Handbuch und als App-Symbol sichtbar (Technische Anforderungen VAMIREO, TA-K01, TA-O02).
+- **Logo des Karriereportals:** Ein dort hochgeladenes Bild (PNG, JPEG oder WebP, höchstens 1 MB, Inhalt wird geprüft) erscheint nur im Kopf des Karriereportals, z. B. das Logo der Gesellschaft. Ohne eigenes Portal-Logo zeigt das Portal das Logo der Anwendung. Hochladen und Entfernen werden im Audit-Protokoll festgehalten (`config.portal_logo.updated`, `config.portal_logo.reset`). Das Logo der Website bitte als Datei von der für die Website zuständigen Stelle beziehen; die Anwendung lädt keine Bilder von anderen Servern nach.
+
 ## 5. LDAP/Active Directory
 
 **Administration → LDAP/AD.** Änderungen wirken sofort, ohne Neustart.
@@ -178,7 +185,6 @@ Optional lässt sich in der `.env` mit `RECRUITING_KERBEROS_SERVICE_PRINCIPAL=HT
 | Sperrdauer | 15 min | 1–1440 min |
 | Fehlgeschlagene Anmeldungen je IP-Adresse in 15 Minuten | 20 | 5–1000 |
 | Primärfarbe | `#0069b4` | `#RRGGBB` |
-| Eigenes Logo | Original-Logo | PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. Entfernen stellt das Original-Logo wieder her. |
 | Öffentliche Adresse der Anwendung | leer | z. B. `https://bewerbung.example.invalid`; Grundlage für Links in E-Mails, öffentliche Stellenlinks und QR-Codes. **Vor dem ersten Veröffentlichen eintragen.** Ohne diese Adresse werden interne E-Mails mit Link nicht versendet (Weiterleitung an Fachbereiche, neue Zuständigkeit, Erinnerungen); es erscheint nur der Hinweis in der Anwendung. Die Seite zeigt dann eine Warnung. |
 | Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | erscheint mittig in der Kopfzeile; Platzhalter `{{unternehmen}}`, wenn der Stelle keine Gesellschaft zugeordnet ist |
 | Adressen von VAMIREO.doku, VAMIREO.erp, VAMIREO.project | leer | Einträge im Anwendungsumschalter der Seitennavigation; leer = ausgeblendet. Nur `http(s)://`-Adressen. VAMIREO.recruiting funktioniert ohne die anderen Anwendungen. |
@@ -198,9 +204,7 @@ Optional lässt sich in der `.env` mit `RECRUITING_KERBEROS_SERVICE_PRINCIPAL=HT
 | Aufbewahrung des Audit-Protokolls | 24 Monate | 6–120 Monate; Grundlage für `purge-audit-log` (siehe 7) |
 | Update-Mitteilungen | ein | Alle Mitarbeitenden bei einer neuen Version per E-Mail informieren (siehe 17). Darunter steht, welche Version zuletzt wann an wie viele Personen gemeldet wurde. |
 
-Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das bereitgestellte Original-Logo.
-
-**Logo des Karriereportals (seit 0.5.1).** Unter den Einstellungen steht die Karte „Logo des Karriereportals“. Ein dort hochgeladenes Bild (PNG, JPEG oder WebP, höchstens 1 MB, Inhalt wird geprüft) erscheint nur im Kopf des Karriereportals, z. B. das Logo der Gesellschaft; die Anwendung selbst behält ihr Logo. Ohne eigenes Portal-Logo zeigt das Portal das Logo der Anwendung. Hochladen und Entfernen werden im Audit-Protokoll festgehalten (`config.portal_logo.updated`, `config.portal_logo.reset`). Das Logo der Website bitte als Datei von der für die Website zuständigen Stelle beziehen; die Anwendung lädt keine Bilder von anderen Servern nach.
+Die beiden Logos (Anwendung und Karriereportal) werden seit 0.5.5 unter **sys → Organisation** hochgeladen (siehe 4.1).
 
 ## 7. Audit-Protokoll
 
@@ -316,7 +320,7 @@ Seit 0.3.1 gibt es für längere Texte einen Editor mit Werkzeugleiste: Stellent
 **sys → Info** (für alle angemeldeten Personen)
 
 - **Software-Info:** installierte Version, Projektstatus und die Änderungen je Version. Quelle sind `VERSION`, `docs/ENTWICKLUNGSPLAN.md` und `CHANGELOG.md` im Repository; die Inhalte werden beim Bau des Images übernommen und passen damit immer zur installierten Version.
-- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text.
+- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text. Seit 0.5.5 mit **Suche** über beide Handbücher und **Druckansicht** (Schaltfläche „Drucken“, auch „Als PDF speichern“). Die Suche läuft vollständig im Browser; es werden keine Suchbegriffe an den Server gesendet oder protokolliert.
 - Die technische Seite **Systeminformationen** (Recht `system.info.read`) bleibt davon getrennt.
 
 ## 17. Update-Mitteilungen per E-Mail
