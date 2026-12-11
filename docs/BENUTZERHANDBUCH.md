@@ -69,6 +69,21 @@ Längere Texte – Stellenausschreibungen, die persönliche Nachricht bei der ma
 
 Mit der Tab-Taste gelangen Sie aus der Werkzeugleiste in das Textfeld. Text aus Word oder E-Mails kann eingefügt werden; Farben, Schriftarten, Bilder und Tabellen werden dabei bewusst entfernt, damit alle Texte einheitlich und sicher dargestellt werden.
 
+### 1.5 Als App installieren (ab 0.5.5)
+
+VAMIREO.recruiting lässt sich wie eine App auf dem Computer, Smartphone oder Tablet installieren. Sie startet dann in einem eigenen Fenster mit eigenem Symbol. Inhalt, Rechte und Anmeldung sind dieselben wie im Browser.
+
+| Gerät | So geht es |
+|---|---|
+| Windows (Edge, Chrome) | Benutzermenü (Profilbild oben rechts) → **„Als App installieren“**. Alternativ im Browsermenü „Apps“ → „Diese Website als App installieren“. Die App erscheint im Startmenü. |
+| Android (Chrome) | Benutzermenü → **„Als App installieren“** oder Browsermenü (⋮) → „App installieren“. |
+| iPhone und iPad (Safari) | Teilen-Symbol → **„Zum Home-Bildschirm“**. Apple bietet dafür keine Schaltfläche in der Anwendung an. |
+
+**Gut zu wissen:**
+- Die App braucht eine Verbindung zum Server (im Firmennetz bzw. über VPN). Ohne Verbindung erscheint die Seite „Keine Verbindung“. Bewerbungsdaten werden aus Datenschutzgründen nie auf dem Gerät gespeichert.
+- Nach einem Update erscheint oben im Inhalt der Hinweis **„Version … ist verfügbar“**. „Jetzt neu laden“ übernimmt die neue Version.
+- Deinstallieren wie jede andere App (Windows: Einstellungen → Apps; Smartphone: Symbol lange drücken).
+
 ## 2. Bewerberportal (Sicht der Bewerbenden)
 
 Das Portal ist ohne Anmeldung unter `https://<Adresse>/karriere/` erreichbar und auf Smartphones bedienbar.

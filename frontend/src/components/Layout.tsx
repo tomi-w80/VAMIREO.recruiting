@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "./shell/Sidebar";
 import { Topbar } from "./shell/Topbar";
+import { UpdateBanner } from "./shell/UpdateBanner";
 
 /** Rahmen im VAMIREO-Design: Kopfzeile, Seitennavigation mit App-Umschalter, Inhalt. */
 export function Layout() {
@@ -19,6 +20,7 @@ export function Layout() {
       <div className="shell-body">
         <Sidebar open={navOpen} />
         <main id="inhalt" className="content" tabIndex={-1}>
+          <UpdateBanner />
           <Outlet />
         </main>
       </div>
