@@ -265,6 +265,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48547215139 | `66abe62` | alle Jobs bestanden (0.5.1): `backend` (220 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (31 bestanden, darunter 3 zum Karriereportal im neuen Stil) |
 | 48548455323 | `babe656` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (28 bestanden, 1 fehlgeschlagen, 2 nicht ausgeführt: verschwindende Speichermeldung in den Einstellungen, §5) |
 | 48550673068 | `0d075c8` | alle Jobs bestanden (0.5.1 mit Korrektur der Speichermeldung): `backend` (220 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (31 bestanden) |
+| 48783865637 | `b378e0d` | alle Jobs bestanden (0.5.4): `backend` (232 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (33 bestanden) |
 | 48781103392 | `bee4ec3` | `backend` (232 Tests), `frontend`, `images` bestanden; `e2e` fehlgeschlagen (31 bestanden, 1 fehlgeschlagen, 1 nicht ausgeführt: doppelte Statuskarte, §5) |
 | 48644889140 | `0249610` | alle Jobs bestanden (0.5.2): `backend` (232 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (33 bestanden, darunter 2 zum E-Mail-Eingang gegen den IMAP-Testserver) |
 
