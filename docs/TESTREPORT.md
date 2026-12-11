@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.4 (Phasen 1 bis 5, Korrektur 4: doppelte Statuskarte im E-Mail-Eingang) |
-| Testdatum | 10.12.2026 |
+| Version | 0.5.5 (Phasen 1 bis 5, Korrektur 5: Grundausstattung nach „Technische Anforderungen VAMIREO“, Windows-Anmeldung) |
+| Testdatum | 11.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit, SMTP-Testserver und IMAP-Testserver sind **Simulation**. Reale Tests gegen Mailserver und Bewerbungspostfach (Kopano) des Auftraggebers stehen aus (OE-03, OE-52); die AD-Anbindung hat der Auftraggeber bestätigt. **Die Anwendung ist nicht produktionsbereit.** |
 
@@ -14,12 +14,12 @@
 | Ausführung | Entwicklungs-Container (Linux), Docker 29.9, Compose v5.7 |
 | Backend-Tests | Python 3.13.18 (lokal); CI und Image verwenden Python 3.12 |
 | Datenbank (Tests) | PostgreSQL 17.12; eigene Datenbank je Testlauf, Anwendungsrolle `recruiting_app` |
-| Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten |
+| Verzeichnisdienst | **Simulation:** Samba AD DC 4.19.5 (`deploy/test-ad`) mit Test-CA, LDAPS auf Port 636, fiktive Konten; seit 0.5.5 zugleich Kerberos-Server (KDC) mit Dienstkonto, SPN `HTTP/recruiting.testad.vamireo.test` und AES-Keytab |
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
 | Bewerbungspostfach (IMAP) | **Simulation:** eigener IMAP-Testserver (`deploy/test-imap`, Python-Standardbibliothek) mit IMAPS und STARTTLS, Test-CA, `MOVE` und `UIDPLUS` abschaltbar; im E2E-Stack als Dienst `test-imap` mit zwei fiktiven Nachrichten. Kein Test gegen Kopano |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.4` und `vamireo-recruiting-proxy:0.5.4` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
-| Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.5` und `vamireo-recruiting-proxy:0.5.5` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
+| Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). | Für 0.5.5 fehlt dem lokalen Backend-Image zusätzlich die Kerberos-Bibliothek (Debian-Paket nicht erreichbar); die Windows-Anmeldung wurde deshalb lokal nur in den Backend-Tests geprüft, nicht im Image. Die CI baut das vollständige Image.
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
 
@@ -27,18 +27,18 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **232 bestanden** (Stand 0.5.4), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
-| – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 194 bestanden (darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
-| – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **256 bestanden** (Stand 0.5.5), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| – davon Unit | `tests/unit` | 23 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56; 4 zum Einlesen der Keytab) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 200 bestanden (darunter 6 zu den Administrationsregeln in `test_admin_rules.py`, darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
+| – davon LDAP-Integration (Simulation) | `tests/ldap` | 33 bestanden (darunter 14 zur Windows-Anmeldung mit echten Kerberos-Tickets vom Test-AD in `test_kerberos.py`) |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
-| Backend: Typprüfung | `mypy app` | ohne Befund (113 Dateien) |
+| Backend: Typprüfung | `mypy app` | ohne Befund (116 Dateien) |
 | Backend: Abhängigkeiten | `pip-audit --skip-editable` | keine bekannten Schwachstellen |
 | Frontend: Lint / Format | `npm run lint` (ESLint, Prettier) | ohne Befund |
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
-| Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
+| Frontend: Unit | `vitest run` | **10 bestanden** (darunter 5 zu Software-Info, Handbuch und Handbuchsuche) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **33 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2) auf frischem Stack, mit den Images 0.5.4 |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **36 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2, 3 aus 0.5.5) lokal mit den Images 0.5.5 (lokale Variante, siehe §1); CI siehe §6 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -47,6 +47,23 @@
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
+
+### 3.00000 Korrektur 0.5.5: Grundausstattung und Windows-Anmeldung
+
+Nachweise in `backend/tests/api/test_admin_rules.py`, `backend/tests/ldap/test_kerberos.py`, `backend/tests/unit/test_kerberos_keytab.py`, `frontend/src/pages/info/info.test.ts` und `e2e/tests/release-0.5.5.spec.ts`. **Die Windows-Anmeldung ist Simulation:** echte Kerberos-Tickets vom Samba-Test-AD, angefordert mit der MIT-Kerberos-Bibliothek; kein Windows-Client, kein Browser mit Windows-Anmeldung, nicht Ihr Active Directory. Der Test auf einem Terminalserver ist ein Abnahmeschritt beim Auftraggeber.
+
+| Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|
+| Zwei-Faktor-Pflicht für Administration | Einstellung lässt sich nicht abschalten (Wert bleibt an); Konto mit Systemrechten kann seine Zwei-Faktor-Anmeldung nicht entfernen | bestanden | – |
+| Systemrechte nur für lokale Konten | Zuweisung einer Rolle mit Systemrechten an ein AD-Konto abgewiesen; bestehende Zuweisung an ein AD-Konto gibt keine Systemrechte und ist markiert, dieselbe Rolle an einem lokalen Konto wirkt; per Windows-Anmeldung angemeldetes AD-Konto erhält auf der Verwaltungsschnittstelle 403 | bestanden | – |
+| Windows-Anmeldung: Ablauf | ohne Ticket Aufforderung `Negotiate`; mit gültigem Ticket angemeldet, Konto beim ersten Mal angelegt, Audit mit Anmeldeart „kerberos“ | bestanden (S) | ja |
+| Windows-Anmeldung: Zugangsregeln | Nichtmitglied der Zugangsgruppe und im AD gesperrtes Konto abgewiesen, obwohl das Ticket gültig ist | bestanden (S) | ja |
+| Windows-Anmeldung: Abwehr | wiederverwendetes Ticket, NTLM-Token, unbrauchbare Daten, Ticket für einen anderen Dienst und fremde Domäne abgewiesen; ohne Einrichtung 404 | bestanden (S) | – |
+| Windows-Anmeldung: Einrichtung | Statusanzeige der Keytab (Einträge, Verschlüsselung, Hinweise) ohne Schlüssel; Speichern mit Versionsprüfung; ohne Recht 403; Anmeldung mit Passwort bleibt möglich | bestanden | – |
+| App-Installation | Manifest (Typ `application/manifest+json`, Start und Bereich `/app/`, Symbole 192/512 und maskierbar), Service Worker registriert, Offline-Hinweisseite ohne Verbindung; Service Worker lässt `/api/` unberührt | bestanden | ja (Installation auf Geräten) |
+| Handbuchsuche | Treffer über beide Handbücher mit Hervorhebung; mehrere Wörter UND-verknüpft; Sprung in das andere Handbuch zum Abschnitt; Hinweise bei zu kurzer Eingabe und ohne Treffer; axe ohne Befund | bestanden | – |
+| Druckansicht | im Druckmedium ohne Seitennavigation, Kopfzeile, Suche, Inhaltsverzeichnis und Schaltflächen; Versionsnummer sichtbar | bestanden | – |
+| Logos unter sys → Organisation | beide Logo-Karten auf der Seite Organisation, nicht mehr unter Einstellungen; Hochladen des Portal-Logos dort (Regression 0.5.1); axe ohne Befund | bestanden | – |
 
 ### 3.0000 Korrektur 0.5.2: E-Mail-Eingang aus dem Bewerbungspostfach
 
@@ -203,6 +220,8 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.5 (lokaler Browser-Test, Fehler im Test): Der Selektor für das Feld „Ort“ traf nach dem Umzug der Logos auch „Portal-Logo hochladen“ auf derselben Seite | Selektor auf exakte Beschriftung umgestellt |
+| 0.5.5 (Entwicklung): Windows-Anmeldung wies gültige Tickets als NTLM ab, weil der Mechanismus nicht in Punktschreibweise verglichen wurde; manche Kerberos-Fehler wurden erst beim Lesen von Eigenschaften gemeldet und ergaben einen Serverfehler | Vergleich über `dotted_form`; alle Eigenschaftszugriffe im Fehlerblock, Wiederverwendung als eigener Fehlercode |
 | 0.5.3 (CI, Lauf 48781103392): Statuskarte und Formular erhielten denselben React-Schlüssel (Versionsnummer); React stellte die Statuskarte daraufhin doppelt dar (Browser-Test: zwei Schaltflächen „Verbindung testen“) | getrennte Schlüssel `status-…` und `form-…`; Browser-Tests lokal wiederholt (33 bestanden). Version 0.5.3 wurde vor dieser Korrektur übernommen; sie ist deshalb als 0.5.4 nachgeliefert |
 | 0.5.3 (Einrichtung beim Auftraggeber): Nach dem Speichern der Postfach-Einstellungen blieb die Meldung eines früheren Verbindungstests („Verbindung abgelehnt“ mit Port 993) stehen, obwohl Port 143 gespeichert und erreichbar war | Statuskarte wird nach dem Speichern neu aufgebaut |
 | 0.5.3 (Code-Durchsicht bei der Fehlersuche): Jeder automatische Abruf erhöhte die Version der Postfach-Einstellungen; Speichern nach mehr als einem Abrufzyklus hätte einen Versionskonflikt ergeben | Abrufstatus per `UPDATE` ohne Versionswechsel; `test_fetch_over_imaps_moves_messages_and_checks_attachments` prüft die Version |

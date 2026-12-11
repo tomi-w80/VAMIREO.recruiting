@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.4 (Phasen 1 bis 5, Korrektur 4) |
+| Version | 0.5.5 (Phasen 1 bis 5, Korrektur 5) |
 | Stand | 10.12.2026 |
 | Status | Grundinstallation für Test- und Abnahmeumgebungen. **Nicht für den Produktivbetrieb freigegeben.** Backup, Restore, Update und Deinstallation folgen in Phase 6 (`BACKUP_RESTORE.md`, `UPDATE.md`). |
 
@@ -82,7 +82,7 @@ In `.env` anpassen:
 scripts/generate-secrets.sh
 ```
 
-Das Skript erzeugt `master_key`, `db_owner_password`, `db_app_password` und `redis_password` mit Zufallswerten. Vorhandene Dateien überschreibt es nie. Das Verzeichnis erhält die Rechte `0700`. Die Dateien sind `0644`, damit die Container-Benutzer sie lesen können.
+Das Skript erzeugt `master_key`, `db_owner_password`, `db_app_password` und `redis_password` mit Zufallswerten sowie seit 0.5.5 die leere Datei `kerberos.keytab` (für die Windows-Anmeldung, Administrationshandbuch §5.1; ohne Einrichtung bleibt sie leer). Vorhandene Dateien überschreibt es nie. Das Verzeichnis erhält die Rechte `0700`. Die Dateien sind `0644`, damit die Container-Benutzer sie lesen können.
 
 > **Master-Key sichern.** Mit dem Master-Key sind das LDAP-Bind-Passwort, das SMTP-Passwort und die MFA-Geheimnisse verschlüsselt. Geht er verloren, müssen diese neu eingerichtet werden. Den Schlüssel getrennt von den Datensicherungen aufbewahren.
 
@@ -101,11 +101,11 @@ Beim Bauen werden die Systempakete der Basis-Images aktualisiert (Debian-Spiegel
 Hinter einem TLS-prüfenden Proxy kann beim Bauen eine zusätzliche CA übergeben werden. Sie wird nur während des Builds verwendet und gelangt nicht ins Image:
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.5.4 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f backend/Dockerfile -t vamireo-recruiting-backend:0.5.5 .
 ```
 
 ```bash
-DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.5.4 .
+DOCKER_BUILDKIT=1 docker build --secret id=extra_ca,src=/pfad/zur/proxy-ca.pem -f frontend/Dockerfile -t vamireo-recruiting-proxy:0.5.5 .
 ```
 
 Kontrolle:
@@ -195,3 +195,5 @@ Die Demodaten sind fiktiv (Adressen unter `example.invalid`). Das Test-AD ist ei
 - Backup/Restore, Update- und Deinstallationsskripte (Phase 6). Bis dahin: Datenbank **und** Volume `documents` gemeinsam sichern, `deletion_journal` getrennt davon.
 
 **Hinweis zum Update auf 0.5.0:** Die Migration setzt für bereits beendete Verfahren ein Löschdatum (Einstellung: 3 Monate nach Eintritt, sonst 6 Monate nach Abschluss). Liegt es in der Vergangenheit, löscht die nächste tägliche Löschroutine (02:17 Uhr) diese Bewerbungen. Soll eine Bewerbung erhalten bleiben, vorher eine Löschsperre anlegen. Die Anstehenden zeigt die Löschübersicht.
+
+**Hinweis zum Update auf 0.5.5:** Vor dem Update `scripts/generate-secrets.sh` erneut ausführen. Es legt nur die neue Datei `secrets/kerberos.keytab` an und lässt vorhandene Geheimnisse unverändert; ohne diese Datei startet `docker compose` nicht. Systemrechte wirken ab 0.5.5 nur noch für lokale Konten mit Zwei-Faktor-Anmeldung: Hat bisher ein AD-Konto administriert, vorher ein lokales Administrationskonto einrichten (`recruiting-cli create-admin`).
