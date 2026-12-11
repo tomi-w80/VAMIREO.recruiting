@@ -350,6 +350,8 @@ Seit 0.5.2 holt die Anwendung E-Mails aus einem Bewerbungspostfach (z. B. `bewer
 | Zeitlimit | Sekunden je Serveranfrage (Standard 30) |
 | Bewerbungspostfach abrufen | schaltet den Abruf ein oder aus |
 
+**Hinweis zu Kopano:** Bietet `kopano-gateway` kein Zertifikat an (Dateien aus `ssl_certificate_file`/`ssl_private_key_file` fehlen), ist nur unverschlüsseltes IMAP möglich; VAMIREO meldet sich dann nicht an. Manche Gateway-Versionen nehmen STARTTLS an, nennen es aber nicht in ihrer Fähigkeitenliste – VAMIREO meldet dann „Der Server bietet kein STARTTLS an“. In diesem Fall IMAPS einschalten (`imaps_listen = *%eth0:993` in `/etc/kopano/gateway.cfg`, Gateway neu starten) und in VAMIREO „IMAPS (Port 993)“ wählen. IMAP muss für das Konto freigeschaltet sein (`kopano-admin --details <konto>` zeigt `imap` unter `PR_EC_ENABLED_FEATURES`; bei Konten aus dem AD über das Attribut `kopanoEnabledFeatures`).
+
 **Verbindung testen** meldet sich an, öffnet den Eingangsordner und meldet die Anzahl der Nachrichten – ohne etwas abzuholen. **Jetzt abrufen** stößt einen Abruf sofort an; die Statuskarte zeigt Zeitpunkt und Ergebnis des letzten Abrufs und die Zahl der offenen Nachrichten.
 
 **Verhalten im Betrieb**

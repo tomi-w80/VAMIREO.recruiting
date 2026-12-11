@@ -115,6 +115,9 @@ def test_fetch_over_imaps_moves_messages_and_checks_attachments(db, hr, tmp_path
         configure(db, server)
         server.store.add(application_mail())
         server.store.add(make_mail(subject="Newsletter (fiktiv)", attachments=[]))
+        from app.services import mail_intake
+
+        version = mail_intake.get_config(db).version
         result = fetch(db)
         assert result.ok and result.imported == 2, result.message
         assert server.folder("INBOX") == [] and len(server.folder(DONE)) == 2
@@ -139,11 +142,11 @@ def test_fetch_over_imaps_moves_messages_and_checks_attachments(db, hr, tmp_path
         assert again.ok and again.imported == 0 and again.skipped == 1
         assert db.query(InboundMail).count() == 2
 
-        from app.services import mail_intake
-
         cfg = mail_intake.get_config(db)
         db.refresh(cfg)
         assert cfg.last_fetch_ok is True and cfg.last_fetch_count == 0
+        # Der Abrufstatus erhöht die Version nicht (sonst Konflikt beim Speichern der Einstellungen)
+        assert cfg.version == version
         # Protokoll ohne Absender, Betreff oder Text
         entries = db.execute(select(AuditEntry).where(AuditEntry.action == "mail_intake.received")).scalars().all()
         assert len(entries) == 2

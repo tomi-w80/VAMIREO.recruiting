@@ -5,6 +5,11 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- sys → E-Mail-Eingang (Postfach): Nach dem Speichern blieb das Ergebnis eines früheren Verbindungstests stehen (z. B. „Verbindung abgelehnt“ mit alten Einstellungen). Die Statuskarte wird jetzt nach jedem Speichern zurückgesetzt.
+- Jeder automatische Abruf erhöhte die Versionsnummer der Postfach-Einstellungen. Wer die Maske länger als einen Abrufzyklus geöffnet hatte, erhielt beim Speichern einen Versionskonflikt. Der Abrufstatus wird jetzt ohne Versionswechsel gespeichert.
+
 ## [0.5.2] – 2026-12-10
 
 Korrektur zu Phase 5: E-Mail-Eingang aus dem Bewerbungspostfach. **Nicht produktionsbereit.** Der IMAP-Abruf ist nur gegen einen simulierten IMAP-Server geprüft, nicht gegen Kopano; siehe `docs/TESTREPORT.md`.
