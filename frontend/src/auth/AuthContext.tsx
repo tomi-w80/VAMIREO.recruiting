@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, onAuthError, setCsrfToken } from "../api/client";
+import { NO_AUTO_WINDOWS_LOGIN, api, onAuthError, setCsrfToken } from "../api/client";
 import type { Branding, Me } from "../api/types";
 
 interface AuthState {
@@ -74,6 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
+    // Nach dem Abmelden nicht sofort wieder automatisch per Windows-Anmeldung anmelden (gilt für diesen Tab).
+    sessionStorage.setItem(NO_AUTO_WINDOWS_LOGIN, "1");
     try {
       await api.post("/auth/logout");
     } finally {

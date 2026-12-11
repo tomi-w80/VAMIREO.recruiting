@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 // Version 0.5.1: Karriereportal im Stil der Website der Gesellschaft – Überschrift, Einleitung,
-// Leistenfarbe und eigenes Portal-Logo (sys → Einstellungen), Stellen als aufklappbare Leisten,
+// Leistenfarbe (sys → Einstellungen) und eigenes Portal-Logo (seit 0.5.5 sys → Organisation), Stellen als aufklappbare Leisten,
 // Datenschutz-Leiste, Fußzeile. Läuft nach den übrigen Tests gegen denselben Stack. Alle Daten sind fiktiv.
 
 const ADMIN = process.env.E2E_ADMIN_USER ?? "admin";
@@ -72,7 +72,7 @@ async function axe(page: Page, label: string) {
   expect(issues).toEqual([]);
 }
 
-test("sys → Einstellungen: Überschrift, Einleitung, Leistenfarbe und Portal-Logo", async ({
+test("sys → Einstellungen und Organisation: Überschrift, Einleitung, Leistenfarbe und Portal-Logo", async ({
   page,
 }) => {
   const problems = watchProblems(page);
@@ -109,6 +109,16 @@ test("sys → Einstellungen: Überschrift, Einleitung, Leistenfarbe und Portal-L
     page.getByText("Gespeichert. Die Einstellungen gelten ab sofort."),
   ).toBeVisible();
 
+  await expect(
+    page.getByText(/laden Sie unter sys → Organisation hoch/),
+  ).toBeVisible();
+  await axe(page, "Einstellungen Karriereportal");
+
+  // Seit 0.5.5 liegen beide Logos unter sys → Organisation (Technische Anforderungen VAMIREO)
+  await page.goto("/app/admin/organisation");
+  await expect(
+    page.getByRole("heading", { name: "Organisation", level: 1 }),
+  ).toBeVisible();
   await page
     .locator("#portal-logo-file")
     .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
@@ -118,7 +128,7 @@ test("sys → Einstellungen: Überschrift, Einleitung, Leistenfarbe und Portal-L
   await expect(
     page.getByRole("img", { name: "Aktuelles Logo des Karriereportals" }),
   ).toBeVisible();
-  await axe(page, "Einstellungen Karriereportal");
+  await axe(page, "Organisation mit Logos");
   expect(problems).toEqual([]);
 });
 

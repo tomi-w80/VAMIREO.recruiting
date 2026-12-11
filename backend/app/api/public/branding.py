@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models import BrandingAsset
+from app.services.kerberos import get_kerberos_settings, is_active
 from app.services.settings import get_system_settings
 from app.version import PRODUCT_NAME, __version__
 
@@ -29,12 +30,17 @@ def original_logo() -> bytes:
 @router.get("")
 def branding(db: Session = Depends(get_db)) -> dict:
     asset = db.get(BrandingAsset, "logo")
+    kerberos_cfg = get_kerberos_settings(db)
+    kerberos_active = is_active(db)
     return {
         "product_name": PRODUCT_NAME,
         "version": __version__,
         "primary_color": get_system_settings(db).branding_primary_color,
         "logo_url": "/api/public/v1/branding/logo" + (f"?v={asset.sha256[:12]}" if asset else ""),
         "logo_custom": asset is not None,
+        # Windows-Anmeldung (Kerberos) – nur Schalter, keine technischen Details
+        "windows_login": kerberos_active,
+        "windows_login_auto": kerberos_active and kerberos_cfg.auto_login,
     }
 
 

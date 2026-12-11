@@ -183,6 +183,14 @@ class LoginAttempt(Base):
     created_at: Mapped[datetime] = created_at()
 
 
+class KerberosReplay(Base):
+    """Bereits verwendete Kerberos-Anmeldetokens (Schutz vor Wiedereinspielen, 0.5.5)."""
+
+    __tablename__ = "kerberos_replay"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    seen_at: Mapped[datetime] = created_at()
+
+
 __all__ = [
     "User",
     "Permission",
@@ -192,6 +200,7 @@ __all__ = [
     "Deputy",
     "UserSession",
     "LoginAttempt",
+    "KerberosReplay",
     "UniqueConstraint",
     "UUID",
 ]

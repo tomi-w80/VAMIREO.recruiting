@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.4 (Phasen 1 bis 5, Korrektur 4) |
+| Version | 0.5.5 (Phasen 1 bis 5, Korrektur 5) |
 | Stand | 10.12.2026 |
 | Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls; ab 0.5.1 Gestaltung des Karriereportals; ab 0.5.2 Abruf des Bewerbungspostfachs (E-Mail-Eingang, IMAP). |
 
@@ -27,6 +27,8 @@ Jede Person sieht nur die Seiten, für die sie das Recht hat. Die Gruppe **Info*
 - **Administratoren haben keine fachlichen Rechte.** Die Rolle „Administrator“ erlaubt die technische Verwaltung, aber keinen Zugriff auf Bewerbungen. Wer Bewerbungen bearbeiten soll, braucht zusätzlich eine fachliche Rolle.
 - **Neue Benutzer haben keine Rechte.** Das gilt für lokal angelegte Konten und für Konten, die bei der ersten LDAP-Anmeldung entstehen.
 - **Keine Selbstvergabe.** Niemand kann sich selbst Rollen zuweisen oder eine Rolle ändern, die er selbst innehat.
+- **Administration nur mit lokalen Konten (ab 0.5.5).** Rollen mit Systemrechten (alles im Bereich „sys“) lassen sich nur lokalen Konten zuweisen. So bleibt die Administration auch bei einem AD-Ausfall möglich. Hat ein Domänenkonto aus einer älteren Version noch eine solche Rolle, wirken deren Systemrechte nicht mehr; die Benutzerseite zeigt dann den Hinweis „Administrationsrechte wirken nicht: Domänenkonto“. Fachliche Rollen dürfen Domänenkonten weiterhin erhalten.
+- **Zwei-Faktor-Anmeldung für Administration immer an (ab 0.5.5).** Wer Systemrechte hat, muss die Zwei-Faktor-Anmeldung einrichten und kann sie nicht abschalten. Eine Einstellung zum Abschalten gibt es nicht mehr.
 - **Genau eine AD-Gruppe.** Die AD-Gruppe entscheidet nur, *ob* sich jemand anmelden darf. Rollen und Zuständigkeiten werden ausschließlich hier vergeben.
 - **Interne Deaktivierung hat Vorrang** vor der AD-Gruppe und beendet laufende Sitzungen sofort.
 - **Gleichzeitige Bearbeitung:** Haben zwei Personen denselben Datensatz geöffnet, wird die zweite Änderung abgewiesen („Der Datensatz wurde zwischenzeitlich geändert“). Die Seite neu laden und die Änderung erneut vornehmen.
@@ -78,7 +80,7 @@ Jede Rollenzuweisung hat einen Geltungsbereich:
 
 Für Rollen mit Zugriff auf Bewerberdaten ist eine **Begründung** Pflicht. Optional kann ein Ablaufdatum gesetzt werden. Vergabe und Entzug wirken bei der nächsten Anfrage der betroffenen Person; ein erneutes Anmelden ist nicht nötig.
 
-Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend (abschaltbar in den Einstellungen, nicht empfohlen; OE-11).
+Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend und nicht abschaltbar (OE-11, entschieden 0.5.5). Rollen mit Systemrechten können nur lokalen Konten zugewiesen werden; ändert man eine Rolle so, dass sie Systemrechte erhält, obwohl ein Domänenkonto sie innehat, wird die Änderung abgewiesen.
 
 ## 4. Organisationsstruktur
 
@@ -90,6 +92,13 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 - Mitglieder einer Einheit erhalten bei einer Weiterleitung an die Einheit die Aufgabe „Zur Sichtung“. Damit sie die Bewerbung öffnen und entscheiden können, brauchen sie zusätzlich eine Rolle mit Geltungsbereich „Nur zugewiesene Bewerbungen“ (z. B. Fachbereichsleitung).
 - Einheiten ohne verantwortliche oder zuständige Person werden in der Übersicht markiert.
 - **Anschrift und Kontakt** (seit 0.3.1): Straße, PLZ, Ort, Telefon, E-Mail und Internetseite (nur `http(s)://`). Bei Gesellschaften erscheinen diese Angaben im Kopf des Karriereportals (siehe 6, „Gesellschaft im Karriereportal“). Leere Felder werden nicht angezeigt.
+
+### 4.1 Logos (ab 0.5.5)
+
+Unter **sys → Organisation** stehen am Seitenende zwei Karten (Recht `system.settings.manage`; bis 0.5.4 lagen sie unter sys → Einstellungen):
+
+- **Logo der Anwendung:** erscheint oben links in der Kopfzeile. PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. **Entfernen** stellt das VAMIREO-Logo wieder her. Ohne eigenes Logo zeigt die Anwendung unverändert das Original-Logo. Das VAMIREO-Logo bleibt unabhängig davon in Software-Info, Handbuch und als App-Symbol sichtbar (Technische Anforderungen VAMIREO, TA-K01, TA-O02).
+- **Logo des Karriereportals:** Ein dort hochgeladenes Bild (PNG, JPEG oder WebP, höchstens 1 MB, Inhalt wird geprüft) erscheint nur im Kopf des Karriereportals, z. B. das Logo der Gesellschaft. Ohne eigenes Portal-Logo zeigt das Portal das Logo der Anwendung. Hochladen und Entfernen werden im Audit-Protokoll festgehalten (`config.portal_logo.updated`, `config.portal_logo.reset`). Das Logo der Website bitte als Datei von der für die Website zuständigen Stelle beziehen; die Anwendung lädt keine Bilder von anderen Servern nach.
 
 ## 5. LDAP/Active Directory
 
@@ -122,6 +131,47 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 - Es gibt keinen automatischen Rückfall von LDAP auf lokale Anmeldung. Die Kontoart wird auf der Anmeldeseite ausdrücklich gewählt.
 - AD-Passwörter werden weder gespeichert noch protokolliert.
 
+### 5.1 Windows-Anmeldung (Single Sign-on, ab 0.5.5)
+
+Auf den **Terminalservern** und auf PCs der Domäne meldet der Browser die Person mit ihrer Windows-Anmeldung an (Kerberos über „Negotiate“). Eine erneute Passworteingabe entfällt. Dafür braucht es keinen zusätzlichen Anmeldedienst; die Anwendung prüft das Kerberos-Ticket selbst.
+
+**Was geprüft wird:** wie bei der Passwortanmeldung per LDAP – Konto aktiv und nicht abgelaufen, Mitglied der Zugangsgruppe, intern nicht deaktiviert. Neue Personen erhalten keine Rechte. Sitzungen aus der Windows-Anmeldung werden im selben Intervall gegen das AD nachgeprüft. **Voraussetzung ist deshalb eine funktionierende LDAP-Anbindung (Abschnitt 5).**
+
+**Was nicht geht (bewusst):**
+- Administration per Windows-Anmeldung: Systemrechte haben nur lokale Konten (Abschnitt 1).
+- NTLM: Wird abgewiesen. Funktioniert Kerberos nicht (z. B. Aufruf über die IP-Adresse statt über den Namen), erscheint die normale Anmeldeseite.
+- Jedes Ticket gilt nur einmal (Schutz vor Wiedereinspielen).
+
+**Einrichtung durch die IT (einmalig):**
+
+1. **DNS-Name festlegen**, unter dem alle die Anwendung aufrufen, z. B. `recruiting.firma.local`. Kerberos funktioniert nur über diesen Namen, nicht über die IP-Adresse und nicht über einen CNAME, der auf einen anderen Namen zeigt (dann den Ziel-A-Eintrag verwenden).
+2. **Dienstkonto im AD anlegen**, z. B. `svc-recruiting-http`: ohne Anmelderechte an Rechnern, Passwort läuft nicht ab. Unter *Konto* „Dieses Konto unterstützt Kerberos AES 256-Bit-Verschlüsselung“ aktivieren.
+3. **SPN eintragen** (auf einem DC, als Domänen-Administrator):
+   `setspn -S HTTP/recruiting.firma.local FIRMA\svc-recruiting-http`
+4. **Keytab erzeugen** (nur AES, kein RC4):
+   `ktpass /princ HTTP/recruiting.firma.local@FIRMA.LOCAL /mapuser FIRMA\svc-recruiting-http /crypto AES256-SHA1 /ptype KRB5_NT_PRINCIPAL /pass * /out recruiting.keytab`
+   `ktpass` setzt dabei das Passwort des Dienstkontos neu. Die Keytab ist ein Schlüssel: nur verschlüsselt übertragen und nicht aufbewahren, wo andere sie lesen können.
+5. **Keytab auf dem Server ablegen** als `secrets/kerberos.keytab` (Rechte wie die übrigen Secrets) und das Backend neu starten: `docker compose up -d backend`.
+6. **sys → LDAP/AD → Windows-Anmeldung:** Realm eintragen (z. B. `FIRMA.LOCAL`), „Windows-Anmeldung einschalten“, speichern. Die Seite zeigt die Prinzipale und die Verschlüsselung der Keytab und nennt fehlende Voraussetzungen. Die Schlüssel selbst werden nie angezeigt.
+7. **Browser auf den Terminalservern freigeben** (Gruppenrichtlinie), damit sie das Ticket senden:
+   - **Edge und Chrome:** Richtlinie `AuthServerAllowlist` = `recruiting.firma.local` (Edge: *Microsoft Edge → HTTP-Authentifizierung*; Chrome: *Google Chrome → HTTP-Authentifizierung*). Alternativ die Adresse in die Zone „Lokales Intranet“ aufnehmen (*Internetsteuerung → Sicherheit → Site-zu-Zonen-Zuweisungsliste*, Wert 1).
+   - **Firefox:** Richtlinie `Authentication → SPNEGO` = `recruiting.firma.local` (entspricht `network.negotiate-auth.trusted-uris`).
+
+**Einstellungen:**
+
+| Feld | Hinweis |
+|---|---|
+| Windows-Anmeldung einschalten | Aus = die Schaltfläche erscheint nicht, der Anmeldeendpunkt antwortet nicht. |
+| Kerberos-Realm | Die Domäne in Großbuchstaben. Tickets aus anderen Realms werden abgewiesen. |
+| Automatisch anmelden | An: Die Anmeldeseite versucht die Windows-Anmeldung sofort und leitet bei Erfolg direkt weiter. Aus: nur über die Schaltfläche „Mit Windows-Anmeldung anmelden“. Nach dem Abmelden wird im selben Browserfenster nicht automatisch neu angemeldet. |
+
+Optional lässt sich in der `.env` mit `RECRUITING_KERBEROS_SERVICE_PRINCIPAL=HTTP/recruiting.firma.local@FIRMA.LOCAL` festlegen, dass nur genau dieser Prinzipal der Keytab angenommen wird.
+
+**Fehlersuche:**
+- *„Dieser Rechner hat kein Windows-Anmeldeticket gesendet“*: Browser-Richtlinie aus Schritt 7 fehlt, Aufruf nicht über den eingetragenen Namen, oder der Rechner ist nicht in der Domäne. Auf dem Terminalserver mit `klist` prüfen, ob ein Ticket für `HTTP/recruiting.firma.local` geholt wurde.
+- *Windows-Anmeldung fehlgeschlagen*: Im Audit-Protokoll steht bei „Anmeldung fehlgeschlagen“ der Grund, z. B. `invalid_ticket` (Keytab passt nicht zum SPN oder die Schlüsselversion ist veraltet – nach erneutem `ktpass` die neue Keytab ablegen), `not_in_group`, `account_disabled`, `foreign_realm`, `ntlm_not_allowed`.
+- Die Uhrzeit von Server und Domänencontrollern darf höchstens 5 Minuten abweichen (NTP).
+
 ## 6. Einstellungen
 
 **Administration → Einstellungen**
@@ -130,12 +180,11 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 |---|---|---|
 | Inaktivitäts-Zeitlimit der Sitzung | 30 min | 5–480 min |
 | Maximale Sitzungsdauer | 10 h | 1–24 h |
-| Zwei-Faktor-Pflicht für Systemrechte | an | – |
+| Zwei-Faktor-Pflicht für Systemrechte | immer an (nicht abschaltbar) | – |
 | Fehlversuche bis zur Sperre (lokal) | 5 | 3–20 |
 | Sperrdauer | 15 min | 1–1440 min |
 | Fehlgeschlagene Anmeldungen je IP-Adresse in 15 Minuten | 20 | 5–1000 |
 | Primärfarbe | `#0069b4` | `#RRGGBB` |
-| Eigenes Logo | Original-Logo | PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. Entfernen stellt das Original-Logo wieder her. |
 | Öffentliche Adresse der Anwendung | leer | z. B. `https://bewerbung.example.invalid`; Grundlage für Links in E-Mails, öffentliche Stellenlinks und QR-Codes. **Vor dem ersten Veröffentlichen eintragen.** Ohne diese Adresse werden interne E-Mails mit Link nicht versendet (Weiterleitung an Fachbereiche, neue Zuständigkeit, Erinnerungen); es erscheint nur der Hinweis in der Anwendung. Die Seite zeigt dann eine Warnung. |
 | Name des Unternehmens | Lebenshilfe Harzkreis-Quedlinburg gGmbH | erscheint mittig in der Kopfzeile; Platzhalter `{{unternehmen}}`, wenn der Stelle keine Gesellschaft zugeordnet ist |
 | Adressen von VAMIREO.doku, VAMIREO.erp, VAMIREO.project | leer | Einträge im Anwendungsumschalter der Seitennavigation; leer = ausgeblendet. Nur `http(s)://`-Adressen. VAMIREO.recruiting funktioniert ohne die anderen Anwendungen. |
@@ -155,9 +204,7 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 | Aufbewahrung des Audit-Protokolls | 24 Monate | 6–120 Monate; Grundlage für `purge-audit-log` (siehe 7) |
 | Update-Mitteilungen | ein | Alle Mitarbeitenden bei einer neuen Version per E-Mail informieren (siehe 17). Darunter steht, welche Version zuletzt wann an wie viele Personen gemeldet wurde. |
 
-Wird kein eigenes Logo hochgeladen, verwendet die Anwendung unverändert das bereitgestellte Original-Logo.
-
-**Logo des Karriereportals (seit 0.5.1).** Unter den Einstellungen steht die Karte „Logo des Karriereportals“. Ein dort hochgeladenes Bild (PNG, JPEG oder WebP, höchstens 1 MB, Inhalt wird geprüft) erscheint nur im Kopf des Karriereportals, z. B. das Logo der Gesellschaft; die Anwendung selbst behält ihr Logo. Ohne eigenes Portal-Logo zeigt das Portal das Logo der Anwendung. Hochladen und Entfernen werden im Audit-Protokoll festgehalten (`config.portal_logo.updated`, `config.portal_logo.reset`). Das Logo der Website bitte als Datei von der für die Website zuständigen Stelle beziehen; die Anwendung lädt keine Bilder von anderen Servern nach.
+Die beiden Logos (Anwendung und Karriereportal) werden seit 0.5.5 unter **sys → Organisation** hochgeladen (siehe 4.1).
 
 ## 7. Audit-Protokoll
 
@@ -273,7 +320,7 @@ Seit 0.3.1 gibt es für längere Texte einen Editor mit Werkzeugleiste: Stellent
 **sys → Info** (für alle angemeldeten Personen)
 
 - **Software-Info:** installierte Version, Projektstatus und die Änderungen je Version. Quelle sind `VERSION`, `docs/ENTWICKLUNGSPLAN.md` und `CHANGELOG.md` im Repository; die Inhalte werden beim Bau des Images übernommen und passen damit immer zur installierten Version.
-- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text.
+- **Handbuch:** Benutzerhandbuch und dieses Administrationshandbuch mit Inhaltsverzeichnis, ebenfalls beim Bau aus `docs/` übernommen. Verweise auf weitere Projektdateien erscheinen dort als Text. Seit 0.5.5 mit **Suche** über beide Handbücher und **Druckansicht** (Schaltfläche „Drucken“, auch „Als PDF speichern“). Die Suche läuft vollständig im Browser; es werden keine Suchbegriffe an den Server gesendet oder protokolliert.
 - Die technische Seite **Systeminformationen** (Recht `system.info.read`) bleibt davon getrennt.
 
 ## 17. Update-Mitteilungen per E-Mail

@@ -7,7 +7,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.authn import passwords, sessions
-from app.authz.permissions import APPLICANT_DATA_PERMISSIONS, OBJECT_PERMISSIONS
+from app.authz.permissions import (
+    ADMIN_ONLY_LOCAL_MESSAGE,
+    APPLICANT_DATA_PERMISSIONS,
+    OBJECT_PERMISSIONS,
+    admin_permissions,
+)
 from app.authz.principal import Principal
 from app.core.errors import AppError, bad_request, conflict, forbidden, not_found
 from app.core.time import berlin_today, utcnow
@@ -156,6 +161,8 @@ def assign_role(
     else:
         org_unit_id = None
     perms = role.permission_keys
+    if user.account_type != "local" and admin_permissions(perms):
+        raise bad_request(ADMIN_ONLY_LOCAL_MESSAGE, {"role_id": "Nur für lokale Konten"})
     reason = (reason or "").strip() or None
     needs_reason = bool(perms & APPLICANT_DATA_PERMISSIONS) or (scope_type == "global" and perms & OBJECT_PERMISSIONS)
     if needs_reason and not reason:

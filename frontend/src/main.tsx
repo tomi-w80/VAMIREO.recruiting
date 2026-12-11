@@ -6,12 +6,14 @@ import { ApiError } from "./api/client";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthContext";
 import { applyTheme } from "./components/shell/theme";
+import { registerPwa } from "./pwa";
 import "./styles/app.css";
 
 // Die interne Anwendung liegt unter /app, das öffentliche Portal unter /karriere (eigener Einstieg portal.html).
 if (!window.location.pathname.startsWith("/app")) window.history.replaceState(null, "", "/app/");
 
 applyTheme();
+registerPwa();
 
 const queryClient = new QueryClient({
   defaultOptions: {

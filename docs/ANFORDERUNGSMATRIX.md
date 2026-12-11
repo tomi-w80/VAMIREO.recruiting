@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Implementierungsstand | Version 0.5.4 (Phasen 1 bis 5, Korrekturen 0.5.1 bis 0.5.4). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.5.5 (Phasen 1 bis 5, Korrekturen 0.5.1 bis 0.5.5). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -329,7 +329,7 @@
 | LF-06 | Architekturplan, Datenbankmodell, Rollen-/Rechtematrix, Workflow-/Statusmatrix | P0-01 bis P0-04 | `docs/` | umgesetzt |
 | LF-07 | OpenAPI-Dokumentation; Unit-, Integrations-, API-, E2E-Tests; ausschließlich fiktive Testdaten | alle | CI-Lauf | in Arbeit |
 
-### EX – Ergänzungen des Auftraggebers (0.3.1)
+### EX – Ergänzungen des Auftraggebers (ab 0.3.1)
 
 Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur allgemein enthalten sind (vgl. §23 „System- und Versionsinformationen“, §32 Handbücher).
 
@@ -343,6 +343,11 @@ Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur a
 | EX-06 | Alle Mitarbeitenden über Updates per E-Mail informieren | P3-16 | ZT-EX-06 | U, A, E | getestet (bestanden, E-Mail als Simulation: SMTP-Testserver, Mailpit) (Abbestellen: OE-41) |
 | EX-07 | E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird (Wunsch vom 10.12.2026) | P4-06 | ZT-EX-07 | A | getestet (bestanden, Simulation) – Weiterleitung an Fachbereiche (seit 0.3.0) und neue Zuständigkeit in der Personalabteilung (0.4.0); ohne öffentliche Adresse nur Hinweis in der Anwendung |
 | EX-08 | Bewerbungen aus dem Bewerbungspostfach (`bewerbung@…`, Kopano/IMAP) ohne Abschreiben übernehmen (Wunsch vom 10.12.2026); ergänzt BW-04 | P5-08 | ZT-EX-08 | A, E | getestet (bestanden, Simulation: IMAP-Testserver `test-imap`; kein Nachweis gegen Kopano) – Übernahme per Klick, Zuordnung, Verwerfen; keine automatische Anlage (OE-52) |
+| EX-09 | Administration nur mit lokalen Konten, immer mit Zwei-Faktor-Anmeldung; Anmeldung als Administration ohne AD möglich (Technische Anforderungen VAMIREO, 11.12.2026; OE-11) | P5-09 | ZT-EX-09 | A | getestet (bestanden) |
+| EX-10 | Windows-Anmeldung (Single Sign-on) auf den Terminalservern und Domänen-PCs (Wunsch vom 11.12.2026) | P5-09 | ZT-EX-10 | U, A | getestet (bestanden, Simulation: Kerberos-Tickets vom Samba-Test-AD; kein Windows-Client, nicht gegen das AD des Auftraggebers; Einzelheiten OE-54) |
+| EX-11 | Installation als App auf Computer, Smartphone und Tablet (Technische Anforderungen VAMIREO) | P5-09 | ZT-EX-11 | E | getestet (bestanden: Manifest, Service Worker, Offline-Seite im Browser-Test; Installation auf realen Geräten ausstehend; App-Symbol OE-53) |
+| EX-12 | Handbuch durchsuchbar und druckbar (Technische Anforderungen VAMIREO); ergänzt EX-03 | P5-09 | ZT-EX-12 | U, E | getestet (bestanden) |
+| EX-13 | Logo oben links austauschbar, Hochladen unter sys → Organisation (Technische Anforderungen VAMIREO) | P5-09 | ZT-EX-13 | A, E | getestet (bestanden) |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 

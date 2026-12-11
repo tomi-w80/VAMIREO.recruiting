@@ -26,7 +26,6 @@ def contrast_with_white(color: str) -> float:
 class SystemSettings(BaseModel):
     session_idle_minutes: int = Field(default=30, ge=5, le=480)
     session_absolute_hours: int = Field(default=10, ge=1, le=24)
-    mfa_required_for_admins: bool = True
     local_lockout_threshold: int = Field(default=5, ge=3, le=20)
     local_lockout_minutes: int = Field(default=15, ge=1, le=1440)
     login_rate_limit_per_ip: int = Field(default=20, ge=5, le=1000)

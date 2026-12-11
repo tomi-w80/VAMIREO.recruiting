@@ -7,6 +7,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.authn.deps import require_system
+from app.authz.permissions import admin_permissions
 from app.authz.principal import Principal
 from app.db.session import get_db
 from app.models import Deputy, OrgUnit, OrgUnitMember, User, UserRoleAssignment
@@ -43,6 +44,7 @@ def _assignment_out(a: UserRoleAssignment) -> RoleAssignmentOut:
         granted_at=a.granted_at,
         valid_until=a.valid_until,
         revoked_at=a.revoked_at,
+        admin_rights_ineffective=a.user.account_type != "local" and bool(admin_permissions(a.role.permission_keys)),
     )
 
 

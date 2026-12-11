@@ -6,10 +6,10 @@ import uuid
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.authz.permissions import BY_KEY
+from app.authz.permissions import ADMIN_ONLY_LOCAL_MESSAGE, BY_KEY, admin_permissions
 from app.authz.principal import Principal
 from app.core.errors import bad_request, conflict, forbidden, not_found
-from app.models import Role, RolePermission, UserRoleAssignment
+from app.models import Role, RolePermission, User, UserRoleAssignment
 from app.services import audit
 from app.services.admin_guard import ensure_admin_remains
 
@@ -69,6 +69,26 @@ def create_role(db: Session, actor: Principal, name: str, description: str, perm
     return role
 
 
+def _ensure_only_local_holders(db: Session, role: Role) -> None:
+    """Eine Rolle erhält Administrationsrechte nur, wenn sie keinem Domänenkonto zugewiesen ist (TA-P01)."""
+    holders = db.execute(
+        select(func.count())
+        .select_from(UserRoleAssignment)
+        .join(User, User.id == UserRoleAssignment.user_id)
+        .where(
+            UserRoleAssignment.role_id == role.id,
+            UserRoleAssignment.revoked_at.is_(None),
+            User.account_type != "local",
+        )
+    ).scalar_one()
+    if holders:
+        raise bad_request(
+            f"{ADMIN_ONLY_LOCAL_MESSAGE} Die Rolle ist {holders} Domänenkonto/-konten zugewiesen; "
+            "entziehen Sie diese Zuweisungen zuerst.",
+            {"permissions": "Nur für lokale Konten"},
+        )
+
+
 def update_role(
     db: Session,
     actor: Principal,
@@ -96,6 +116,8 @@ def update_role(
             if _holds_role(db, actor, role.id):
                 raise forbidden("Sie können die Rechte einer Rolle, die Sie selbst innehaben, nicht ändern.")
             ensure_admin_remains(db, role_override=(role.id, new))
+            if admin_permissions(new - old):
+                _ensure_only_local_holders(db, role)
             role.permissions = [RolePermission(permission_key=p) for p in sorted(new)]
             details["added"] = sorted(new - old)
             details["removed"] = sorted(old - new)

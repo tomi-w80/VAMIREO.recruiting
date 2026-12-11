@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { APP_VERSION, projectStatus, releases } from "./docs";
 import { headings, slug } from "./Markdown";
+import { highlight, search, sections } from "./search";
 
 describe("Software-Info", () => {
   it("liest Version, Projektstatus und Changelog aus dem Repository", () => {
@@ -21,6 +22,59 @@ describe("Handbuch", () => {
     expect(toc).toEqual([
       { level: 2, text: "1. Start", id: "1-start" },
       { level: 3, text: "1.1 Code und mehr", id: "1-1-code-und-mehr" },
+    ]);
+  });
+});
+
+describe("Handbuchsuche", () => {
+  const doc = [
+    "# Titel",
+    "Vorwort ohne Abschnitt.",
+    "## 1. Anmeldung",
+    "Mit **Windows-Anmeldung** ohne Passwort; siehe [Abschnitt](#x).",
+    "```",
+    "## keine Überschrift im Code",
+    "```",
+    "### 1.1 Zwei-Faktor",
+    "| Feld | Wert |",
+    "|---|---|",
+    "| Pflicht | immer an |",
+    "## 2. Löschsperre",
+    "Eine Löschsperre verhindert die Löschung. Löschsperre erneut.",
+  ].join("\n");
+
+  it("zerlegt in Abschnitte und entfernt Auszeichnung", () => {
+    const list = sections(doc);
+    expect(list.map((s) => s.id)).toEqual(["1-anmeldung", "1-1-zwei-faktor", "2-loeschsperre"]);
+    expect(list[0]?.text).toContain("Mit Windows-Anmeldung ohne Passwort; siehe Abschnitt.");
+    expect(list[0]?.text).toContain("keine Überschrift im Code");
+    expect(list[1]?.text).toBe("Feld Wert Pflicht immer an");
+  });
+
+  it("findet alle Wörter unabhängig von der Schreibweise, Titeltreffer zuerst", () => {
+    const list = sections(doc);
+    expect(search(list, "x")).toEqual([]);
+    expect(search(list, "LÖSCHSPERRE")[0]?.section.id).toBe("2-loeschsperre");
+    expect(search(list, "löschsperre")[0]?.count).toBe(3);
+    expect(search(list, "windows passwort").map((h) => h.section.id)).toEqual(["1-anmeldung"]);
+    expect(search(list, "windows faktor")).toEqual([]);
+    const hit = search(list, "immer")[0];
+    expect(hit?.section.id).toBe("1-1-zwei-faktor");
+    expect(hit?.snippet).toContain("immer an");
+  });
+
+  it("hebt Treffer hervor, ohne Sonderzeichen als Muster zu deuten", () => {
+    expect(highlight("Eine Löschsperre, eine löschsperre.", "löschsperre")).toEqual([
+      { text: "Eine ", match: false },
+      { text: "Löschsperre", match: true },
+      { text: ", eine ", match: false },
+      { text: "löschsperre", match: true },
+      { text: ".", match: false },
+    ]);
+    expect(highlight("a (b) c", "(b)")).toEqual([
+      { text: "a ", match: false },
+      { text: "(b)", match: true },
+      { text: " c", match: false },
     ]);
   });
 });

@@ -34,7 +34,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Abhängigkeiten
-        run: pip install -e "backend[dev]" pip-audit
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libkrb5-dev
+          pip install -e "backend[dev]" pip-audit
       - name: Lint
         working-directory: backend
         run: ruff check app tests migrations && ruff format --check app tests migrations
@@ -46,11 +48,14 @@ jobs:
           bash deploy/test-ad/gen-certs.sh
           docker build -t vamireo-recruiting-test-ad deploy/test-ad
           docker run -d --name test-ad --hostname test-ad --cap-add SYS_ADMIN \
-            -p 127.0.0.1:16636:636 -v "$PWD/deploy/test-ad/certs:/certs:ro" vamireo-recruiting-test-ad
+            -p 127.0.0.1:16636:636 -p 127.0.0.1:16088:88 -v "$PWD/deploy/test-ad/certs:/certs:ro" \
+            vamireo-recruiting-test-ad
           for i in $(seq 1 90); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' test-ad)" = healthy ] && break; sleep 2
           done
           [ "$(docker inspect -f '{{.State.Health.Status}}' test-ad)" = healthy ] || { docker logs test-ad | tail -30; exit 1; }
+          # Keytab des fiktiven Dienstkontos für die Windows-Anmeldung (Kerberos-Tests)
+          docker cp test-ad:/var/lib/samba/http.keytab deploy/test-ad/certs/http.keytab
       - name: Tests (echte PostgreSQL, Test-AD)
         working-directory: backend
         env:

@@ -27,7 +27,7 @@ services:
     cap_add: [SYS_ADMIN]
     volumes: [./deploy/test-ad/certs:/certs:ro]
     networks: [testad]
-    ports: ["127.0.0.1:16636:636"]
+    ports: ["127.0.0.1:16636:636", "127.0.0.1:16088:88"]
   # IMAP-Testserver: simuliertes Bewerbungspostfach mit zwei fiktiven Nachrichten (E-Mail-Eingang, 0.5.2)
   test-imap:
     build: { context: deploy/test-imap }

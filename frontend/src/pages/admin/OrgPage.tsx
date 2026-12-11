@@ -4,6 +4,7 @@ import { useAction, useOrgUnits, useUserOptions } from "../../api/hooks";
 import type { OrgUnit } from "../../api/types";
 import { MEMBER_FUNCTIONS, UNIT_TYPES } from "../../components/format";
 import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError, useConfirm } from "../../components/ui";
+import { LogoSection } from "./LogoSection";
 
 const typeOptions = Object.entries(UNIT_TYPES).map(([value, label]) => ({ value, label }));
 
@@ -105,6 +106,7 @@ export function OrgPage() {
           {!unit && !creating && <p className="muted">Wählen Sie eine Einheit aus.</p>}
         </div>
       </div>
+      <LogoSection />
     </>
   );
 }

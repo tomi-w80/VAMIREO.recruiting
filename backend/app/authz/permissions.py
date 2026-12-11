@@ -120,6 +120,17 @@ APPLICANT_DATA_PERMISSIONS = frozenset(
 )
 # Rechte, die nur Administratoren zugeschrieben werden und für die die MFA-Richtlinie greift.
 MFA_SENSITIVE_PREFIX = "system."
+#: Administrationsrechte: nur für lokale Konten wirksam und nur mit Zwei-Faktor-Anmeldung (TA-P01, TA-P03).
+ADMIN_PERMISSION_PREFIX = MFA_SENSITIVE_PREFIX
+ADMIN_ONLY_LOCAL_MESSAGE = (
+    "Rollen mit Administrationsrechten können nur lokalen Konten zugewiesen werden. Die Anmeldung als "
+    "Administration muss auch ohne Active Directory funktionieren. Legen Sie dafür ein eigenes lokales Konto an."
+)
+
+
+def admin_permissions(perms: frozenset[str] | set[str]) -> set[str]:
+    """Administrationsrechte innerhalb einer Rechtemenge."""
+    return {p for p in perms if p.startswith(ADMIN_PERMISSION_PREFIX)}
 
 
 def _with_prefix(prefix: str) -> set[str]:

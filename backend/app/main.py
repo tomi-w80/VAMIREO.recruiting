@@ -8,6 +8,7 @@ from app.api.internal import applications, auth, dashboard, jobs, mail_intake, p
 from app.api.internal.admin import (
     audit,
     intake_config,
+    kerberos,
     ldap,
     mail_intake_config,
     org,
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
         roles,
         org,
         ldap,
+        kerberos,
         settings,
         smtp,
         intake_config,

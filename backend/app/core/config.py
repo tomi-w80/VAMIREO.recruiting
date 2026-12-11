@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = True
     api_docs_enabled: bool = False
 
+    # Windows-Anmeldung (Kerberos, 0.5.5): Keytab des Dienstkontos als Docker-Secret. Leere Datei = nicht eingerichtet.
+    kerberos_keytab: Path = Path("/run/secrets/kerberos.keytab")
+    # Optional: nur diesen Dienstprinzipal annehmen, z. B. HTTP/recruiting.example.de@EXAMPLE.DE
+    kerberos_service_principal: str = ""
+
     # Maximale Dauer einer LDAP-Anfrage während einer Benutzeranfrage (Sekunden)
     ldap_request_timeout: int = Field(default=5, ge=1, le=30)
 

@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.4 (Phasen 1 bis 5, Korrektur 4) |
+| Version | 0.5.5 (Phasen 1 bis 5, Korrektur 5) |
 | Stand | 10.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
 | Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht; ab 0.5.2 E-Mail-Eingang (Bewerbungen aus dem Bewerbungspostfach übernehmen). |
@@ -12,6 +12,8 @@ Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular
 ## 1. Anmeldung und Startseite
 
 - Die interne Oberfläche ist unter `https://<Adresse>/app/` erreichbar. Auf der Anmeldeseite wählen Sie **Unternehmenskonto** (Ihr Windows-/Active-Directory-Konto) oder **Lokales Konto** (nur für ausdrücklich eingerichtete Konten, z. B. Notfall-Administration).
+- **Windows-Anmeldung (ab 0.5.5, wenn eingerichtet):** Auf dem Terminalserver und auf PCs der Domäne werden Sie ohne Passworteingabe angemeldet – entweder sofort beim Öffnen der Seite oder über die Schaltfläche **„Mit Windows-Anmeldung anmelden“**. Klappt das nicht (z. B. auf einem privaten Gerät), melden Sie sich wie gewohnt mit Benutzername und Passwort an. Nach dem Abmelden bleiben Sie im selben Browserfenster abgemeldet, bis Sie die Schaltfläche wieder nutzen.
+- **Administrationskonten** sind immer lokale Konten und melden sich immer mit Zwei-Faktor-Anmeldung an.
 - Was Sie sehen, hängt von Ihren Rollen und deren Geltungsbereich ab. Ein neues Konto hat zunächst keine Rechte; die Rollen vergibt die Administration.
 - Die **Startseite** (Übersicht) zeigt Ihre offenen Aufgaben und Benachrichtigungen. Sie aktualisiert sich jede Minute. Überfällige Aufgaben sind markiert. „Als erledigt markieren“ schließt eine Aufgabe; „Alle als gelesen markieren“ leert die Benachrichtigungen.
 - Nach 30 Minuten ohne Aktivität werden Sie automatisch abgemeldet (Standardwert).
@@ -50,6 +52,8 @@ Unter **sys → Info**, für alle angemeldeten Personen:
 
 - **Software-Info:** installierte Version, aktueller Entwicklungsstand und was sich in jeder Version geändert hat (neueste Version aufgeklappt).
 - **Handbuch:** dieses Benutzerhandbuch und das Administrationshandbuch, jeweils mit Inhaltsverzeichnis zum Springen. Das Handbuch passt immer zur installierten Version.
+  - **Suchen (ab 0.5.5):** Das Feld „Im Handbuch suchen“ durchsucht beide Handbücher gleichzeitig. Mehrere Wörter müssen alle im selben Abschnitt vorkommen; Groß- und Kleinschreibung spielt keine Rolle. Die Trefferliste zeigt Abschnitt, Handbuch und einen Ausschnitt mit hervorgehobenem Suchwort; ein Klick springt zum Abschnitt, auch in das andere Handbuch.
+  - **Drucken (ab 0.5.5):** Die Schaltfläche **Drucken** öffnet den Druckdialog des Browsers. Gedruckt wird nur der Text des gewählten Handbuchs, ohne Navigation, Suche und Inhaltsverzeichnis, mit der Versionsnummer oben. Über „Als PDF speichern“ im Druckdialog entsteht eine PDF-Datei.
 - **Update-Mitteilung per E-Mail:** Nach jedem Update erhalten Sie einmal eine E-Mail „VAMIREO.recruiting ‹Version›: Neuerungen“ mit denselben Änderungen wie in der Software-Info – sofern für Ihr Konto eine E-Mail-Adresse hinterlegt ist. Die Administration kann diese Mitteilungen abschalten.
 
 ### 1.4 Texte formatieren (Editor)
@@ -67,11 +71,26 @@ Längere Texte – Stellenausschreibungen, die persönliche Nachricht bei der ma
 
 Mit der Tab-Taste gelangen Sie aus der Werkzeugleiste in das Textfeld. Text aus Word oder E-Mails kann eingefügt werden; Farben, Schriftarten, Bilder und Tabellen werden dabei bewusst entfernt, damit alle Texte einheitlich und sicher dargestellt werden.
 
+### 1.5 Als App installieren (ab 0.5.5)
+
+VAMIREO.recruiting lässt sich wie eine App auf dem Computer, Smartphone oder Tablet installieren. Sie startet dann in einem eigenen Fenster mit eigenem Symbol. Inhalt, Rechte und Anmeldung sind dieselben wie im Browser.
+
+| Gerät | So geht es |
+|---|---|
+| Windows (Edge, Chrome) | Benutzermenü (Profilbild oben rechts) → **„Als App installieren“**. Alternativ im Browsermenü „Apps“ → „Diese Website als App installieren“. Die App erscheint im Startmenü. |
+| Android (Chrome) | Benutzermenü → **„Als App installieren“** oder Browsermenü (⋮) → „App installieren“. |
+| iPhone und iPad (Safari) | Teilen-Symbol → **„Zum Home-Bildschirm“**. Apple bietet dafür keine Schaltfläche in der Anwendung an. |
+
+**Gut zu wissen:**
+- Die App braucht eine Verbindung zum Server (im Firmennetz bzw. über VPN). Ohne Verbindung erscheint die Seite „Keine Verbindung“. Bewerbungsdaten werden aus Datenschutzgründen nie auf dem Gerät gespeichert.
+- Nach einem Update erscheint oben im Inhalt der Hinweis **„Version … ist verfügbar“**. „Jetzt neu laden“ übernimmt die neue Version.
+- Deinstallieren wie jede andere App (Windows: Einstellungen → Apps; Smartphone: Symbol lange drücken).
+
 ## 2. Bewerberportal (Sicht der Bewerbenden)
 
 Das Portal ist ohne Anmeldung unter `https://<Adresse>/karriere/` erreichbar und auf Smartphones bedienbar.
 
-Das Portal ist der Stellenseite der Website der Gesellschaft nachempfunden (seit 0.5.1). Im Kopf jeder Seite stehen Logo, Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation und sys → Einstellungen). Darunter liegt ein hellblaues Band mit **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**. Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
+Das Portal ist der Stellenseite der Website der Gesellschaft nachempfunden (seit 0.5.1). Im Kopf jeder Seite stehen Logo, Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation, das Portal-Logo seit 0.5.5 ebenfalls dort). Darunter liegt ein hellblaues Band mit **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**. Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
 
 1. **Stellenangebote:** Überschrift (Standard „Unsere Stellenangebote“) und Einleitungstext, beides frei gepflegt unter sys → Einstellungen → Karriereportal. Darunter steht jede veröffentlichte Stelle als blaue Leiste mit Titel, Ort und Umfang.
    - Ein Klick auf die Leiste (oder Tab und dann Enter bzw. Leertaste) klappt die Stelle auf: Eckdaten, Aufgaben, Profil, Ansprechpartner, die Schaltfläche **Jetzt bewerben** und der Link **Stellenanzeige als eigene Seite**. Ein zweiter Klick klappt sie wieder zu.

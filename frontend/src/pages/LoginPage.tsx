@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { api } from "../api/client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { NO_AUTO_WINDOWS_LOGIN, api, windowsLogin } from "../api/client";
 import type { Me } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { Logo } from "../components/Logo";
@@ -22,12 +22,35 @@ export function AuthFrame({ title, children }: { title: string; children: React.
 }
 
 export function LoginPage() {
-  const { setMe, notice } = useAuth();
+  const { setMe, notice, branding } = useAuth();
   const [accountType, setAccountType] = useState<"ldap" | "local">("ldap");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [windowsBusy, setWindowsBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const autoTried = useRef(false);
+
+  async function tryWindows() {
+    setWindowsBusy(true);
+    setError(null);
+    try {
+      sessionStorage.removeItem(NO_AUTO_WINDOWS_LOGIN);
+      setMe(await windowsLogin<Me>());
+    } catch (err) {
+      setError(err);
+    } finally {
+      setWindowsBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    if (autoTried.current || !branding?.windows_login_auto) return;
+    autoTried.current = true;
+    if (sessionStorage.getItem(NO_AUTO_WINDOWS_LOGIN)) return;
+    // Automatischer Versuch: still scheitern, die Passwortanmeldung bleibt einfach stehen.
+    windowsLogin<Me>().then(setMe, () => undefined);
+  }, [branding?.windows_login_auto, setMe]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -47,6 +70,24 @@ export function LoginPage() {
     <AuthFrame title="Anmelden">
       {notice && !error && <Alert kind="warn">{notice}</Alert>}
       <ErrorAlert error={error} />
+      {branding?.windows_login && (
+        <div className="windows-login">
+          <button
+            className="btn primary"
+            type="button"
+            disabled={windowsBusy || busy}
+            onClick={() => void tryWindows()}
+          >
+            {windowsBusy ? "Windows-Anmeldung läuft …" : "Mit Windows-Anmeldung anmelden"}
+          </button>
+          <span className="hint">
+            Auf Rechnern und Terminalservern der Domäne ohne erneute Passworteingabe.
+          </span>
+          <p className="or-divider" aria-hidden="true">
+            oder
+          </p>
+        </div>
+      )}
       <form onSubmit={submit} noValidate>
         <div className="field">
           <span className="label" id="kontotyp">

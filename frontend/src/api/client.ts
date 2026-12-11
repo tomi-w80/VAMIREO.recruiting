@@ -71,3 +71,30 @@ export const api = {
   patch: <T>(p: string, b?: unknown) => request<T>("PATCH", p, b),
   del: <T>(p: string) => request<T>("DELETE", p),
 };
+
+/** sessionStorage-Schlüssel: nach dem Abmelden in diesem Tab keine automatische Windows-Anmeldung. */
+export const NO_AUTO_WINDOWS_LOGIN = "vamireo.noAutoWindowsLogin";
+
+/** Windows-Anmeldung (Kerberos): Der Browser sendet das Ticket nach der 401-„Negotiate“-Antwort selbst.
+ *  Fehler lösen bewusst keine Abmelde-Ereignisse aus – die Anmeldeseite bleibt einfach stehen. */
+export async function windowsLogin<T>(): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(API + "/auth/kerberos", {
+      method: "POST",
+      headers: { Accept: "application/json", "X-VAMIREO-Login": "1" },
+      credentials: "same-origin",
+    });
+  } catch {
+    throw new ApiError(0, "network", "Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Verbindung.");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message =
+      res.status === 401 && data?.code === "negotiate"
+        ? "Dieser Rechner hat kein Windows-Anmeldeticket gesendet. Bitte melden Sie sich mit Benutzername und Passwort an."
+        : (data?.message ?? "Die Windows-Anmeldung war nicht möglich.");
+    throw new ApiError(res.status, data?.code ?? "error", message);
+  }
+  return data as T;
+}

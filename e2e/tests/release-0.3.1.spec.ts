@@ -154,7 +154,7 @@ test("Administration: Anschrift der Gesellschaft, Datenschutzbeauftragte, Softwa
   // Organisationsformular zeigt die Kontaktfelder
   await page.goto("/app/admin/organisation");
   await page.getByRole("button", { name: COMPANY }).first().click();
-  await expect(page.getByLabel("Ort")).toHaveValue("Musterstadt");
+  await expect(page.getByLabel("Ort", { exact: true })).toHaveValue("Musterstadt");
   await axe(page, "Organisation mit Anschrift");
 
   // Update-Mitteilung: Der E-Mail-Versand wurde in Phase 2 eingerichtet (Mailpit, Simulation);

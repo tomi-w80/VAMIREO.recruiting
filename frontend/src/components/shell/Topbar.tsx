@@ -7,6 +7,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { formatDateTime } from "../format";
 import { Logo } from "../Logo";
 import { Disclosure } from "./Disclosure";
+import { useInstallPrompt } from "../../pwa";
 import { Icon } from "./Icon";
 import { useTheme } from "./theme";
 
@@ -88,6 +89,7 @@ function UserMenu() {
   const { me, logout } = useAuth();
   const navigate = useNavigate();
   const [theme, setTheme] = useTheme();
+  const install = useInstallPrompt();
   if (!me) return null;
   return (
     <Disclosure
@@ -128,6 +130,18 @@ function UserMenu() {
                 <Icon name="theme" size={18} /> {theme === "dark" ? "Helles Design" : "Dunkles Design"}
               </button>
             </li>
+            {install && (
+              <li>
+                <button
+                  onClick={() => {
+                    close();
+                    void install();
+                  }}
+                >
+                  <Icon name="install" size={18} /> Als App installieren
+                </button>
+              </li>
+            )}
             <li>
               <button onClick={() => void logout()}>
                 <Icon name="logout" size={18} /> Abmelden

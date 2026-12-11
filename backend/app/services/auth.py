@@ -7,15 +7,17 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.authn import passwords, sessions
-from app.authn.directory import AuthRejected, DirectoryError, DirectoryUnavailable
+from app.authn import kerberos, passwords, sessions
+from app.authn.directory import AuthRejected, DirectoryError, DirectoryUnavailable, DirectoryUser
 from app.authz.permissions import MFA_SENSITIVE_PREFIX
 from app.authz.principal import load_grants
+from app.core.config import get_settings
 from app.core.crypto import hmac_hex
 from app.core.errors import AppError
 from app.core.time import utcnow
 from app.models import LoginAttempt, User, UserSession
 from app.services import audit
+from app.services.kerberos import get_kerberos_settings, register_token
 from app.services.ldap_config import directory
 from app.services.ldap_sessions import sync_profile
 from app.services.settings import get_system_settings
@@ -97,14 +99,16 @@ def _rate_limited(db: Session, account_type: str, username: str, ip: str | None)
 def _mfa_flags(db: Session, user: User) -> tuple[bool, bool]:
     if user.mfa_enabled:
         return True, False
-    if get_system_settings(db).mfa_required_for_admins:
-        perms = {p for g in load_grants(db, user.id) for p in g.permissions}
-        if any(p.startswith(MFA_SENSITIVE_PREFIX) for p in perms):
-            return False, True
+    # Administrationsrechte verlangen immer die Zwei-Faktor-Anmeldung (TA-P03, nicht abschaltbar).
+    perms = {p for g in load_grants(db, user.id) for p in g.permissions}
+    if any(p.startswith(MFA_SENSITIVE_PREFIX) for p in perms):
+        return False, True
     return False, False
 
 
-def _success(db: Session, user: User, account_type: str, ip: str | None, user_agent: str | None) -> LoginResult:
+def _success(
+    db: Session, user: User, account_type: str, ip: str | None, user_agent: str | None, method: str | None = None
+) -> LoginResult:
     mfa_required, mfa_setup_required = _mfa_flags(db, user)
     token, sess = sessions.create(
         db, user, account_type, mfa_required=mfa_required, mfa_setup_required=mfa_setup_required, user_agent=user_agent
@@ -124,7 +128,12 @@ def _success(db: Session, user: User, account_type: str, ip: str | None, user_ag
         audit.Actor(user.id, ip),
         object_type="session",
         object_id=sess.id,
-        details={"account_type": account_type, "mfa_required": mfa_required, "mfa_setup_required": mfa_setup_required},
+        details={
+            "account_type": account_type,
+            "method": method or account_type,
+            "mfa_required": mfa_required,
+            "mfa_setup_required": mfa_setup_required,
+        },
     )
     db.commit()
     return LoginResult(token, sess, user)
@@ -205,11 +214,17 @@ def _login_ldap(db: Session, username: str, password: str, ip: str | None, user_
     except DirectoryError as exc:
         raise _fail(db, "ldap", username, ip, exc.code) from exc
 
+    user = _provision(db, du, username, ip, "ldap")
+    return _success(db, user, "ldap", ip, user_agent)
+
+
+def _provision(db: Session, du: DirectoryUser, username: str, ip: str | None, method: str) -> User:
+    """Domänenbenutzer anlegen bzw. abgleichen – gemeinsam für Passwort- und Windows-Anmeldung."""
     user = db.execute(select(User).where(User.directory_id == du.directory_id)).scalar_one_or_none()
     if user is None:
         clash = db.execute(select(User).where(User.username == du.username)).scalar_one_or_none()
         if clash is not None:
-            raise _fail(db, "ldap", username, ip, "username_conflict", clash)
+            raise _fail(db, method, username, ip, "username_conflict", clash)
         user = User(
             account_type="ldap",
             username=du.username,
@@ -230,13 +245,69 @@ def _login_ldap(db: Session, username: str, password: str, ip: str | None, user_
             audit.Actor(user.id, ip),
             object_type="user",
             object_id=user.id,
-            details={"account_type": "ldap"},
+            details={"account_type": "ldap", "method": method},
         )
     else:
         sync_profile(db, user, du)
     if not user.is_active:
-        raise _fail(db, "ldap", username, ip, "user_deactivated", user)
-    return _success(db, user, "ldap", ip, user_agent)
+        raise _fail(db, method, username, ip, "user_deactivated", user)
+    return user
+
+
+WINDOWS_FAILURE = "Die Windows-Anmeldung war nicht möglich. Bitte melden Sie sich mit Benutzername und Passwort an."
+
+
+def login_kerberos(
+    db: Session, token: bytes, ip: str | None, user_agent: str | None
+) -> tuple[LoginResult, bytes | None]:
+    """Windows-Anmeldung: Kerberos-Ticket prüfen, Benutzer im Verzeichnis nachschlagen, Sitzung anlegen."""
+    cfg = get_kerberos_settings(db)
+    if not (cfg.enabled and cfg.realm):
+        raise AppError(404, "kerberos_disabled", "Die Windows-Anmeldung ist nicht eingeschaltet.")
+    limited = _rate_limited(db, "kerberos", "", ip)
+    if limited:
+        raise _fail(
+            db,
+            "kerberos",
+            "",
+            ip,
+            limited,
+            status=429,
+            message="Zu viele fehlgeschlagene Anmeldeversuche. Bitte versuchen Sie es später erneut.",
+        )
+    # Jedes Ticket nur einmal – zusätzlich zur Wiederholungssperre der Kerberos-Bibliothek.
+    if not register_token(db, token):
+        raise _fail(db, "kerberos", "", ip, "replayed_ticket", message=WINDOWS_FAILURE)
+    app_settings = get_settings()
+    try:
+        result = kerberos.accept(
+            token, app_settings.kerberos_keytab, app_settings.kerberos_service_principal, cfg.realm
+        )
+    except kerberos.KerberosRejected as exc:
+        raise _fail(db, "kerberos", "", ip, exc.code, message=WINDOWS_FAILURE) from exc
+    try:
+        du, status, in_group = directory(db).lookup(result.username)
+    except DirectoryUnavailable as exc:
+        log.warning("Verzeichnisdienst nicht verfügbar: %s", exc.code)
+        raise _fail(
+            db,
+            "kerberos",
+            result.username,
+            ip,
+            exc.code,
+            status=503,
+            message="Der Verzeichnisdienst ist derzeit nicht erreichbar. Eine Anmeldung mit "
+            "Domänenkonto ist momentan nicht möglich.",
+        ) from exc
+    except (AuthRejected, DirectoryError) as exc:
+        raise _fail(db, "kerberos", result.username, ip, exc.code, message=WINDOWS_FAILURE) from exc
+    if status != "ok":
+        raise _fail(db, "kerberos", result.username, ip, status, message=WINDOWS_FAILURE)
+    if not in_group:
+        raise _fail(db, "kerberos", result.username, ip, "not_in_group", message=WINDOWS_FAILURE)
+    user = _provision(db, du, result.username, ip, "kerberos")
+    # Sitzungen aus der Windows-Anmeldung sind Domänensitzungen: gleiche LDAP-Nachprüfung wie bei Passwortanmeldung.
+    return _success(db, user, "ldap", ip, user_agent, method="kerberos"), result.output_token
 
 
 def logout(db: Session, sess: UserSession, ip: str | None) -> None:

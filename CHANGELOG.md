@@ -5,6 +5,33 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.5] – 2026-12-11
+
+Grundausstattung nach dem Dokument „Technische Anforderungen VAMIREO“ (Repository VAMIREO.sys, Fassung 1.2) und Windows-Anmeldung für die Terminalserver. **Nicht produktionsbereit.** Die Windows-Anmeldung ist nur gegen das Samba-Test-AD als Kerberos-Server geprüft (Simulation), nicht gegen Ihr Active Directory und nicht mit einem Windows-Browser.
+
+### Hinzugefügt
+
+- **Windows-Anmeldung (Single Sign-on):** Auf den Terminalservern und auf Domänen-PCs meldet der Browser die Person mit ihrer Windows-Anmeldung an (Kerberos/SPNEGO), ohne Eingabe von Benutzername und Passwort. Einrichtung unter sys → LDAP/Active Directory → „Windows-Anmeldung“; Voraussetzung sind ein Dienstkonto mit SPN `HTTP/<Hostname>` und eine Keytab-Datei (Administrationshandbuch §5.1). Ohne Einrichtung bleibt die Funktion unsichtbar.
+  - Es gelten dieselben Regeln wie bei der Anmeldung mit Passwort: Mitgliedschaft in der Zugangsgruppe, Sperre im AD, regelmäßige Nachprüfung der Sitzung.
+  - Nur Kerberos mit AES; NTLM wird abgelehnt. Wiederverwendete Tickets werden erkannt.
+  - Nach dem Abmelden wird nicht sofort wieder automatisch angemeldet; die Schaltfläche „Mit Windows-Anmeldung anmelden“ steht auf der Anmeldeseite.
+- **Als App installieren:** VAMIREO.recruiting lässt sich auf Computer, Smartphone und Tablet als App installieren (Benutzermenü → „Als App installieren“; auf iPhone und iPad über „Teilen“ → „Zum Home-Bildschirm“). Ohne Verbindung erscheint eine Hinweisseite; Bewerberdaten werden nie auf dem Gerät gespeichert. Bei einer neuen Version erscheint ein Hinweis mit „Neu laden“.
+- **Handbuch durchsuchbar:** Suchfeld über beide Handbücher mit hervorgehobenen Treffern und Sprung zum Abschnitt.
+- **Handbuch druckbar:** Schaltfläche „Drucken“; gedruckt wird nur der Text mit Versionsnummer, auch als PDF.
+
+### Geändert
+
+- **Administration nur mit lokalen Konten:** Systemrechte (Bereich sys) wirken nur noch für lokale Konten. Einem AD-Konto lassen sich keine Rollen mit Systemrechten mehr zuweisen; bestehende Zuweisungen bleiben sichtbar, wirken aber nicht und sind in der Benutzerverwaltung markiert. So bleibt die Administration auch bei Ausfall des AD möglich.
+- **Zwei-Faktor-Anmeldung für Administration immer an:** Die Einstellung „Zwei-Faktor-Pflicht für Systemrechte“ ist nicht mehr abschaltbar; Konten mit Systemrechten können ihre Zwei-Faktor-Anmeldung nicht entfernen (OE-11 entschieden).
+- **Logos unter sys → Organisation:** Logo der Anwendung und Logo des Karriereportals werden jetzt unter sys → Organisation hochgeladen statt unter sys → Einstellungen.
+- **Lizenz:** GNU GPL v3 für alle VAMIREO-Anwendungen bestätigt (OE-29 entschieden).
+
+### Hinweise zum Update
+
+- **Vor dem Update** `scripts/generate-secrets.sh` erneut ausführen: Es legt die (zunächst leere) Datei `secrets/kerberos.keytab` an. Ohne diese Datei startet `docker compose` nicht. Vorhandene Geheimnisse bleiben unverändert.
+- Haben bisher AD-Konten Systemrechte genutzt, vor dem Update ein lokales Administrationskonto mit Zwei-Faktor-Anmeldung einrichten.
+- Neue Datenbanktabelle `kerberos_replay` (Migration 0009), wird beim Start automatisch angelegt.
+
 ## [0.5.4] – 2026-12-11
 
 Korrektur zu 0.5.3. **Nicht produktionsbereit.**

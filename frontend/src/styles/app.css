@@ -760,6 +760,42 @@ td.actions {
   height: 86px;
   margin-bottom: var(--space-5);
 }
+.update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--brand);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.windows-login {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.windows-login .btn {
+  width: 100%;
+  justify-content: center;
+}
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
 .auth-foot {
   margin-top: var(--space-5);
   font-size: 0.8rem;
@@ -1368,6 +1404,99 @@ input.num {
   .handbook-toc {
     position: static;
     max-height: none;
+  }
+}
+
+/* Handbuchsuche (TA: Handbuch durchsuchbar) */
+.handbook-search {
+  margin-bottom: var(--space-4);
+}
+.handbook-search label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+.handbook-search input {
+  width: 100%;
+  max-width: 560px;
+}
+.search-hits {
+  margin: var(--space-3) 0 0;
+}
+.search-hits li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+.search-hits p {
+  margin: 4px 0 0;
+}
+mark {
+  background: #fff3a3;
+  color: #1a1a1a;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.print-only {
+  display: none;
+}
+
+/* Druckansicht des Handbuchs (und aller anderen Seiten): nur der Inhalt, schwarz auf weiß */
+@media print {
+  .topbar,
+  .sidebar,
+  .skip-link,
+  .update-banner,
+  .no-print,
+  .handbook-toc {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  html,
+  body,
+  .shell,
+  .content {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .shell-body,
+  .handbook {
+    display: block;
+  }
+  .content {
+    padding: 0;
+    max-width: none;
+  }
+  .card {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: none;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  table {
+    page-break-inside: auto;
+  }
+  tr,
+  h2,
+  h3,
+  h4 {
+    page-break-inside: avoid;
+  }
+  h2,
+  h3,
+  h4 {
+    page-break-after: avoid;
+  }
+  a {
+    color: #000;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
   }
 }
 
