@@ -50,8 +50,8 @@ export function MailIntakeConfigPage() {
         </div>
       </div>
       {/* Neu aufbauen, sobald gespeichert wurde: alte Testergebnisse gelten nicht mehr. */}
-      <StatusCard key={q.data.version} s={q.data} />
-      <ImapForm key={q.data.version} s={q.data} saved={saved} setSaved={setSaved} />
+      <StatusCard key={`status-${q.data.version}`} s={q.data} />
+      <ImapForm key={`form-${q.data.version}`} s={q.data} saved={saved} setSaved={setSaved} />
     </>
   );
 }

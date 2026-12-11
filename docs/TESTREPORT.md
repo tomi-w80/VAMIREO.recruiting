@@ -18,7 +18,7 @@
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
 | Bewerbungspostfach (IMAP) | **Simulation:** eigener IMAP-Testserver (`deploy/test-imap`, Python-Standardbibliothek) mit IMAPS und STARTTLS, Test-CA, `MOVE` und `UIDPLUS` abschaltbar; im E2E-Stack als Dienst `test-imap` mit zwei fiktiven Nachrichten. Kein Test gegen Kopano |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.2` und `vamireo-recruiting-proxy:0.5.2` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.3` und `vamireo-recruiting-proxy:0.5.3` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -38,7 +38,7 @@
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **33 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2) auf frischem Stack, mit den Images 0.5.2 |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **33 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2) auf frischem Stack, mit den Images 0.5.3 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -203,6 +203,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.3 (CI, Lauf 48781103392): Statuskarte und Formular erhielten denselben React-Schlüssel (Versionsnummer); React stellte die Statuskarte daraufhin doppelt dar (Browser-Test: zwei Schaltflächen „Verbindung testen“) | getrennte Schlüssel `status-…` und `form-…`; Browser-Tests lokal wiederholt (33 bestanden) |
 | 0.5.3 (Einrichtung beim Auftraggeber): Nach dem Speichern der Postfach-Einstellungen blieb die Meldung eines früheren Verbindungstests („Verbindung abgelehnt“ mit Port 993) stehen, obwohl Port 143 gespeichert und erreichbar war | Statuskarte wird nach dem Speichern neu aufgebaut |
 | 0.5.3 (Code-Durchsicht bei der Fehlersuche): Jeder automatische Abruf erhöhte die Version der Postfach-Einstellungen; Speichern nach mehr als einem Abrufzyklus hätte einen Versionskonflikt ergeben | Abrufstatus per `UPDATE` ohne Versionswechsel; `test_fetch_over_imaps_moves_messages_and_checks_attachments` prüft die Version |
 | 0.5.3 (Einrichtung beim Auftraggeber, kein Fehler der Anwendung): Kopano-Gateway ohne Zertifikat bzw. ohne STARTTLS in der Fähigkeitenliste; VAMIREO verweigert die unverschlüsselte Anmeldung wie vorgesehen | Zertifikat eingerichtet, IMAPS empfohlen; Administrationshandbuch §20 |
@@ -264,6 +265,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 48547215139 | `66abe62` | alle Jobs bestanden (0.5.1): `backend` (220 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (31 bestanden, darunter 3 zum Karriereportal im neuen Stil) |
 | 48548455323 | `babe656` | `backend`, `frontend`, `images` bestanden; `e2e` fehlgeschlagen (28 bestanden, 1 fehlgeschlagen, 2 nicht ausgeführt: verschwindende Speichermeldung in den Einstellungen, §5) |
 | 48550673068 | `0d075c8` | alle Jobs bestanden (0.5.1 mit Korrektur der Speichermeldung): `backend` (220 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy), `e2e` (31 bestanden) |
+| 48781103392 | `bee4ec3` | `backend` (232 Tests), `frontend`, `images` bestanden; `e2e` fehlgeschlagen (31 bestanden, 1 fehlgeschlagen, 1 nicht ausgeführt: doppelte Statuskarte, §5) |
 | 48644889140 | `0249610` | alle Jobs bestanden (0.5.2): `backend` (232 Tests, LDAP und ClamAV verpflichtend), `frontend`, `images` (Trivy, mit Systempaket-Aktualisierung), `e2e` (33 bestanden, darunter 2 zum E-Mail-Eingang gegen den IMAP-Testserver) |
 
 Der Lauf für die Umstellung auf das VAMIREO-Design (Kopfzeile, Seitennavigation, Profilbild) ist im Pull Request #3 sichtbar. Dieser Nachtrag zum Testreport selbst ändert keinen Code.
