@@ -1,12 +1,12 @@
 """Effektive Rechte einer angemeldeten Person – wird bei jeder Anfrage neu aus der Datenbank geladen."""
 
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.authz.permissions import SYSTEM_PERMISSIONS
+from app.authz.permissions import SYSTEM_PERMISSIONS, admin_permissions
 from app.core.time import berlin_today
 from app.models import Deputy, OrgUnit, OrgUnitMember, User, UserRoleAssignment, UserSession
 from app.services.audit import Actor
@@ -96,6 +96,10 @@ def load_principal(db: Session, user: User, session: UserSession | None = None, 
         grants: list[Grant] = []
     else:
         grants = load_grants(db, user.id)
+    if user.account_type != "local":
+        # Administrationsrechte wirken nur bei lokalen Konten (TA-P01); alte Zuweisungen bleiben sichtbar,
+        # verleihen aber keine Rechte.
+        grants = [replace(g, permissions=frozenset(g.permissions - admin_permissions(g.permissions))) for g in grants]
     today = berlin_today()
     members = frozenset(db.execute(select(OrgUnitMember.org_unit_id).where(OrgUnitMember.user_id == user.id)).scalars())
     deputized = frozenset(

@@ -25,6 +25,8 @@ class RoleAssignmentOut(ORM):
     granted_at: datetime
     valid_until: date | None
     revoked_at: datetime | None
+    # Rolle mit Administrationsrechten an einem Domänenkonto: verleiht diese Rechte nicht (TA-P01)
+    admin_rights_ineffective: bool = False
 
 
 class UserListItem(ORM):

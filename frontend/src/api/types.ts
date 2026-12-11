@@ -55,6 +55,7 @@ export interface Assignment {
   granted_at: string;
   valid_until: string | null;
   revoked_at: string | null;
+  admin_rights_ineffective?: boolean;
 }
 export interface UserListItem {
   id: string;
@@ -172,7 +173,6 @@ export interface SystemSettings {
   version: number;
   session_idle_minutes: number;
   session_absolute_hours: number;
-  mfa_required_for_admins: boolean;
   local_lockout_threshold: number;
   local_lockout_minutes: number;
   login_rate_limit_per_ip: number;

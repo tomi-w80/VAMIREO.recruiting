@@ -99,17 +99,10 @@ function SettingsForm({
       </fieldset>
       <fieldset>
         <legend>Anmeldeschutz</legend>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={f.mfa_required_for_admins}
-            onChange={(e) => {
-              setF({ ...f, mfa_required_for_admins: e.target.checked });
-              setSaved(false);
-            }}
-          />
-          <span>Zwei-Faktor-Anmeldung für Konten mit Administrationsrechten vorschreiben (empfohlen)</span>
-        </label>
+        <p className="muted">
+          Konten mit Administrationsrechten sind immer lokale Konten und melden sich immer mit
+          Zwei-Faktor-Anmeldung an. Das lässt sich nicht abschalten.
+        </p>
         <div className="grid grid-2">
           <Field
             label="Sperre lokaler Konten nach Fehlversuchen"

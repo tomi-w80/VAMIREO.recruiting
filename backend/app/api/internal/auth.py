@@ -185,9 +185,7 @@ def mfa_disable(
     body: MfaCode, principal: Principal = Depends(authenticated()), db: Session = Depends(get_db)
 ) -> Message:
     user = db.merge(principal.user)
-    from app.services.settings import get_system_settings
-
-    if get_system_settings(db).mfa_required_for_admins and any(p.startswith("system.") for p in principal.permissions):
+    if any(p.startswith("system.") for p in principal.permissions):
         raise bad_request("Für Ihr Konto ist die Zwei-Faktor-Anmeldung vorgeschrieben.")
     if (
         not user.mfa_enabled

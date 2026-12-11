@@ -171,7 +171,14 @@ export function UserDetailPage() {
               <tbody>
                 {activeAssignments.map((a) => (
                   <tr key={a.id}>
-                    <td>{a.role_name}</td>
+                    <td>
+                      {a.role_name}
+                      {a.admin_rights_ineffective && (
+                        <div className="muted">
+                          Administrationsrechte wirken nicht: Domänenkonto. Bitte ein lokales Konto verwenden.
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <ScopeLabel scope={a.scope_type} unitId={a.scope_org_unit_id} />
                     </td>

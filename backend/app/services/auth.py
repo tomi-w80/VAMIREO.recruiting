@@ -97,10 +97,10 @@ def _rate_limited(db: Session, account_type: str, username: str, ip: str | None)
 def _mfa_flags(db: Session, user: User) -> tuple[bool, bool]:
     if user.mfa_enabled:
         return True, False
-    if get_system_settings(db).mfa_required_for_admins:
-        perms = {p for g in load_grants(db, user.id) for p in g.permissions}
-        if any(p.startswith(MFA_SENSITIVE_PREFIX) for p in perms):
-            return False, True
+    # Administrationsrechte verlangen immer die Zwei-Faktor-Anmeldung (TA-P03, nicht abschaltbar).
+    perms = {p for g in load_grants(db, user.id) for p in g.permissions}
+    if any(p.startswith(MFA_SENSITIVE_PREFIX) for p in perms):
+        return False, True
     return False, False
 
 
