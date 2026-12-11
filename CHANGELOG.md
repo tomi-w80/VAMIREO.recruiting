@@ -5,6 +5,14 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.4] – 2026-12-11
+
+Korrektur zu 0.5.3. **Nicht produktionsbereit.**
+
+### Behoben
+
+- sys → E-Mail-Eingang (Postfach): Die Statuskarte wurde nach dem Speichern doppelt angezeigt, weil Statuskarte und Formular intern dieselbe Kennung trugen (in 0.5.3 eingeführt; die Funktionen selbst waren nicht betroffen).
+
 ## [0.5.3] – 2026-12-11
 
 Korrektur zu 0.5.2 aus der Einrichtung des E-Mail-Eingangs beim Auftraggeber (Kopano). **Nicht produktionsbereit.**

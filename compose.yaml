@@ -3,7 +3,7 @@
 name: ${COMPOSE_PROJECT_NAME:-vamireo-recruiting}
 
 x-backend: &backend
-  image: ${RECRUITING_IMAGE_BACKEND:-vamireo-recruiting-backend:${RECRUITING_VERSION:-0.5.3}}
+  image: ${RECRUITING_IMAGE_BACKEND:-vamireo-recruiting-backend:${RECRUITING_VERSION:-0.5.4}}
   build: { context: ., dockerfile: backend/Dockerfile }
   restart: unless-stopped
   environment: &backend-env
@@ -36,7 +36,7 @@ x-backend: &backend
 
 services:
   proxy:
-    image: ${RECRUITING_IMAGE_PROXY:-vamireo-recruiting-proxy:${RECRUITING_VERSION:-0.5.3}}
+    image: ${RECRUITING_IMAGE_PROXY:-vamireo-recruiting-proxy:${RECRUITING_VERSION:-0.5.4}}
     build: { context: ., dockerfile: frontend/Dockerfile }
     restart: unless-stopped
     environment:
