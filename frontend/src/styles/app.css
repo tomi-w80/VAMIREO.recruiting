@@ -1421,3 +1421,11 @@ input.num {
   background: #ffffff;
   border: 1px solid var(--border);
 }
+
+/* E-Mail-Eingang (0.5.2): Nachrichtentext unverändert mit Zeilenumbrüchen, ohne HTML */
+.mail-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  line-height: 1.5;
+}

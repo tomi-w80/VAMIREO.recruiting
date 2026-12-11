@@ -36,6 +36,12 @@ CATALOG: tuple[PermissionDef, ...] = (
     ),
     _p("system.ldap.manage", "System", "LDAP-/AD-Konfiguration inklusive Verbindungstests", _SYS),
     _p("system.smtp.manage", "System", "SMTP-Konfiguration und Testversand", _SYS),
+    _p(
+        "system.mail_intake.manage",
+        "System",
+        "Postfach des E-Mail-Eingangs (IMAP), Verbindungstest und Abruf – ohne Einsicht in Nachrichten",
+        _SYS,
+    ),
     _p("system.org.manage", "System", "Organisationsstruktur, Verantwortliche, Stellvertreter", _SYS),
     _p(
         "system.settings.manage",
@@ -60,6 +66,11 @@ CATALOG: tuple[PermissionDef, ...] = (
     _p("application.list_summary", "Bewerbungen", "Übersicht mit eingeschränkten Feldern"),
     _p("application.read", "Bewerbungen", "Bewerberakte lesen"),
     _p("application.create_manual", "Bewerbungen", "Bewerbungen manuell erfassen"),
+    _p(
+        "application.mail_intake",
+        "Bewerbungen",
+        "E-Mail-Eingang: Nachrichten des Bewerbungspostfachs sichten, übernehmen, zuordnen, verwerfen",
+    ),
     _p("application.edit", "Bewerbungen", "Stammdaten ergänzen und korrigieren, Zuordnungen, Fristen"),
     _p("application.assign", "Bewerbungen", "Zuweisen an Fachbereiche und Personen, Zuweisungen entziehen"),
     _p("application.transition", "Bewerbungen", "Statusübergänge der Personalabteilung"),
@@ -102,6 +113,7 @@ APPLICANT_DATA_PERMISSIONS = frozenset(
         "application.read",
         "application.documents.read",
         "application.communication.read",
+        "application.mail_intake",
         "pool.read",
         "dsr.manage",
     }

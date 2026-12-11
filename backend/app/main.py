@@ -4,11 +4,12 @@ from fastapi import APIRouter, Depends, FastAPI, Request, Response
 from fastapi.openapi.utils import get_openapi
 
 from app.api import health
-from app.api.internal import applications, auth, dashboard, jobs, privacy, stats, work, workflow
+from app.api.internal import applications, auth, dashboard, jobs, mail_intake, privacy, stats, work, workflow
 from app.api.internal.admin import (
     audit,
     intake_config,
     ldap,
+    mail_intake_config,
     org,
     privacy_config,
     roles,
@@ -63,6 +64,8 @@ def create_app() -> FastAPI:
         privacy,
         stats,
         privacy_config,
+        mail_intake,
+        mail_intake_config,
     ):
         internal.include_router(module.router)
 

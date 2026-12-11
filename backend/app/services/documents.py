@@ -263,7 +263,11 @@ def scan_pending(db: Session, limit: int = 20) -> dict[str, int]:
                 audit.SYSTEM,
                 object_type="document",
                 object_id=doc.id,
-                details={"application_id": str(doc.application_id), "signature": result.signature},
+                details={
+                    "application_id": str(doc.application_id) if doc.application_id else None,
+                    "inbound_mail_id": str(doc.inbound_mail_id) if doc.inbound_mail_id else None,
+                    "signature": result.signature,
+                },
                 system=True,
             )
         counts[doc.scan_status] += 1
@@ -272,6 +276,8 @@ def scan_pending(db: Session, limit: int = 20) -> dict[str, int]:
 
 
 def _scan_problem_task(db: Session, doc: ApplicationDocument) -> None:
+    if doc.inbound_mail_id is not None:
+        return  # Anhang im E-Mail-Eingang: der Sperrvermerk erscheint dort an der Nachricht
     owner = db.get(Application, doc.application_id) if doc.application_id else None
     create_task(
         db,

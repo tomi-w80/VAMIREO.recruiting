@@ -13,6 +13,7 @@ log = logging.getLogger(__name__)
 MAIL = "recruiting.mail_dispatch"
 SCAN = "recruiting.document_scan"
 RELEASE = "recruiting.release_notify"
+MAIL_INTAKE = "recruiting.mail_intake_fetch"
 
 
 def _send(task_names: tuple[str, ...]) -> None:

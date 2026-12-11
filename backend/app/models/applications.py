@@ -154,7 +154,8 @@ class Assignment(Base):
 
 
 class ApplicationDocument(Base):
-    """Hochgeladene Datei. Ohne application_id liegt sie noch im Staging (Upload vor dem Absenden)."""
+    """Hochgeladene Datei. Ohne application_id liegt sie noch im Staging (Upload vor dem Absenden) oder
+    gehört als Anhang zu einer Nachricht im E-Mail-Eingang (inbound_mail_id)."""
 
     __tablename__ = "application_documents"
     __table_args__ = (
@@ -181,6 +182,10 @@ class ApplicationDocument(Base):
     scanned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     staging_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     uploaded_by_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Anhang einer Nachricht im E-Mail-Eingang (0.5.2), solange sie nicht übernommen ist
+    inbound_mail_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("inbound_mails.id", ondelete="CASCADE"), index=True
+    )
     created_at: Mapped[datetime] = created_at()
 
 

@@ -4,6 +4,7 @@ import { ADMIN_NAV } from "../components/shell/nav";
 import { SCOPE_LABELS } from "../components/format";
 import { Alert } from "../components/ui";
 import { DashboardCards } from "./work/DashboardCards";
+import { MailInboxNotice } from "./work/MailInboxPage";
 import { WorkOverview } from "./work/WorkOverview";
 
 export function HomePage() {
@@ -26,6 +27,7 @@ export function HomePage() {
         </Alert>
       )}
 
+      {can("application.mail_intake") && <MailInboxNotice />}
       <DashboardCards />
       <WorkOverview />
 

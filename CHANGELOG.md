@@ -5,6 +5,24 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.2] – 2026-12-10
+
+Korrektur zu Phase 5: E-Mail-Eingang aus dem Bewerbungspostfach. **Nicht produktionsbereit.** Der IMAP-Abruf ist nur gegen einen simulierten IMAP-Server geprüft, nicht gegen Kopano; siehe `docs/TESTREPORT.md`.
+
+### Hinzugefügt
+
+- **E-Mail-Eingang:** Die Anwendung holt E-Mails aus dem Bewerbungspostfach (z. B. `bewerbung@meine-lebenshilfe.de`) alle 2 Minuten per IMAP ab (IMAPS oder STARTTLS, Zertifikatsprüfung nicht abschaltbar). Bewerbungen werden **nicht** automatisch angelegt.
+- **Arbeitsbereich → E-Mail-Eingang** (neues Recht `application.mail_intake`, ab Werk Personalabteilung): Nachrichten mit Text und Anhängen sichten und
+  - **als neue Bewerbung übernehmen** – die manuelle Erfassung ist mit Herkunft „E-Mail“, Eingangszeitpunkt, Name, E-Mail-Adresse, Nachrichtentext und ggf. der genannten Stelle vorbelegt; Anhänge werden ausgewählt und als Unterlagen übernommen,
+  - **einer bestehenden Bewerbung zuordnen** (nachgereichte Unterlagen; Vorschläge nach Absenderadresse und Bewerbungsnummer),
+  - **verwerfen** (keine Bewerbung, Spam, doppelt) und innerhalb von 30 Tagen zurückholen.
+- Hinweis auf der Startseite, wenn Nachrichten auf Bearbeitung warten.
+- **sys → Bewerbungseingang → E-Mail-Eingang (Postfach)** (neues Recht `system.mail_intake.manage`, ab Werk Administrator): Server, Zugang, Ordner, Verhalten nach dem Abruf (verschieben nach „VAMIREO-uebernommen“ oder löschen), Verbindungstest, sofortiger Abruf, Status des letzten Abrufs. Die Administration sieht keine Nachrichten.
+- Anhänge durchlaufen dieselben Prüfungen wie Uploads (Dateityp, Größe, Virenprüfung); nicht zulässige Anhänge werden nicht gespeichert, sondern mit Grund angezeigt.
+- Tägliche Bereinigung um 02:47 Uhr: verworfene Nachrichten und Vermerke übernommener Nachrichten werden nach 30 Tagen gelöscht.
+- Migration `20261213_0008` (Tabellen `imap_config`, `inbound_mails`; Rechte für die bestehenden Rollen Personalabteilung und Administrator).
+- Teststack: simulierter IMAP-Server `test-imap` (nur Python-Standardbibliothek, fiktive Testnachrichten).
+
 ## [0.5.1] – 2026-12-10
 
 Korrektur zu Phase 5: Karriereportal im Stil der Website der Gesellschaft. **Nicht produktionsbereit.**

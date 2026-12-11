@@ -132,3 +132,25 @@ def retention_daily() -> dict[str, int]:
         result = retention.run_daily(db)
     log.info("Löschroutine abgeschlossen", extra={"counts": result})
     return result
+
+
+@celery_app.task(name="recruiting.mail_intake_fetch")
+def mail_intake_fetch() -> dict[str, int]:
+    """E-Mail-Eingang (0.5.2): Bewerbungspostfach abrufen; Anhänge anschließend auf Viren prüfen."""
+    from app.services import mail_intake
+    from app.workers.trigger import SCAN, trigger
+
+    with get_sessionmaker()() as db:
+        result = mail_intake.fetch(db)
+    if result.imported:
+        trigger(SCAN)
+    return {"imported": result.imported, "skipped": result.skipped, "ok": int(result.ok)}
+
+
+@celery_app.task(name="recruiting.mail_intake_purge")
+def mail_intake_purge() -> dict[str, int]:
+    """Verworfene Nachrichten und Verweise nach Ablauf der Frist löschen (OE-52)."""
+    from app.services import mail_intake
+
+    with get_sessionmaker()() as db:
+        return {"purged": mail_intake.purge(db)}

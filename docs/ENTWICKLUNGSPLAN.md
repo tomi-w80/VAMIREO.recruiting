@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Aktueller Projektstatus | **Phase 5 – Weitere Funktionen: umgesetzt als Version 0.5.0** (Bewerberpool mit Einwilligung per Link, Auswertungen mit Kleingruppenschutz, Beteiligung und Freigaben, Löschkonzept mit täglicher Löschroutine, Löschsperren und Löschjournal, Betroffenenrechte, Audit-Filter und -Export). Phase 1 als 0.1.0, Phase 2 als 0.2.0, Phase 3 als 0.3.0 mit Korrekturversion 0.3.1, Phase 4 als 0.4.0, Korrekturversion 0.5.1 (Karriereportal im Stil der Website der Gesellschaft, OE-51). Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail-Nachweise als Simulation; die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (10.12.2026); weitere reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 6 – Qualitätssicherung und Abnahme. Die Anwendung ist **nicht produktionsbereit**. |
+| Aktueller Projektstatus | **Phase 5 – Weitere Funktionen: umgesetzt als Version 0.5.0** (Bewerberpool mit Einwilligung per Link, Auswertungen mit Kleingruppenschutz, Beteiligung und Freigaben, Löschkonzept mit täglicher Löschroutine, Löschsperren und Löschjournal, Betroffenenrechte, Audit-Filter und -Export). Phase 1 als 0.1.0, Phase 2 als 0.2.0, Phase 3 als 0.3.0 mit Korrekturversion 0.3.1, Phase 4 als 0.4.0, Korrekturversionen 0.5.1 (Karriereportal im Stil der Website der Gesellschaft, OE-51) und 0.5.2 (E-Mail-Eingang aus dem Bewerbungspostfach per IMAP, OE-52). Automatisierte Tests lokal bestanden (Backend, Oberfläche, Browser-Tests mit axe); E-Mail- und IMAP-Nachweise als Simulation; die LDAP-Anbindung hat der Auftraggeber in seiner Umgebung bestätigt (10.12.2026); weitere reale Tests und Abnahme durch den Auftraggeber ausstehend (siehe `TESTREPORT.md`). Nächste Phase: 6 – Qualitätssicherung und Abnahme. Die Anwendung ist **nicht produktionsbereit**. |
 
 ## 1. Vorgehen
 
@@ -143,6 +143,7 @@ flowchart LR
 | P5-05 | Betroffenenrechte: Auskunft/Export, Berichtigung, Löschung, Einschränkung, Widerruf | DS-02 | umgesetzt (Umfang der Auskunft: OE-48) |
 | P5-06 | Audit-Ansicht, Protokollaufbewahrung | SI-02 | umgesetzt (Zeitraumfilter, CSV-Export, `purge-audit-log`: OE-49) |
 | P5-07 | Dokumentation: `DATENSCHUTZ.md` | §32 | umgesetzt (Entwurf zur Prüfung durch die Datenschutzbeauftragte) |
+| P5-08 | E-Mail-Eingang aus dem Bewerbungspostfach (IMAP, Kopano) mit Übernahme per Klick (Wunsch vom 10.12.2026, Version 0.5.2) | BW-04, EX-08 | umgesetzt (Simulation mit IMAP-Testserver; Test gegen Kopano bei der Abnahme; OE-52) |
 
 **Abnahme Phase 5:** AT-21 bis AT-24, AT-29; dazu AT-17 vollständig (Löschdatum). Stand 0.5.0: AT-17, AT-21, AT-22, AT-23, AT-24 und AT-29 automatisiert bestanden (API-Tests, AT-21/AT-22 zusätzlich im Browser; E-Mails als Simulation). AT-31 ist für das Löschjournal automatisiert nachgewiesen; der vollständige Nachweis mit Backup und Restore folgt in Phase 6 (P6-04).
 

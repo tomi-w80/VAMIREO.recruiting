@@ -36,6 +36,12 @@ export const WORK_NAV: NavEntry[] = [
       },
       { to: "/bewerbungen?view=tafel", label: "Tafel", perm: "application.list_summary" },
       { to: "/kalender", label: "Kalender", perm: "application.list_summary" },
+      {
+        to: "/e-mail-eingang",
+        label: "E-Mail-Eingang",
+        perm: "application.mail_intake",
+        match: (p) => p.startsWith("/e-mail-eingang/"),
+      },
       { to: "/bewerbungen/erfassen", label: "Bewerbung erfassen", perm: "application.create_manual" },
       { to: "/pool", label: "Bewerberpool", perm: "pool.read" },
     ],
@@ -103,6 +109,7 @@ export const SYS_NAV: NavGroup[] = [
     items: [
       { to: "/admin/einstellungen", label: "Einstellungen", perm: "system.settings.manage" },
       { to: "/admin/e-mail", label: "E-Mail-Versand", perm: "system.smtp.manage" },
+      { to: "/admin/e-mail-eingang", label: "E-Mail-Eingang (Postfach)", perm: "system.mail_intake.manage" },
       { to: "/admin/feiertage", label: "Feiertage", perm: "system.holidays.manage" },
       { to: "/admin/protokoll", label: "Audit-Protokoll", perm: "audit.read" },
       { to: "/admin/system", label: "Systeminformationen", perm: "system.info.read" },

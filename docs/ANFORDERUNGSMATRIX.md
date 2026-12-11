@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Implementierungsstand | Version 0.5.0 (Phasen 1 bis 5). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.5.2 (Phasen 1 bis 5, Korrekturen 0.5.1 und 0.5.2). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -342,6 +342,7 @@ Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur a
 | EX-05 | Firma im Kopf der Karriereseite, Daten aus der Organisation | P3-15 | ZT-EX-05 | A, E | getestet (bestanden) (Auswahl bei mehreren Gesellschaften: OE-38) |
 | EX-06 | Alle Mitarbeitenden über Updates per E-Mail informieren | P3-16 | ZT-EX-06 | U, A, E | getestet (bestanden, E-Mail als Simulation: SMTP-Testserver, Mailpit) (Abbestellen: OE-41) |
 | EX-07 | E-Mail an Mitarbeitende, sobald ihnen eine Bewerbung zugewiesen wird (Wunsch vom 10.12.2026) | P4-06 | ZT-EX-07 | A | getestet (bestanden, Simulation) – Weiterleitung an Fachbereiche (seit 0.3.0) und neue Zuständigkeit in der Personalabteilung (0.4.0); ohne öffentliche Adresse nur Hinweis in der Anwendung |
+| EX-08 | Bewerbungen aus dem Bewerbungspostfach (`bewerbung@…`, Kopano/IMAP) ohne Abschreiben übernehmen (Wunsch vom 10.12.2026); ergänzt BW-04 | P5-08 | ZT-EX-08 | A, E | getestet (bestanden, Simulation: IMAP-Testserver `test-imap`; kein Nachweis gegen Kopano) – Übernahme per Klick, Zuordnung, Verwerfen; keine automatische Anlage (OE-52) |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 

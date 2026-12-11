@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { ApplicationSummary, Job } from "../../api/types";
 import { CATEGORIES, SOURCES, formatBytes, unitLabel } from "../../components/format";
 import { RichTextField } from "../../components/RichTextField";
-import { Alert, ErrorAlert, Field, SelectField, fieldError } from "../../components/ui";
+import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError } from "../../components/ui";
+import { AttachmentPicker, guessCategory, type MailDetail } from "./MailInboxPage";
 
 interface Staged {
   token: string;
@@ -15,11 +16,39 @@ interface Staged {
   category: string;
 }
 
-const localNow = () => {
-  const d = new Date();
+const localInput = (value?: string) => {
+  const d = value ? new Date(value) : new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 16);
 };
+
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Nachrichtentext als einfache Absätze für den Editor (der Server bereinigt das HTML zusätzlich). */
+const textToHtml = (text: string) =>
+  text
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+
+/** Vorbelegung aus einer Nachricht des E-Mail-Eingangs; alle Angaben sind vor dem Speichern prüfbar. */
+function fromMail(m: MailDetail) {
+  const parts = (m.from_name ?? "").replace(/,/g, " ").trim().split(/\s+/).filter(Boolean);
+  return {
+    ...EMPTY,
+    job_posting_id: m.suggested_jobs.length === 1 ? (m.suggested_jobs[0]?.id ?? "") : "",
+    source: "email",
+    source_detail: "E-Mail-Eingang",
+    received_at: localInput(m.received_at),
+    first_name: parts.length > 1 ? parts.slice(0, -1).join(" ") : "",
+    last_name: parts[parts.length - 1] ?? "",
+    email: m.from_address ?? "",
+    motivation_text: m.body_text ? textToHtml(m.body_text) : "",
+  };
+}
 
 const EMPTY = {
   job_posting_id: "",
@@ -41,9 +70,29 @@ const EMPTY = {
 };
 
 export function ManualIntakePage() {
+  const [params] = useSearchParams();
+  const mailId = params.get("mail");
+  const mail = useQuery({
+    queryKey: ["mail-intake", "detail", mailId],
+    queryFn: () => api.get<MailDetail>(`/mail-intake/${mailId}`),
+    enabled: !!mailId,
+  });
+  if (!mailId) return <IntakeForm mail={null} />;
+  if (mail.isLoading) return <Loading />;
+  if (!mail.data) return <ErrorAlert error={mail.error} />;
+  return <IntakeForm key={mail.data.id} mail={mail.data} />;
+}
+
+function IntakeForm({ mail }: { mail: MailDetail | null }) {
   const navigate = useNavigate();
   const [key] = useState(() => crypto.randomUUID());
-  const [f, setF] = useState({ ...EMPTY, received_at: localNow() });
+  const [f, setF] = useState(() => (mail ? fromMail(mail) : { ...EMPTY, received_at: localInput() }));
+  const usableMailFiles = (mail?.attachments ?? []).filter(
+    (a) => a.scan_status !== "infected" && a.scan_status !== "error",
+  );
+  const [mailFiles, setMailFiles] = useState<Record<string, string>>(() =>
+    Object.fromEntries(usableMailFiles.map((a) => [a.id, guessCategory(a.filename)])),
+  );
   const [initiative, setInitiative] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [confirmMail, setConfirmMail] = useState(false);
@@ -58,7 +107,7 @@ export function ManualIntakePage() {
   const units = useUnitOptions();
   const create = useAction(
     (body: object) => api.post<ApplicationSummary>("/applications/manual", body),
-    [["applications"]],
+    [["applications"], ["mail-intake"]],
   );
   const set =
     (k: keyof typeof EMPTY) =>
@@ -109,6 +158,8 @@ export function ManualIntakePage() {
       documents: files.map((x) => x.token),
       privacy_provided: privacy,
       send_confirmation: confirmMail && !!f.email.trim(),
+      inbound_mail_id: mail?.id ?? null,
+      mail_documents: Object.entries(mailFiles).map(([id, category]) => ({ id, category })),
     };
     const created = await create.mutateAsync(body).catch(() => null);
     if (created) navigate(`/bewerbungen/${created.id}`);
@@ -119,17 +170,26 @@ export function ManualIntakePage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Bewerbung erfassen</h1>
+          <h1>{mail ? "Bewerbung aus E-Mail übernehmen" : "Bewerbung erfassen"}</h1>
           <p className="muted">
-            Bewerbungen, die per Post, E-Mail oder persönlich eingehen, werden hier mit Herkunft erfasst.
+            {mail
+              ? "Die Angaben sind aus der Nachricht vorbelegt. Bitte prüfen und ergänzen Sie sie vor dem Speichern."
+              : "Bewerbungen, die per Post, E-Mail oder persönlich eingehen, werden hier mit Herkunft erfasst."}
           </p>
         </div>
-        <Link className="btn" to="/bewerbungen">
+        <Link className="btn" to={mail ? `/e-mail-eingang/${mail.id}` : "/bewerbungen"}>
           Abbrechen
         </Link>
       </div>
       <form className="card" onSubmit={submit} noValidate>
         <ErrorAlert error={create.error} />
+        {mail && (
+          <Alert kind="info">
+            Aus dem E-Mail-Eingang: „{mail.subject || "(ohne Betreff)"}“
+            {mail.suggested_jobs.length === 1 && " – Stelle aus dem Betreff vorgeschlagen"}. Nach dem
+            Speichern verlässt die Nachricht den Eingang; Absender, Betreff und Text werden dort gelöscht.
+          </Alert>
+        )}
         <fieldset>
           <legend>Zuordnung und Herkunft</legend>
           <label className="check">
@@ -273,8 +333,11 @@ export function ManualIntakePage() {
             error={err("motivation_text")}
           />
         </fieldset>
+        {mail && (
+          <AttachmentPicker attachments={usableMailFiles} selected={mailFiles} setSelected={setMailFiles} />
+        )}
         <fieldset>
-          <legend>Unterlagen</legend>
+          <legend>{mail ? "Weitere Unterlagen" : "Unterlagen"}</legend>
           <p className="muted">
             PDF, DOCX, JPG oder PNG. Alle Dateien werden vor dem Abruf auf Schadsoftware geprüft.
           </p>

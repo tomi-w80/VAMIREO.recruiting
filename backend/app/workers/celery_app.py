@@ -5,6 +5,7 @@ Anmeldeversuche. Phase 2: E-Mail-Versand (Outbox), Virenprüfung, Bereinigung ni
 Uploads, zeitgesteuerte Stellenveröffentlichung. Phase 3: Wiedervorlagen und Eskalationen (stündlich).
 0.3.1: Update-Mitteilung an alle Mitarbeitenden, einmal je Version.
 0.5.0: tägliche Löschroutine (Fristen, Pool-Einwilligungen, Löschsperren).
+0.5.2: E-Mail-Eingang (Abruf des Bewerbungspostfachs alle zwei Minuten, tägliche Bereinigung).
 """
 
 from celery import Celery
@@ -43,6 +44,9 @@ celery_app.conf.update(
         "release-notify": {"task": "recruiting.release_notify", "schedule": 300.0},
         # DS-01: tägliche Löschroutine (Europe/Berlin); verpasste Läufe holt der nächste Lauf nach
         "retention-daily": {"task": "recruiting.retention_daily", "schedule": crontab(hour=2, minute=17)},
+        # E-Mail-Eingang: ohne aktive Konfiguration endet der Lauf sofort
+        "mail-intake-fetch": {"task": "recruiting.mail_intake_fetch", "schedule": 120.0},
+        "mail-intake-purge": {"task": "recruiting.mail_intake_purge", "schedule": crontab(hour=2, minute=47)},
     },
 )
 

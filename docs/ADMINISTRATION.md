@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.0 (Phasen 1 bis 5) |
+| Version | 0.5.2 (Phasen 1 bis 5, Korrektur 2) |
 | Stand | 10.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls. |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls; ab 0.5.1 Gestaltung des Karriereportals; ab 0.5.2 Abruf des Bewerbungspostfachs (E-Mail-Eingang, IMAP). |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
@@ -15,7 +15,7 @@ Alle Verwaltungs- und Konfigurationsseiten liegen im Bereich **sys** (Anwendungs
 | Gruppe | Seiten |
 |---|---|
 | Benutzer und Rechte | Benutzer, Rollen und Rechte, Organisation, LDAP / Active Directory |
-| Bewerbungseingang | Formularfelder, Datenschutz und Impressum, E-Mail-Vorlagen, Fristen und Eskalation |
+| Bewerbungseingang | Formularfelder, Datenschutz und Impressum, E-Mail-Vorlagen, Fristen und Eskalation, E-Mail-Eingang (Postfach, seit 0.5.2) |
 | Datenschutz | Aufbewahrung und Löschung, Beteiligung und Freigaben (seit 0.5.0) |
 | System | Einstellungen, E-Mail-Versand, Feiertage, Audit-Protokoll, Systeminformationen |
 | Info | Software-Info, Handbuch |
@@ -333,3 +333,33 @@ Eine Regel legt fest, welche Rolle vor der Zusage zu beteiligen ist (BET-01, OE-
 - Eine Regel, zu der schon Anfragen bestehen, lässt sich nicht löschen, nur deaktivieren.
 - Änderungen gelten für künftige Anfragen; bereits erzeugte Anfragen bleiben unverändert.
 
+## 20. E-Mail-Eingang (Bewerbungspostfach, IMAP)
+
+Seit 0.5.2 holt die Anwendung E-Mails aus einem Bewerbungspostfach (z. B. `bewerbung@meine-lebenshilfe.de`) ab. Die Personalabteilung sichtet sie unter **Arbeitsbereich → E-Mail-Eingang** und übernimmt sie per Klick als Bewerbung, ordnet sie einer bestehenden Bewerbung zu oder verwirft sie (Benutzerhandbuch 4.5). Es wird **nichts automatisch** als Bewerbung angelegt, bewertet oder beantwortet.
+
+**sys → Bewerbungseingang → E-Mail-Eingang (Postfach)** (Recht `system.mail_intake.manage`, ab Werk Administrator). Die Administration richtet nur die Verbindung ein; Nachrichten sieht sie nicht.
+
+| Feld | Hinweis |
+|---|---|
+| Server, Port | Interner Mailserver. Bei **Kopano** ist das der IMAP-Dienst `kopano-gateway`: IMAPS meist Port 993, IMAP mit STARTTLS meist Port 143. Der Server muss vom Backend-Container aus erreichbar sein. |
+| Verbindungssicherheit | `IMAPS` (TLS ab Verbindungsbeginn, Standard) oder `STARTTLS`. Unverschlüsselte Verbindungen werden nicht angeboten; die Zertifikatsprüfung (Name und Kette, TLS ab 1.2) ist nicht abschaltbar. |
+| Eigene Zertifizierungsstelle (PEM) | nötig, wenn das Serverzertifikat von einer internen CA stammt; sonst gilt der Zertifikatsspeicher des Containers. |
+| Benutzername, Passwort | Zugang zum Bewerbungspostfach. Das Passwort wird verschlüsselt gespeichert und nie angezeigt; leer lassen = unverändert. Empfehlung: ein eigenes Konto bzw. Delegationsrecht nur für dieses Postfach. |
+| Eingangsordner | Standard `INBOX` |
+| Nach dem Abruf | **Verschieben** in einen Ordner (Standard `VAMIREO-uebernommen`, wird bei Bedarf angelegt) oder **Löschen** im Postfach. Beim Verschieben bleibt die E-Mail im Postfach erhalten und unterliegt dort Ihren Regeln für das Postfach – die Löschfristen der Anwendung greifen dort nicht. Beim Löschen liegt die E-Mail danach nur noch in der Anwendung. |
+| Zeitlimit | Sekunden je Serveranfrage (Standard 30) |
+| Bewerbungspostfach abrufen | schaltet den Abruf ein oder aus |
+
+**Verbindung testen** meldet sich an, öffnet den Eingangsordner und meldet die Anzahl der Nachrichten – ohne etwas abzuholen. **Jetzt abrufen** stößt einen Abruf sofort an; die Statuskarte zeigt Zeitpunkt und Ergebnis des letzten Abrufs und die Zahl der offenen Nachrichten.
+
+**Verhalten im Betrieb**
+
+- Der Hintergrunddienst ruft alle **2 Minuten** bis zu 50 Nachrichten ab. Jede Nachricht wird erst gespeichert und danach im Postfach verschoben bzw. gelöscht; bricht die Verbindung dazwischen ab, verhindert ein Abgleich über die Message-ID, dass sie doppelt erscheint.
+- Anhänge unterliegen denselben Regeln wie Uploads im Portal (Dateitypen, Anzahl und Größe aus sys → Einstellungen) und werden auf Viren geprüft. Nicht zulässige Anhänge werden nicht gespeichert, sondern nur mit Dateiname und Grund vermerkt. Nachrichten, die größer sind als die zulässige Gesamtgröße der Uploads (zuzüglich Puffer für die Kodierung), werden nur mit Absender und Betreff übernommen; im Modus „Löschen“ bleiben sie im Postfach liegen und werden nicht erneut abgeholt.
+- Fehler (Anmeldung, Zertifikat, Ordner) erscheinen in der Statuskarte. Die Meldungen enthalten keine Zugangsdaten und keine Inhalte.
+- Das Audit-Protokoll vermerkt jede abgeholte Nachricht (Anzahl der übernommenen und abgelehnten Anhänge), Änderungen der Postfach-Einstellungen sowie das Öffnen, Übernehmen, Zuordnen, Verwerfen und Zurückholen von Nachrichten – ohne Absender oder Betreff.
+- **Löschung:** Verworfene Nachrichten werden 30 Tage nach dem Verwerfen gelöscht. Nach dem Übernehmen oder Zuordnen werden Text und nicht gewählte Anhänge sofort gelöscht; der verbleibende Vermerk ohne Inhalt nach 30 Tagen. Die tägliche Bereinigung läuft um 02:47 Uhr. Offene, unbearbeitete Nachrichten bleiben bis zur Bearbeitung (OE-52).
+
+**Rechte:** Die Sichtung erfordert das Recht `application.mail_intake` (ab Werk Personalabteilung; mit Version 0.5.2 auch der bestehenden Rolle zugewiesen). Der E-Mail-Eingang ist für alle Inhaber dieses Rechts gemeinsam und **nicht** nach Zuständigkeitsbereichen getrennt, weil eine E-Mail vor dem Übernehmen noch keiner Stelle oder Einheit zugeordnet ist. Geben Sie das Recht daher nur Personen, die alle Eingänge des Postfachs sehen dürfen. Übernehmen erfordert zusätzlich `application.create_manual`, Zuordnen `application.documents.upload` für die jeweilige Bewerbung.
+
+**Test:** Der Abruf ist automatisiert nur gegen einen simulierten IMAP-Server (Teststack, Dienst `test-imap`) geprüft. Ein Test mit dem Kopano-Postfach ist Teil der Abnahme beim Auftraggeber: Test-E-Mail mit fiktiven Angaben an das Postfach senden, „Verbindung testen“, „Jetzt abrufen“, im E-Mail-Eingang prüfen und verwerfen.

@@ -424,4 +424,13 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `email_templates`, `privacy_notices` | Vorlage `pool_einwilligung`; Einwilligungstext (Geltungsbereich `pool_consent`) als Entwurf | BP-01, OE-46 |
 | Rechte | Geltungsbereich `participation` für Zuweisungen freigegeben | BET-01.3 |
 
+### 5.4 Änderungen in 0.5.2 (Migration `20261213_0008`)
+
+| Tabelle / Spalte | Änderung | Begründung |
+|---|---|---|
+| `imap_config` | neu (eine Zeile, `id = 1`): `enabled`, `host`, `port`, `security` (`tls`, `starttls`), `username`, `password_enc` (verschlüsselt wie das SMTP-Passwort), `folder`, `processed_action` (`move`, `delete`), `processed_folder`, `ca_certificates_pem`, `timeout_seconds`, `last_fetch_at`/`_ok`/`_message`/`_count`, `updated_by`, `version` | E-Mail-Eingang aus dem Bewerbungspostfach (OE-52) |
+| `inbound_mails` | neu: `message_key` (eindeutig; HMAC über die Message-ID, ersatzweise über den Inhalt – verhindert doppelten Abruf), `status` (`neu`, `uebernommen`, `zugeordnet`, `verworfen`), `received_at`, `from_address`, `from_name`, `subject`, `body_text`, `body_truncated`, `rejected_attachments` (Dateiname, Grund), `discard_reason`, `processed_at`, `processed_by_user_id`, `application_id` (SET NULL), `purge_after` | Nach Übernahme/Zuordnung werden Absender, Betreff und Text geleert; der Vermerk bleibt bis `purge_after` (30 Tage). Verworfene Nachrichten behalten den Inhalt bis `purge_after` |
+| `application_documents.inbound_mail_id` | neu (FK `inbound_mails`, CASCADE), `application_id` darf für Anhänge einer noch nicht übernommenen Nachricht leer sein | Anhänge nutzen Speicher, Virenprüfung und Quarantäne der Unterlagen; bei Übernahme wird `application_id` gesetzt und `inbound_mail_id` geleert |
+| `permissions`, `role_permissions` | `application.mail_intake` (Personalabteilung), `system.mail_intake.manage` (Administrator) – auch den bestehenden Rollen zugewiesen | Standardrollen werden beim Start sonst nicht verändert |
+
 Nicht umgesetzt: `data_subject_requests` (Betroffenenanfragen werden über die Aktionen in der Akte und das Audit-Protokoll nachvollzogen) und `exports` (Datenauskunft und Statistikexport werden beim Abruf erzeugt und nicht gespeichert, Antwort mit `Cache-Control: no-store`). Das **Löschjournal** liegt außerhalb der Datenbank im Volume `deletion_journal` (eine JSON-Zeile je Löschung: Kennung, Art, Zeitpunkt).

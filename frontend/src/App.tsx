@@ -17,6 +17,7 @@ import { UsersPage } from "./pages/admin/UsersPage";
 import { FormFieldsPage } from "./pages/admin/FormFieldsPage";
 import { PrivacyNoticesPage } from "./pages/admin/PrivacyNoticesPage";
 import { SmtpPage } from "./pages/admin/SmtpPage";
+import { MailIntakeConfigPage } from "./pages/admin/MailIntakePage";
 import { TemplatesPage } from "./pages/admin/TemplatesPage";
 import { HolidaysPage } from "./pages/admin/HolidaysPage";
 import { TaskRulesPage } from "./pages/admin/TaskRulesPage";
@@ -27,6 +28,7 @@ import { JobDetailPage } from "./pages/work/JobDetailPage";
 import { JobEditPage } from "./pages/work/JobEditPage";
 import { JobsPage } from "./pages/work/JobsPage";
 import { ManualIntakePage } from "./pages/work/ManualIntakePage";
+import { MailDetailPage, MailInboxPage } from "./pages/work/MailInboxPage";
 import { PoolPage } from "./pages/work/PoolPage";
 import { RetentionPage } from "./pages/work/RetentionPage";
 import { StatsPage } from "./pages/work/StatsPage";
@@ -172,6 +174,22 @@ export function App() {
           }
         />
         <Route
+          path="e-mail-eingang"
+          element={
+            <Guard perm="application.mail_intake">
+              <MailInboxPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="e-mail-eingang/:id"
+          element={
+            <Guard perm="application.mail_intake">
+              <MailDetailPage />
+            </Guard>
+          }
+        />
+        <Route
           path="bewerbungen/erfassen"
           element={
             <Guard perm="application.create_manual">
@@ -224,6 +242,14 @@ export function App() {
           element={
             <Guard perm="system.smtp.manage">
               <SmtpPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="admin/e-mail-eingang"
+          element={
+            <Guard perm="system.mail_intake.manage">
+              <MailIntakeConfigPage />
             </Guard>
           }
         />
