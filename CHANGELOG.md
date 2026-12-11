@@ -5,10 +5,18 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.3] – 2026-12-11
+
+Korrektur zu 0.5.2 aus der Einrichtung des E-Mail-Eingangs beim Auftraggeber (Kopano). **Nicht produktionsbereit.**
+
 ### Behoben
 
 - sys → E-Mail-Eingang (Postfach): Nach dem Speichern blieb das Ergebnis eines früheren Verbindungstests stehen (z. B. „Verbindung abgelehnt“ mit alten Einstellungen). Die Statuskarte wird jetzt nach jedem Speichern zurückgesetzt.
 - Jeder automatische Abruf erhöhte die Versionsnummer der Postfach-Einstellungen. Wer die Maske länger als einen Abrufzyklus geöffnet hatte, erhielt beim Speichern einen Versionskonflikt. Der Abrufstatus wird jetzt ohne Versionswechsel gespeichert.
+
+### Dokumentation
+
+- Administrationshandbuch §20: Hinweise zu Kopano (Zertifikat des Gateways, STARTTLS nicht angeboten → IMAPS auf Port 993, Freischaltung von IMAP für das Konto).
 
 ## [0.5.2] – 2026-12-10
 
