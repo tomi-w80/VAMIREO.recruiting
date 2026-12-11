@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.2 (Phasen 1 bis 5, Korrektur 2: E-Mail-Eingang aus dem Bewerbungspostfach) |
+| Version | 0.5.3 (Phasen 1 bis 5, Korrektur 3: Korrekturen am E-Mail-Eingang) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit, SMTP-Testserver und IMAP-Testserver sind **Simulation**. Reale Tests gegen Mailserver und Bewerbungspostfach (Kopano) des Auftraggebers stehen aus (OE-03, OE-52); die AD-Anbindung hat der Auftraggeber bestätigt. **Die Anwendung ist nicht produktionsbereit.** |
@@ -27,7 +27,7 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **232 bestanden**, 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **232 bestanden** (Stand 0.5.3), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
 | – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 194 bestanden (darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
@@ -203,6 +203,9 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.3 (Einrichtung beim Auftraggeber): Nach dem Speichern der Postfach-Einstellungen blieb die Meldung eines früheren Verbindungstests („Verbindung abgelehnt“ mit Port 993) stehen, obwohl Port 143 gespeichert und erreichbar war | Statuskarte wird nach dem Speichern neu aufgebaut |
+| 0.5.3 (Code-Durchsicht bei der Fehlersuche): Jeder automatische Abruf erhöhte die Version der Postfach-Einstellungen; Speichern nach mehr als einem Abrufzyklus hätte einen Versionskonflikt ergeben | Abrufstatus per `UPDATE` ohne Versionswechsel; `test_fetch_over_imaps_moves_messages_and_checks_attachments` prüft die Version |
+| 0.5.3 (Einrichtung beim Auftraggeber, kein Fehler der Anwendung): Kopano-Gateway ohne Zertifikat bzw. ohne STARTTLS in der Fähigkeitenliste; VAMIREO verweigert die unverschlüsselte Anmeldung wie vorgesehen | Zertifikat eingerichtet, IMAPS empfohlen; Administrationshandbuch §20 |
 | 0.5.2 (Browser-Test): Nach „Jetzt abrufen“ zeigte die Statuskarte weiter das Ergebnis des vorherigen Verbindungstests statt der Bestätigung des Abrufs | Statuskarte zeigt das Ergebnis der zuletzt ausgelösten Aktion |
 | 0.5.2 (Browser-Test, Fehler im Test): Der Menüpunkt „E-Mail-Eingang“ liegt in der eingeklappten Gruppe „Bewerbungen“ | Test klappt die Gruppe auf |
 | 0.5.2 (Entwicklung): Eine transaktionsbezogene Sperre gegen parallele Abrufe wäre mit dem Commit je Nachricht freigegeben worden | sitzungsbezogene Advisory-Sperre auf eigener Verbindung |

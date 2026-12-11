@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.2 (Phasen 1 bis 5, Korrektur 2) |
+| Version | 0.5.3 (Phasen 1 bis 5, Korrektur 3) |
 | Stand | 10.12.2026 |
 | Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls; ab 0.5.1 Gestaltung des Karriereportals; ab 0.5.2 Abruf des Bewerbungspostfachs (E-Mail-Eingang, IMAP). |
 
@@ -349,6 +349,8 @@ Seit 0.5.2 holt die Anwendung E-Mails aus einem Bewerbungspostfach (z. B. `bewer
 | Nach dem Abruf | **Verschieben** in einen Ordner (Standard `VAMIREO-uebernommen`, wird bei Bedarf angelegt) oder **Löschen** im Postfach. Beim Verschieben bleibt die E-Mail im Postfach erhalten und unterliegt dort Ihren Regeln für das Postfach – die Löschfristen der Anwendung greifen dort nicht. Beim Löschen liegt die E-Mail danach nur noch in der Anwendung. |
 | Zeitlimit | Sekunden je Serveranfrage (Standard 30) |
 | Bewerbungspostfach abrufen | schaltet den Abruf ein oder aus |
+
+**Hinweis zu Kopano:** Bietet `kopano-gateway` kein Zertifikat an (Dateien aus `ssl_certificate_file`/`ssl_private_key_file` fehlen), ist nur unverschlüsseltes IMAP möglich; VAMIREO meldet sich dann nicht an. Manche Gateway-Versionen nehmen STARTTLS an, nennen es aber nicht in ihrer Fähigkeitenliste – VAMIREO meldet dann „Der Server bietet kein STARTTLS an“. In diesem Fall IMAPS einschalten (`imaps_listen = *%eth0:993` in `/etc/kopano/gateway.cfg`, Gateway neu starten) und in VAMIREO „IMAPS (Port 993)“ wählen. IMAP muss für das Konto freigeschaltet sein (`kopano-admin --details <konto>` zeigt `imap` unter `PR_EC_ENABLED_FEATURES`; bei Konten aus dem AD über das Attribut `kopanoEnabledFeatures`).
 
 **Verbindung testen** meldet sich an, öffnet den Eingangsordner und meldet die Anzahl der Nachrichten – ohne etwas abzuholen. **Jetzt abrufen** stößt einen Abruf sofort an; die Statuskarte zeigt Zeitpunkt und Ergebnis des letzten Abrufs und die Zahl der offenen Nachrichten.
 

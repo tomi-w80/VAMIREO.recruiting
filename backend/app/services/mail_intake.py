@@ -26,8 +26,9 @@ from email.message import EmailMessage as MimeMessage
 from email.utils import parsedate_to_datetime
 from typing import Protocol
 
-from sqlalchemy import delete, func, select, text
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import set_committed_value
 
 from app.core.crypto import decrypt_secret, hmac_hex
 from app.core.errors import AppError, bad_request, conflict
@@ -433,10 +434,17 @@ def _store_oversized(db: Session, raw_header: bytes, key: str, size: int, limit:
 
 
 def _record(db: Session, cfg: ImapConfig, result: FetchResult) -> None:
-    cfg.last_fetch_at = utcnow()
-    cfg.last_fetch_ok = result.ok
-    cfg.last_fetch_message = result.message[:400]
-    cfg.last_fetch_count = result.imported
+    """Status des Abrufs ohne die Versionsnummer der Einstellungen zu erhöhen: Sonst bekäme die
+    Administration nach jedem automatischen Abruf beim Speichern einen Versionskonflikt."""
+    values = {
+        "last_fetch_at": utcnow(),
+        "last_fetch_ok": result.ok,
+        "last_fetch_message": result.message[:400],
+        "last_fetch_count": result.imported,
+    }
+    db.execute(update(ImapConfig).where(ImapConfig.id == cfg.id).values(**values))
+    for key, value in values.items():
+        set_committed_value(cfg, key, value)
 
 
 def fetch(db: Session, *, opener=connect, limit: int = MAX_PER_RUN) -> FetchResult:  # noqa: ANN001
