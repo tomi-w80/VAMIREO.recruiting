@@ -17,6 +17,7 @@ dependencies = [
   "segno==1.6.6",
   "cryptography==51.0.1",
   "ldap3==2.9.1",
+  "gssapi==1.12.0",
   "celery[redis]==5.7.0",
   "packaging==26.3",
   "redis==8.2.0",
@@ -73,5 +74,5 @@ no_implicit_optional = true
 check_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["ldap3.*", "celery.*", "kombu.*"]
+module = ["ldap3.*", "celery.*", "kombu.*", "gssapi.*"]
 ignore_missing_imports = true

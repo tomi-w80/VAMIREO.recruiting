@@ -58,4 +58,24 @@ if [ ! -f /var/lib/samba/private/sam.ldb ]; then
   touch /var/lib/samba/.provisioned
 fi
 
+# Windows-Anmeldung (Kerberos, 0.5.5): Dienstkonto mit SPN und Keytab für die Anwendung.
+# Idempotent, damit auch bereits provisionierte Testcontainer das Konto erhalten.
+SPN_HOST="${TEST_AD_HTTP_HOST:-recruiting.testad.vamireo.test}"
+if ! samba-tool user show svc-recruiting-http >/dev/null 2>&1; then
+  samba-tool user create svc-recruiting-http --random-password --userou="OU=Mitarbeitende" \
+    --use-username-as-cn --given-name=Dienst --surname=Webanmeldung >/dev/null
+  samba-tool spn add "HTTP/$SPN_HOST" svc-recruiting-http
+  # Nur AES (wie in der Installationsanleitung für das echte AD gefordert), danach neue Schlüssel erzeugen
+  ldbmodify -H /var/lib/samba/private/sam.ldb >/dev/null <<LDIF
+dn: CN=svc-recruiting-http,OU=Mitarbeitende,DC=${REALM//./,DC=}
+changetype: modify
+replace: msDS-SupportedEncryptionTypes
+msDS-SupportedEncryptionTypes: 24
+LDIF
+  samba-tool user setpassword svc-recruiting-http --random-password >/dev/null
+fi
+rm -f /var/lib/samba/http.keytab
+samba-tool domain exportkeytab /var/lib/samba/http.keytab --principal="HTTP/$SPN_HOST" >/dev/null
+chmod 644 /var/lib/samba/http.keytab
+
 exec samba --foreground --no-process-group --debug-stdout -d 1

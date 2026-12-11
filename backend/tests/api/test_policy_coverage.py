@@ -8,7 +8,11 @@ from fastapi.routing import APIRoute, iter_route_contexts
 
 from app.main import app
 
-PUBLIC_INTERNAL = {("POST", "/api/internal/v1/auth/login")}
+PUBLIC_INTERNAL = {
+    ("POST", "/api/internal/v1/auth/login"),
+    # Windows-Anmeldung (Kerberos): Anmeldeendpunkt, prüft das Ticket selbst (0.5.5)
+    ("POST", "/api/internal/v1/auth/kerberos"),
+}
 PUBLIC_PREFIXES = ("/api/public/", "/api/health/")
 
 

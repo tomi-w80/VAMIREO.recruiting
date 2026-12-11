@@ -4,6 +4,10 @@
 FROM python:3.12-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
+# Kerberos-Bibliothek zum Übersetzen von python-gssapi (Windows-Anmeldung)
+RUN apt-get update --error-on=any \
+ && apt-get install -y --no-install-recommends gcc libkrb5-dev \
+ && rm -rf /var/lib/apt/lists/*
 COPY backend/pyproject.toml ./
 COPY backend/app ./app
 COPY VERSION /VERSION
@@ -16,7 +20,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_
 # Sicherheitsupdates der Systempakete des Basis-Images (Trivy-Prüfung in der CI)
 RUN apt-get update --error-on=any \
  && apt-get upgrade -y --no-install-recommends \
+ && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
  && rm -rf /var/lib/apt/lists/*
+# Wiederholungssperre der Kerberos-Bibliothek im beschreibbaren /tmp (Dateisystem sonst schreibgeschützt)
+ENV KRB5RCACHEDIR=/tmp
 RUN groupadd --system --gid 10001 recruiting \
  && useradd --system --uid 10001 --gid recruiting --home-dir /app --shell /usr/sbin/nologin recruiting
 COPY --from=build /wheels /wheels

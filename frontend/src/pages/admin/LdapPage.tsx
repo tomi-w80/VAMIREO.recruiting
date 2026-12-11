@@ -5,6 +5,7 @@ import { useAction } from "../../api/hooks";
 import type { LdapConfig, LdapTestResult } from "../../api/types";
 import { formatDateTime } from "../../components/format";
 import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError } from "../../components/ui";
+import { WindowsLoginSection } from "./WindowsLoginSection";
 
 export function LdapPage() {
   const cfg = useQuery({ queryKey: ["ldap"], queryFn: () => api.get<LdapConfig>("/admin/ldap") });
@@ -23,6 +24,7 @@ export function LdapPage() {
       </div>
       <LdapForm key={cfg.data.version} cfg={cfg.data} />
       <LdapTests saved={cfg.data} />
+      <WindowsLoginSection ldapEnabled={cfg.data.enabled} />
     </>
   );
 }

@@ -1,8 +1,11 @@
 """Anmeldung, Abmeldung, eigenes Profil, Zwei-Faktor-Anmeldung, Passwortänderung."""
 
+import base64
+import binascii
 import hashlib
 
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
+from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.authn import mfa, sessions
@@ -29,6 +32,7 @@ from app.schemas.auth import (
 from app.schemas.common import Message
 from app.services import audit, users
 from app.services import auth as auth_service
+from app.services import kerberos as kerberos_service
 from app.services.settings import get_system_settings
 
 router = APIRouter(prefix="/auth", tags=["Anmeldung"])
@@ -93,6 +97,37 @@ def login(body: LoginRequest, request: Request, response: Response, db: Session 
         db, body.account_type, body.username, body.password, client_ip(request), request.headers.get("user-agent")
     )
     _set_cookie(response, result.token)
+    return _me(load_principal(db, result.user, result.session, client_ip(request)), result.token, db)
+
+
+_NEGOTIATE_HEADER = {"WWW-Authenticate": "Negotiate"}
+
+
+@router.post("/kerberos", response_model=MeOut, dependencies=[Depends(public_endpoint())])
+def login_kerberos(request: Request, response: Response, db: Session = Depends(get_db)) -> MeOut | JSONResponse:
+    """Windows-Anmeldung (SPNEGO). Ohne Ticket antwortet der Server mit 401 „Negotiate“, worauf der Browser
+    auf einem Domänenrechner das Kerberos-Ticket mitsendet. Der Kopf X-VAMIREO-Login verhindert, dass fremde
+    Seiten eine Anmeldung auslösen (er ist nur per Skript vom eigenen Ursprung setzbar)."""
+    if request.headers.get("X-VAMIREO-Login") != "1":
+        raise bad_request("Die Anfrage konnte nicht bestätigt werden.", code="csrf_failed")
+    if not kerberos_service.is_active(db):
+        raise AppError(404, "kerberos_disabled", "Die Windows-Anmeldung ist nicht eingeschaltet.")
+    auth = request.headers.get("authorization", "")
+    scheme, _, value = auth.partition(" ")
+    if scheme.lower() != "negotiate" or not value.strip():
+        return JSONResponse(
+            {"code": "negotiate", "message": "Windows-Anmeldung wird angefordert.", "field_errors": {}},
+            status_code=401,
+            headers=_NEGOTIATE_HEADER,
+        )
+    try:
+        token = base64.b64decode(value.strip(), validate=True)
+    except (binascii.Error, ValueError):
+        token = b""
+    result, out = auth_service.login_kerberos(db, token, client_ip(request), request.headers.get("user-agent"))
+    _set_cookie(response, result.token)
+    if out:
+        response.headers["WWW-Authenticate"] = "Negotiate " + base64.b64encode(out).decode()
     return _me(load_principal(db, result.user, result.session, client_ip(request)), result.token, db)
 
 

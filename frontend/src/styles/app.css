@@ -760,6 +760,29 @@ td.actions {
   height: 86px;
   margin-bottom: var(--space-5);
 }
+.windows-login {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.windows-login .btn {
+  width: 100%;
+  justify-content: center;
+}
+.or-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.or-divider::before,
+.or-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
 .auth-foot {
   margin-top: var(--space-5);
   font-size: 0.8rem;

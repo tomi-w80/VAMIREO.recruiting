@@ -12,6 +12,8 @@ Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular
 ## 1. Anmeldung und Startseite
 
 - Die interne Oberfläche ist unter `https://<Adresse>/app/` erreichbar. Auf der Anmeldeseite wählen Sie **Unternehmenskonto** (Ihr Windows-/Active-Directory-Konto) oder **Lokales Konto** (nur für ausdrücklich eingerichtete Konten, z. B. Notfall-Administration).
+- **Windows-Anmeldung (ab 0.5.5, wenn eingerichtet):** Auf dem Terminalserver und auf PCs der Domäne werden Sie ohne Passworteingabe angemeldet – entweder sofort beim Öffnen der Seite oder über die Schaltfläche **„Mit Windows-Anmeldung anmelden“**. Klappt das nicht (z. B. auf einem privaten Gerät), melden Sie sich wie gewohnt mit Benutzername und Passwort an. Nach dem Abmelden bleiben Sie im selben Browserfenster abgemeldet, bis Sie die Schaltfläche wieder nutzen.
+- **Administrationskonten** sind immer lokale Konten und melden sich immer mit Zwei-Faktor-Anmeldung an.
 - Was Sie sehen, hängt von Ihren Rollen und deren Geltungsbereich ab. Ein neues Konto hat zunächst keine Rechte; die Rollen vergibt die Administration.
 - Die **Startseite** (Übersicht) zeigt Ihre offenen Aufgaben und Benachrichtigungen. Sie aktualisiert sich jede Minute. Überfällige Aufgaben sind markiert. „Als erledigt markieren“ schließt eine Aufgabe; „Alle als gelesen markieren“ leert die Benachrichtigungen.
 - Nach 30 Minuten ohne Aktivität werden Sie automatisch abgemeldet (Standardwert).

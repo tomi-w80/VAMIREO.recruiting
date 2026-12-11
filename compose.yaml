@@ -69,6 +69,17 @@ services:
 
   backend:
     <<: *backend
+    environment:
+      <<: *backend-env
+      # Windows-Anmeldung (Kerberos): optionaler Dienst-Prinzipal, z. B. HTTP/recruiting.firma.local@FIRMA.LOCAL
+      RECRUITING_KERBEROS_SERVICE_PRINCIPAL: ${RECRUITING_KERBEROS_SERVICE_PRINCIPAL:-}
+      KRB5RCACHEDIR: /tmp
+    secrets:
+      - { source: master_key, target: recruiting_master_key }
+      - { source: db_app_password, target: recruiting_db_app_password }
+      - { source: redis_password, target: recruiting_redis_password }
+      # Leer = Windows-Anmeldung nicht eingerichtet (siehe Administrationshandbuch)
+      - { source: kerberos_keytab, target: kerberos.keytab }
     networks: [edge, internal, egress]
     depends_on:
       migrate: { condition: service_completed_successfully }
@@ -202,3 +213,5 @@ secrets:
     file: ${RECRUITING_SECRETS_DIR:-./secrets}/db_app_password
   redis_password:
     file: ${RECRUITING_SECRETS_DIR:-./secrets}/redis_password
+  kerberos_keytab:
+    file: ${RECRUITING_SECRETS_DIR:-./secrets}/kerberos.keytab

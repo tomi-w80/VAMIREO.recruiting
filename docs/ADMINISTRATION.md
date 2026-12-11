@@ -27,6 +27,8 @@ Jede Person sieht nur die Seiten, für die sie das Recht hat. Die Gruppe **Info*
 - **Administratoren haben keine fachlichen Rechte.** Die Rolle „Administrator“ erlaubt die technische Verwaltung, aber keinen Zugriff auf Bewerbungen. Wer Bewerbungen bearbeiten soll, braucht zusätzlich eine fachliche Rolle.
 - **Neue Benutzer haben keine Rechte.** Das gilt für lokal angelegte Konten und für Konten, die bei der ersten LDAP-Anmeldung entstehen.
 - **Keine Selbstvergabe.** Niemand kann sich selbst Rollen zuweisen oder eine Rolle ändern, die er selbst innehat.
+- **Administration nur mit lokalen Konten (ab 0.5.5).** Rollen mit Systemrechten (alles im Bereich „sys“) lassen sich nur lokalen Konten zuweisen. So bleibt die Administration auch bei einem AD-Ausfall möglich. Hat ein Domänenkonto aus einer älteren Version noch eine solche Rolle, wirken deren Systemrechte nicht mehr; die Benutzerseite zeigt dann den Hinweis „Administrationsrechte wirken nicht: Domänenkonto“. Fachliche Rollen dürfen Domänenkonten weiterhin erhalten.
+- **Zwei-Faktor-Anmeldung für Administration immer an (ab 0.5.5).** Wer Systemrechte hat, muss die Zwei-Faktor-Anmeldung einrichten und kann sie nicht abschalten. Eine Einstellung zum Abschalten gibt es nicht mehr.
 - **Genau eine AD-Gruppe.** Die AD-Gruppe entscheidet nur, *ob* sich jemand anmelden darf. Rollen und Zuständigkeiten werden ausschließlich hier vergeben.
 - **Interne Deaktivierung hat Vorrang** vor der AD-Gruppe und beendet laufende Sitzungen sofort.
 - **Gleichzeitige Bearbeitung:** Haben zwei Personen denselben Datensatz geöffnet, wird die zweite Änderung abgewiesen („Der Datensatz wurde zwischenzeitlich geändert“). Die Seite neu laden und die Änderung erneut vornehmen.
@@ -78,7 +80,7 @@ Jede Rollenzuweisung hat einen Geltungsbereich:
 
 Für Rollen mit Zugriff auf Bewerberdaten ist eine **Begründung** Pflicht. Optional kann ein Ablaufdatum gesetzt werden. Vergabe und Entzug wirken bei der nächsten Anfrage der betroffenen Person; ein erneutes Anmelden ist nicht nötig.
 
-Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend (abschaltbar in den Einstellungen, nicht empfohlen; OE-11).
+Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend und nicht abschaltbar (OE-11, entschieden 0.5.5). Rollen mit Systemrechten können nur lokalen Konten zugewiesen werden; ändert man eine Rolle so, dass sie Systemrechte erhält, obwohl ein Domänenkonto sie innehat, wird die Änderung abgewiesen.
 
 ## 4. Organisationsstruktur
 
@@ -122,6 +124,47 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 - Es gibt keinen automatischen Rückfall von LDAP auf lokale Anmeldung. Die Kontoart wird auf der Anmeldeseite ausdrücklich gewählt.
 - AD-Passwörter werden weder gespeichert noch protokolliert.
 
+### 5.1 Windows-Anmeldung (Single Sign-on, ab 0.5.5)
+
+Auf den **Terminalservern** und auf PCs der Domäne meldet der Browser die Person mit ihrer Windows-Anmeldung an (Kerberos über „Negotiate“). Eine erneute Passworteingabe entfällt. Dafür braucht es keinen zusätzlichen Anmeldedienst; die Anwendung prüft das Kerberos-Ticket selbst.
+
+**Was geprüft wird:** wie bei der Passwortanmeldung per LDAP – Konto aktiv und nicht abgelaufen, Mitglied der Zugangsgruppe, intern nicht deaktiviert. Neue Personen erhalten keine Rechte. Sitzungen aus der Windows-Anmeldung werden im selben Intervall gegen das AD nachgeprüft. **Voraussetzung ist deshalb eine funktionierende LDAP-Anbindung (Abschnitt 5).**
+
+**Was nicht geht (bewusst):**
+- Administration per Windows-Anmeldung: Systemrechte haben nur lokale Konten (Abschnitt 1).
+- NTLM: Wird abgewiesen. Funktioniert Kerberos nicht (z. B. Aufruf über die IP-Adresse statt über den Namen), erscheint die normale Anmeldeseite.
+- Jedes Ticket gilt nur einmal (Schutz vor Wiedereinspielen).
+
+**Einrichtung durch die IT (einmalig):**
+
+1. **DNS-Name festlegen**, unter dem alle die Anwendung aufrufen, z. B. `recruiting.firma.local`. Kerberos funktioniert nur über diesen Namen, nicht über die IP-Adresse und nicht über einen CNAME, der auf einen anderen Namen zeigt (dann den Ziel-A-Eintrag verwenden).
+2. **Dienstkonto im AD anlegen**, z. B. `svc-recruiting-http`: ohne Anmelderechte an Rechnern, Passwort läuft nicht ab. Unter *Konto* „Dieses Konto unterstützt Kerberos AES 256-Bit-Verschlüsselung“ aktivieren.
+3. **SPN eintragen** (auf einem DC, als Domänen-Administrator):
+   `setspn -S HTTP/recruiting.firma.local FIRMA\svc-recruiting-http`
+4. **Keytab erzeugen** (nur AES, kein RC4):
+   `ktpass /princ HTTP/recruiting.firma.local@FIRMA.LOCAL /mapuser FIRMA\svc-recruiting-http /crypto AES256-SHA1 /ptype KRB5_NT_PRINCIPAL /pass * /out recruiting.keytab`
+   `ktpass` setzt dabei das Passwort des Dienstkontos neu. Die Keytab ist ein Schlüssel: nur verschlüsselt übertragen und nicht aufbewahren, wo andere sie lesen können.
+5. **Keytab auf dem Server ablegen** als `secrets/kerberos.keytab` (Rechte wie die übrigen Secrets) und das Backend neu starten: `docker compose up -d backend`.
+6. **sys → LDAP/AD → Windows-Anmeldung:** Realm eintragen (z. B. `FIRMA.LOCAL`), „Windows-Anmeldung einschalten“, speichern. Die Seite zeigt die Prinzipale und die Verschlüsselung der Keytab und nennt fehlende Voraussetzungen. Die Schlüssel selbst werden nie angezeigt.
+7. **Browser auf den Terminalservern freigeben** (Gruppenrichtlinie), damit sie das Ticket senden:
+   - **Edge und Chrome:** Richtlinie `AuthServerAllowlist` = `recruiting.firma.local` (Edge: *Microsoft Edge → HTTP-Authentifizierung*; Chrome: *Google Chrome → HTTP-Authentifizierung*). Alternativ die Adresse in die Zone „Lokales Intranet“ aufnehmen (*Internetsteuerung → Sicherheit → Site-zu-Zonen-Zuweisungsliste*, Wert 1).
+   - **Firefox:** Richtlinie `Authentication → SPNEGO` = `recruiting.firma.local` (entspricht `network.negotiate-auth.trusted-uris`).
+
+**Einstellungen:**
+
+| Feld | Hinweis |
+|---|---|
+| Windows-Anmeldung einschalten | Aus = die Schaltfläche erscheint nicht, der Anmeldeendpunkt antwortet nicht. |
+| Kerberos-Realm | Die Domäne in Großbuchstaben. Tickets aus anderen Realms werden abgewiesen. |
+| Automatisch anmelden | An: Die Anmeldeseite versucht die Windows-Anmeldung sofort und leitet bei Erfolg direkt weiter. Aus: nur über die Schaltfläche „Mit Windows-Anmeldung anmelden“. Nach dem Abmelden wird im selben Browserfenster nicht automatisch neu angemeldet. |
+
+Optional lässt sich in der `.env` mit `RECRUITING_KERBEROS_SERVICE_PRINCIPAL=HTTP/recruiting.firma.local@FIRMA.LOCAL` festlegen, dass nur genau dieser Prinzipal der Keytab angenommen wird.
+
+**Fehlersuche:**
+- *„Dieser Rechner hat kein Windows-Anmeldeticket gesendet“*: Browser-Richtlinie aus Schritt 7 fehlt, Aufruf nicht über den eingetragenen Namen, oder der Rechner ist nicht in der Domäne. Auf dem Terminalserver mit `klist` prüfen, ob ein Ticket für `HTTP/recruiting.firma.local` geholt wurde.
+- *Windows-Anmeldung fehlgeschlagen*: Im Audit-Protokoll steht bei „Anmeldung fehlgeschlagen“ der Grund, z. B. `invalid_ticket` (Keytab passt nicht zum SPN oder die Schlüsselversion ist veraltet – nach erneutem `ktpass` die neue Keytab ablegen), `not_in_group`, `account_disabled`, `foreign_realm`, `ntlm_not_allowed`.
+- Die Uhrzeit von Server und Domänencontrollern darf höchstens 5 Minuten abweichen (NTP).
+
 ## 6. Einstellungen
 
 **Administration → Einstellungen**
@@ -130,7 +173,7 @@ Die Zwei-Faktor-Anmeldung ist für alle Personen mit Systemrechten verpflichtend
 |---|---|---|
 | Inaktivitäts-Zeitlimit der Sitzung | 30 min | 5–480 min |
 | Maximale Sitzungsdauer | 10 h | 1–24 h |
-| Zwei-Faktor-Pflicht für Systemrechte | an | – |
+| Zwei-Faktor-Pflicht für Systemrechte | immer an (nicht abschaltbar) | – |
 | Fehlversuche bis zur Sperre (lokal) | 5 | 3–20 |
 | Sperrdauer | 15 min | 1–1440 min |
 | Fehlgeschlagene Anmeldungen je IP-Adresse in 15 Minuten | 20 | 5–1000 |

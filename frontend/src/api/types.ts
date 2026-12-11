@@ -42,6 +42,8 @@ export interface Branding {
   primary_color: string;
   logo_url: string;
   logo_custom: boolean;
+  windows_login?: boolean;
+  windows_login_auto?: boolean;
 }
 export interface Assignment {
   id: string;

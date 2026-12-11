@@ -16,6 +16,7 @@ from app.models.audit import AuditEntry
 from app.models.config import BrandingAsset, Holiday, LdapConfig, SavedFilter, Setting, TaskRule
 from app.models.identity import (
     Deputy,
+    KerberosReplay,
     LoginAttempt,
     Permission,
     Role,
@@ -72,6 +73,7 @@ __all__ = [
     "LdapConfig",
     "Setting",
     "Deputy",
+    "KerberosReplay",
     "LoginAttempt",
     "Permission",
     "Role",
