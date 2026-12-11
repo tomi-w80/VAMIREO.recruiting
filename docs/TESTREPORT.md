@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.3 (Phasen 1 bis 5, Korrektur 3: Korrekturen am E-Mail-Eingang) |
+| Version | 0.5.4 (Phasen 1 bis 5, Korrektur 4: doppelte Statuskarte im E-Mail-Eingang) |
 | Testdatum | 10.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit, SMTP-Testserver und IMAP-Testserver sind **Simulation**. Reale Tests gegen Mailserver und Bewerbungspostfach (Kopano) des Auftraggebers stehen aus (OE-03, OE-52); die AD-Anbindung hat der Auftraggeber bestätigt. **Die Anwendung ist nicht produktionsbereit.** |
@@ -18,7 +18,7 @@
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
 | Bewerbungspostfach (IMAP) | **Simulation:** eigener IMAP-Testserver (`deploy/test-imap`, Python-Standardbibliothek) mit IMAPS und STARTTLS, Test-CA, `MOVE` und `UIDPLUS` abschaltbar; im E2E-Stack als Dienst `test-imap` mit zwei fiktiven Nachrichten. Kein Test gegen Kopano |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.3` und `vamireo-recruiting-proxy:0.5.3` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.4` und `vamireo-recruiting-proxy:0.5.4` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). |
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -27,7 +27,7 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **232 bestanden** (Stand 0.5.3), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **232 bestanden** (Stand 0.5.4), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 19 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56) |
 | – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 194 bestanden (darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 19 bestanden |
@@ -38,7 +38,7 @@
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **7 bestanden** (darunter 2 zu Software-Info und Handbuch) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **33 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2) auf frischem Stack, mit den Images 0.5.3 |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **33 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2) auf frischem Stack, mit den Images 0.5.4 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -203,7 +203,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
-| 0.5.3 (CI, Lauf 48781103392): Statuskarte und Formular erhielten denselben React-Schlüssel (Versionsnummer); React stellte die Statuskarte daraufhin doppelt dar (Browser-Test: zwei Schaltflächen „Verbindung testen“) | getrennte Schlüssel `status-…` und `form-…`; Browser-Tests lokal wiederholt (33 bestanden) |
+| 0.5.3 (CI, Lauf 48781103392): Statuskarte und Formular erhielten denselben React-Schlüssel (Versionsnummer); React stellte die Statuskarte daraufhin doppelt dar (Browser-Test: zwei Schaltflächen „Verbindung testen“) | getrennte Schlüssel `status-…` und `form-…`; Browser-Tests lokal wiederholt (33 bestanden). Version 0.5.3 wurde vor dieser Korrektur übernommen; sie ist deshalb als 0.5.4 nachgeliefert |
 | 0.5.3 (Einrichtung beim Auftraggeber): Nach dem Speichern der Postfach-Einstellungen blieb die Meldung eines früheren Verbindungstests („Verbindung abgelehnt“ mit Port 993) stehen, obwohl Port 143 gespeichert und erreichbar war | Statuskarte wird nach dem Speichern neu aufgebaut |
 | 0.5.3 (Code-Durchsicht bei der Fehlersuche): Jeder automatische Abruf erhöhte die Version der Postfach-Einstellungen; Speichern nach mehr als einem Abrufzyklus hätte einen Versionskonflikt ergeben | Abrufstatus per `UPDATE` ohne Versionswechsel; `test_fetch_over_imaps_moves_messages_and_checks_attachments` prüft die Version |
 | 0.5.3 (Einrichtung beim Auftraggeber, kein Fehler der Anwendung): Kopano-Gateway ohne Zertifikat bzw. ohne STARTTLS in der Fähigkeitenliste; VAMIREO verweigert die unverschlüsselte Anmeldung wie vorgesehen | Zertifikat eingerichtet, IMAPS empfohlen; Administrationshandbuch §20 |
