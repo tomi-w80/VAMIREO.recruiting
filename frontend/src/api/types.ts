@@ -141,6 +141,15 @@ export interface Option {
   id: string;
   label: string;
 }
+/** Ansprechpartner einer Stelle mit Signatur (0.5.6), vorbelegt den öffentlich angezeigten Kontakt. */
+export interface ContactOption extends Option {
+  signature: string | null;
+}
+export interface ContactSignature {
+  user_id: string;
+  name: string;
+  signature: string | null;
+}
 export interface LdapConfig {
   enabled: boolean;
   mode: "active_directory" | "generic";
@@ -276,6 +285,8 @@ export interface ApplicationSummary {
   status_label: string;
   job_title: string | null;
   is_initiative: boolean;
+  rubric: string | null;
+  rubric_label: string | null;
   source: string;
   received_at: string;
   due_at: string | null;

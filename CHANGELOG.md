@@ -5,6 +5,26 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.6] – 2026-12-17
+
+Bundesfreiwilligendienst und Signaturen der Ansprechpartner (Wünsche vom 17.12.2026, OE-55). **Nicht produktionsbereit.** E-Mail-Versand nur gegen einen lokalen Testserver geprüft (Simulation).
+
+### Hinzugefügt
+
+- **Rubrik „Bundesfreiwilligendienst“:** Die Personalabteilung ordnet eine Bewerbung in der Akte („Angaben korrigieren“ → Rubrik) oder bei der manuellen Erfassung dem Bundesfreiwilligendienst zu. Die Rubrik steht als Kennzeichen in Akte und Bewerbungsliste; die Liste lässt sich danach filtern (auch „Ohne Rubrik“). Im Karriereportal gibt es keine eigene Rubrik, und die Anwendung ordnet nichts automatisch zu.
+- **Hinweis auf die externe Stelle:** Neue E-Mail-Vorlage „Bundesfreiwilligendienst: Hinweis auf die externe Stelle“. Sie wird bei Bewerbungen der Rubrik in der Akte über „Nachricht senden“ angeboten, ist vor dem Versand bearbeitbar und ändert den Status nicht. Die Kontaktdaten der externen Stelle(n) tragen Sie einmal in sys → E-Mail-Vorlagen ein; solange der Platzhalter im Text steht, wird die Nachricht nicht versendet.
+- **Signaturen der Ansprechpartner:** Neue Seite Stellen → Signaturen (Recht „Signaturen der Ansprechpartner pflegen“, Standardrolle Personalabteilung). Wird bei einer Stelle der Ansprechpartner gewählt, setzt die Anwendung seine Signatur in „Öffentlich angezeigter Kontakt“ ein; der Text bleibt änderbar.
+
+### Geändert
+
+- „Öffentlich angezeigter Kontakt“ einer Stelle fasst jetzt bis zu 1.000 statt 300 Zeichen.
+- Gespeicherte Filter der Bewerbungsliste können die Rubrik enthalten.
+
+### Hinweise zum Update
+
+- Neue Spalten `applications.rubric`, `users.contact_signature` und längeres `job_postings.contact_display` (Migration 0010); das neue Recht erhält die Standardrolle Personalabteilung automatisch.
+- **Vor der ersten Nutzung** die Vorlage „Bundesfreiwilligendienst: Hinweis auf die externe Stelle“ in sys → E-Mail-Vorlagen mit den Kontaktdaten der externen Stelle(n) vervollständigen.
+
 ## [0.5.5] – 2026-12-11
 
 Grundausstattung nach dem Dokument „Technische Anforderungen VAMIREO“ (Repository VAMIREO.sys, Fassung 1.2) und Windows-Anmeldung für die Terminalserver. **Nicht produktionsbereit.** Die Windows-Anmeldung ist nur gegen das Samba-Test-AD als Kerberos-Server geprüft (Simulation), nicht gegen Ihr Active Directory und nicht mit einem Windows-Browser.

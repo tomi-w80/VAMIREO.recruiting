@@ -264,7 +264,7 @@ class SavedFilterOut(BaseModel):
     query: dict[str, str]
 
 
-FILTER_KEYS = {"status", "q", "job_posting_id", "org_unit_id", "responsible", "overdue", "view"}
+FILTER_KEYS = {"status", "q", "job_posting_id", "org_unit_id", "rubric", "responsible", "overdue", "view"}
 
 
 @router.get("/saved-filters", response_model=list[SavedFilterOut])

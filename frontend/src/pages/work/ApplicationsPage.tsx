@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../api/client";
+import { RUBRICS } from "../../api/rubrics";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { ApplicationSummary, SavedFilter } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
@@ -9,7 +10,7 @@ import { SOURCES, STATUS_LABELS, formatDateTime, unitLabel } from "../../compone
 import { ErrorAlert, Field, Loading, SelectField } from "../../components/ui";
 import { KanbanBoard } from "./KanbanBoard";
 
-const FILTER_KEYS = ["status", "q", "org_unit_id", "responsible", "overdue", "view"] as const;
+const FILTER_KEYS = ["status", "q", "org_unit_id", "rubric", "responsible", "overdue", "view"] as const;
 
 export function ApplicationsPage() {
   const { can } = useAuth();
@@ -88,6 +89,16 @@ export function ApplicationsPage() {
             options={[
               { value: "", label: "Alle" },
               ...(units.data ?? []).map((u) => ({ value: u.id, label: unitLabel(u) })),
+            ]}
+          />
+          <SelectField
+            label="Rubrik"
+            value={params.get("rubric") ?? ""}
+            onChange={(v) => setParam("rubric", v)}
+            options={[
+              { value: "", label: "Alle" },
+              ...Object.entries(RUBRICS).map(([value, label]) => ({ value, label })),
+              { value: "keine", label: "Ohne Rubrik" },
             ]}
           />
           <div className="field">
@@ -191,7 +202,15 @@ export function ApplicationsPage() {
                       </Link>
                     </td>
                     <td>{a.applicant_name ?? <span className="muted">–</span>}</td>
-                    <td>{a.is_initiative ? <em>Initiativbewerbung</em> : a.job_title}</td>
+                    <td>
+                      {a.is_initiative ? <em>Initiativbewerbung</em> : a.job_title}
+                      {a.rubric_label && (
+                        <>
+                          {" "}
+                          <span className="badge">{a.rubric_label}</span>
+                        </>
+                      )}
+                    </td>
                     <td>
                       <span className="badge">{a.status_label}</span>
                       {a.pending && <span className="badge warn">Versand läuft</span>}

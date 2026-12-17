@@ -68,6 +68,12 @@ export function ApplicationDetailPage() {
           <p className="muted">
             <span className="mono">{a.number}</span> · {a.is_initiative ? "Initiativbewerbung" : a.job_title}{" "}
             · <span className="badge">{a.status_label}</span>
+            {a.rubric_label && (
+              <>
+                {" "}
+                · <span className="badge">{a.rubric_label}</span>
+              </>
+            )}
           </p>
         </div>
         {w.can_edit && (
@@ -138,6 +144,8 @@ export function ApplicationDetailPage() {
                 "Initiativbewerbung"
               )}
             </dd>
+            <dt>Rubrik</dt>
+            <dd>{a.rubric_label ?? "–"}</dd>
             <dt>Organisationseinheit</dt>
             <dd>{a.owning_org_unit_name}</dd>
             <dt>Personalabteilung</dt>

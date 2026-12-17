@@ -100,6 +100,7 @@ Rechte der Art „System“ sind objektunabhängig. Rechte der Art „Objekt“ 
 | `job.manage` | Objekt | Stellen anlegen, bearbeiten, duplizieren, Vorschau |
 | `job.publish` | Objekt | Veröffentlichen, zeitgesteuert planen, deaktivieren, wieder freigeben |
 | `job.archive` | Objekt | Archivieren |
+| `job.contact_signatures` | Objekt | Signaturen der Ansprechpartner pflegen (ab 0.5.6; vorbelegt „Öffentlich angezeigter Kontakt“ einer Stelle) |
 
 ### 4.3 Bewerbungen
 
@@ -158,7 +159,7 @@ Legende: ● = enthalten, ○ = nicht enthalten (per Rollenkonfiguration zuschal
 | `config.retention.manage`, `config.privacy_notices.manage` | ○ | ○ | ○ | ○ | ○ | ○ | ● |
 | `config.approvals.manage` | ○ | ● | ○ | ○ | ○ | ○ | ○ |
 | `job.read` | ○ | ● | ● | ● | ● | ○ | ○ |
-| `job.manage`, `job.publish`, `job.archive` | ○ | ● | ○ | ○ | ○ | ○ | ○ |
+| `job.manage`, `job.publish`, `job.archive`, `job.contact_signatures` | ○ | ● | ○ | ○ | ○ | ○ | ○ |
 | `application.list_summary` | ○ | ● | ● | ● | ● | ● | ● |
 | `application.read` | ○ | ● | ● | ● | ○ | ● | ○ |
 | `application.create_manual`, `.mail_intake`, `.edit`, `.assign`, `.transition`, `.release` | ○ | ● | ○ | ○ | ○ | ○ | ○ |

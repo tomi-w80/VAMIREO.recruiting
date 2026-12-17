@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.5 (Phasen 1 bis 5, Korrektur 5: Grundausstattung nach „Technische Anforderungen VAMIREO“, Windows-Anmeldung) |
-| Testdatum | 11.12.2026 |
+| Version | 0.5.6 (Phasen 1 bis 5, Korrektur 6: Rubrik Bundesfreiwilligendienst, Hinweis auf die externe Stelle, Signaturen der Ansprechpartner) |
+| Testdatum | 17.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit, SMTP-Testserver und IMAP-Testserver sind **Simulation**. Reale Tests gegen Mailserver und Bewerbungspostfach (Kopano) des Auftraggebers stehen aus (OE-03, OE-52); die AD-Anbindung hat der Auftraggeber bestätigt. **Die Anwendung ist nicht produktionsbereit.** |
 
@@ -18,7 +18,7 @@
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
 | Bewerbungspostfach (IMAP) | **Simulation:** eigener IMAP-Testserver (`deploy/test-imap`, Python-Standardbibliothek) mit IMAPS und STARTTLS, Test-CA, `MOVE` und `UIDPLUS` abschaltbar; im E2E-Stack als Dienst `test-imap` mit zwei fiktiven Nachrichten. Kein Test gegen Kopano |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.5` und `vamireo-recruiting-proxy:0.5.5` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.6` und `vamireo-recruiting-proxy:0.5.6` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). | Für 0.5.5 fehlt dem lokalen Backend-Image zusätzlich die Kerberos-Bibliothek (Debian-Paket nicht erreichbar); die Windows-Anmeldung wurde deshalb lokal nur in den Backend-Tests geprüft, nicht im Image. Die CI baut das vollständige Image.
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -27,9 +27,9 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **256 bestanden** (Stand 0.5.5), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **261 bestanden** (Stand 0.5.6), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 23 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56; 4 zum Einlesen der Keytab) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 200 bestanden (darunter 6 zu den Administrationsregeln in `test_admin_rules.py`, darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 205 bestanden (darunter 5 zu 0.5.6 in `test_release_056.py`, darunter 6 zu den Administrationsregeln in `test_admin_rules.py`, darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 33 bestanden (darunter 14 zur Windows-Anmeldung mit echten Kerberos-Tickets vom Test-AD in `test_kerberos.py`) |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
 | Backend: Typprüfung | `mypy app` | ohne Befund (116 Dateien) |
@@ -38,7 +38,7 @@
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **10 bestanden** (darunter 5 zu Software-Info, Handbuch und Handbuchsuche) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **36 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2, 3 aus 0.5.5) lokal mit den Images 0.5.5 (lokale Variante, siehe §1); CI siehe §6 |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **38 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2, 3 aus 0.5.5, 2 aus 0.5.6) lokal mit den Images 0.5.6 (lokale Variante, siehe §1); CI siehe §6 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -47,6 +47,17 @@
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
+
+### 3.000000 Korrektur 0.5.6: Bundesfreiwilligendienst und Signaturen
+
+Nachweise in `backend/tests/api/test_release_056.py` und `e2e/tests/release-0.5.6.spec.ts`. Der Versand ist **Simulation** (lokaler SMTP-Testserver bzw. Mailpit); die Vorlage mit den echten Kontaktdaten der externen Stelle(n) trägt der Auftraggeber ein.
+
+| Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|
+| Rubrik setzen und filtern (EX-14) | Rubrik „bfd“ in der Akte gesetzt, im Protokoll nur mit Feldname vermerkt, in Liste und Filter (auch „Ohne Rubrik“) sichtbar; unbekannte Rubrik abgewiesen; Entfernen möglich; Rubrik bei manueller Erfassung übernommen; im Browser über „Angaben korrigieren“ und Filter `?rubric=bfd` mit axe ohne Befund | bestanden | – |
+| Hinweis auf die externe Stelle (EX-14) | Vorlage nur bei Rubrik „bfd“ angeboten; Vorschau warnt, solange der Platzhalter im Text steht; Versand mit Platzhalter (auch im bearbeiteten Text) abgewiesen, keine Nachricht angelegt; nach Vervollständigen der Vorlage versendet ohne Statuswechsel | bestanden (S) | ja (Text mit echten Kontaktdaten) |
+| Signaturen (EX-15) | Personalabteilung pflegt Signaturen (max. 1.000 Zeichen, leer entfernt, Audit); Administrator und Person ohne Recht erhalten 403; Auswahl des Ansprechpartners bei „Neue Stelle“ setzt die Signatur in „Öffentlich angezeigter Kontakt“, von Hand geänderter Text bleibt erhalten; Kontakttext bis 1.000 Zeichen | bestanden | – |
+| Zuweisungsmail (Rückfrage 17.12.2026) | bereits vorhanden und getestet (EX-07): Weiterleitung an Fachbereich oder Person und neue Zuständigkeit in der Personalabteilung lösen E-Mail und Hinweis in der Anwendung aus | bestanden (S), unverändert | ja |
 
 ### 3.00000 Korrektur 0.5.5: Grundausstattung und Windows-Anmeldung
 
@@ -220,6 +231,7 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.6 (lokaler Browser-Test, Fehler im Test): Der neue Test wählte eine Bewerbung ohne E-Mail-Adresse, bei der „Nachricht senden“ zu Recht fehlt | Test wählt jetzt eine offene Bewerbung, an die gesendet werden darf |
 | 0.5.5 (lokaler Browser-Test, Fehler im Test): Der Selektor für das Feld „Ort“ traf nach dem Umzug der Logos auch „Portal-Logo hochladen“ auf derselben Seite | Selektor auf exakte Beschriftung umgestellt |
 | 0.5.5 (Entwicklung): Windows-Anmeldung wies gültige Tickets als NTLM ab, weil der Mechanismus nicht in Punktschreibweise verglichen wurde; manche Kerberos-Fehler wurden erst beim Lesen von Eigenschaften gemeldet und ergaben einen Serverfehler | Vergleich über `dotted_form`; alle Eigenschaftszugriffe im Fehlerblock, Wiederverwendung als eigener Fehlercode |
 | 0.5.3 (CI, Lauf 48781103392): Statuskarte und Formular erhielten denselben React-Schlüssel (Versionsnummer); React stellte die Statuskarte daraufhin doppelt dar (Browser-Test: zwei Schaltflächen „Verbindung testen“) | getrennte Schlüssel `status-…` und `form-…`; Browser-Tests lokal wiederholt (33 bestanden). Version 0.5.3 wurde vor dieser Korrektur übernommen; sie ist deshalb als 0.5.4 nachgeliefert |

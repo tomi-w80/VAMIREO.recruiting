@@ -64,6 +64,9 @@ RETENTION_DEFAULTS = (
     ("pool", 12, "Gültigkeit einer Einwilligung in den Bewerberpool"),
 )
 
+#: Platzhaltertext der BFD-Vorlage: Solange er im Text steht, wird die Nachricht nicht versendet.
+BFD_MARKER = "‹Kontaktdaten der externen Stelle hier eintragen (sys → E-Mail-Vorlagen)›"
+
 TEMPLATES = (
     (
         "eingangsbestaetigung",
@@ -315,6 +318,21 @@ TEMPLATES = (
         "{{link}}\n\n"
         "Diese Nachricht enthält bewusst keine Bewerberdaten und keine Unterlagen.\n",
         ["bewerbungsnummer", "link"],
+    ),
+    (
+        "bfd_externe_stelle",
+        "Bundesfreiwilligendienst: Hinweis auf die externe Stelle",
+        "extern",
+        "Ihre Bewerbung {{bewerbungsnummer}}: Bundesfreiwilligendienst",
+        "Guten Tag {{vorname}} {{nachname}},\n\n"
+        "vielen Dank für Ihr Interesse an einem Bundesfreiwilligendienst bei uns.\n\n"
+        "Für Bewerberinnen und Bewerber aus dem Ausland können wir einen Platz im "
+        "Bundesfreiwilligendienst nicht selbst vergeben. Bitte wenden Sie sich dafür direkt an unsere "
+        "Partnerorganisation. Eine Weiterleitung Ihrer Bewerbung durch uns ist nicht möglich.\n\n"
+        f"{BFD_MARKER}\n\n"
+        "Mit freundlichen Grüßen\n\n"
+        "Ihre Personalabteilung – {{unternehmen}}\n",
+        ["vorname", "nachname"],
     ),
 )
 

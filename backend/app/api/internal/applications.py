@@ -74,6 +74,9 @@ class ApplicationSummary(BaseModel):
     status_label: str
     job_title: str | None
     is_initiative: bool
+    # Rubrik (0.5.6), z. B. „bfd“ = Bundesfreiwilligendienst; gesetzt von der Personalabteilung
+    rubric: str | None = None
+    rubric_label: str | None = None
     source: str
     received_at: datetime
     due_at: datetime | None
@@ -452,6 +455,8 @@ def _summary(a: Application, readable: bool = False, responsible: str | None = N
         status_label=STATUS_LABELS[a.status],
         job_title=a.job_title,
         is_initiative=a.is_initiative,
+        rubric=a.rubric,
+        rubric_label=engine.RUBRICS.get(a.rubric) if a.rubric else None,
         source=a.source,
         received_at=a.received_at,
         due_at=a.due_at,
@@ -472,6 +477,7 @@ def list_applications(
     overdue: bool = False,
     include_closed: bool = True,
     q: str | None = None,
+    rubric: str | None = None,
     principal: Principal = Depends(require_object_permission("application.list_summary")),
     db: Session = Depends(get_db),
 ) -> list[ApplicationSummary]:
@@ -508,6 +514,10 @@ def list_applications(
         stmt = stmt.where((Application.responsible_hr_user_id == principal.user.id) | assigned)
     if overdue:
         stmt = stmt.where(Application.due_at < utcnow(), Application.status.notin_(CLOSED_STATUSES))
+    if rubric == "keine":
+        stmt = stmt.where(Application.rubric.is_(None))
+    elif rubric:
+        stmt = stmt.where(Application.rubric == rubric)
     if q and q.strip():
         term = f"%{q.strip().lower()}%"
         # Namenssuche nur in Akten, die die Person lesen darf
@@ -603,7 +613,7 @@ def _detail(db: Session, principal: Principal, app: Application) -> ApplicationD
         can_send_messages=can_application(db, principal, "application.communication.send", app.id)
         and app.status not in CLOSED_STATUSES
         and bool(app.email),
-        manual_templates=engine.MANUAL_TEMPLATES,
+        manual_templates=engine.manual_templates_for(app),
         start_date=app.start_date,
         interviews=_interviews(db, principal, app),
         can_manage_interviews=can_application(db, principal, "interview.manage", app.id),
@@ -753,6 +763,7 @@ class MessagePreviewOut(BaseModel):
     to_address: str | None
     subject: str
     body: str
+    warnings: list[str] = []
 
 
 @router.post("/{application_id}/messages/preview", response_model=MessagePreviewOut)
@@ -763,7 +774,9 @@ def manual_message_preview(
     db: Session = Depends(get_db),
 ) -> MessagePreviewOut:
     p = engine.manual_message_preview(db, principal, application_id, body.template_key)
-    return MessagePreviewOut(template_key=p.template_key, to_address=p.to_address, subject=p.subject, body=p.body)
+    return MessagePreviewOut(
+        template_key=p.template_key, to_address=p.to_address, subject=p.subject, body=p.body, warnings=p.warnings
+    )
 
 
 @router.post("/{application_id}/messages", response_model=MessageOut, status_code=201)
@@ -857,6 +870,8 @@ class ManualIn(BaseModel):
     documents: list[str] = Field(default_factory=list, max_length=30)
     privacy_provided: bool = False
     send_confirmation: bool = False
+    # Rubrik (0.5.6), von der erfassenden Person gewählt; leer = keine
+    rubric: Literal["bfd"] | None = None
     # Übernahme aus dem E-Mail-Eingang (0.5.2): Nachricht und die übernommenen Anhänge mit Dokumentart
     inbound_mail_id: uuid.UUID | None = None
     mail_documents: list[MailDocumentIn] = Field(default_factory=list, max_length=30)
@@ -921,6 +936,8 @@ def create_manual(
         send_confirmation=body.send_confirmation,
         actor=principal.actor,
     )
+    if body.rubric is not None:
+        app.rubric = body.rubric
     if mail is not None:
         mail_intake.adopt(
             db,

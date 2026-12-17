@@ -461,11 +461,9 @@ function ComposeDialog({
         value={message}
         onChange={setMessage}
         load={() =>
-          api
-            .post<Omit<MessagePreview, "warnings">>(`/applications/${a.id}/messages/preview`, {
-              template_key: templateKey,
-            })
-            .then((p) => ({ ...p, warnings: [] }))
+          api.post<MessagePreview>(`/applications/${a.id}/messages/preview`, {
+            template_key: templateKey,
+          })
         }
       />
     </Dialog>

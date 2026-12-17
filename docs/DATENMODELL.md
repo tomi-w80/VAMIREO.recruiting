@@ -433,4 +433,14 @@ Live-Auswertungen für laufende Verfahren werden direkt aus `applications` berec
 | `application_documents.inbound_mail_id` | neu (FK `inbound_mails`, CASCADE), `application_id` darf für Anhänge einer noch nicht übernommenen Nachricht leer sein | Anhänge nutzen Speicher, Virenprüfung und Quarantäne der Unterlagen; bei Übernahme wird `application_id` gesetzt und `inbound_mail_id` geleert |
 | `permissions`, `role_permissions` | `application.mail_intake` (Personalabteilung), `system.mail_intake.manage` (Administrator) – auch den bestehenden Rollen zugewiesen | Standardrollen werden beim Start sonst nicht verändert |
 
+### 5.5 Änderungen in 0.5.6 (Migration `20261217_0010`)
+
+| Tabelle / Spalte | Änderung | Begründung |
+|---|---|---|
+| `applications.rubric` | neu, `varchar(30) NULL` mit Index; Werte: `bfd` (Bundesfreiwilligendienst), leer = keine Rubrik | Rubrik wird von der Personalabteilung gesetzt, nie automatisch; Filter in der Bewerbungsliste |
+| `users.contact_signature` | neu, `text NULL` | Signatur als Ansprechpartner; vorbelegt `job_postings.contact_display` bei der Auswahl. Pflege nur mit `job.contact_signatures` |
+| `job_postings.contact_display` | `varchar(300)` → `varchar(1000)` | Platz für mehrzeilige Signaturen |
+| `email_templates` | neue Vorlage `bfd_externe_stelle` (wird beim Start ergänzt) | Hinweis auf die externe Stelle für den Bundesfreiwilligendienst |
+| `permissions`, `role_permissions` | `job.contact_signatures` – auch der bestehenden Rolle Personalabteilung zugewiesen | Standardrollen werden beim Start sonst nicht verändert |
+
 Nicht umgesetzt: `data_subject_requests` (Betroffenenanfragen werden über die Aktionen in der Akte und das Audit-Protokoll nachvollzogen) und `exports` (Datenauskunft und Statistikexport werden beim Abruf erzeugt und nicht gespeichert, Antwort mit `Cache-Control: no-store`). Das **Löschjournal** liegt außerhalb der Datenbank im Volume `deletion_journal` (eine JSON-Zeile je Löschung: Kennung, Art, Zeitpunkt).

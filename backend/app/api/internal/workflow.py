@@ -386,6 +386,8 @@ class EditIn(BaseModel):
     responsible_hr_user_id: uuid.UUID | None = None
     due_date: date | None = None
     job_posting_id: uuid.UUID | None = None
+    # Rubrik (0.5.6): „bfd“ = Bundesfreiwilligendienst; null entfernt die Rubrik
+    rubric: Literal["bfd"] | None = None
     reason: str = Field(min_length=1, max_length=500)
 
 
@@ -463,6 +465,9 @@ def edit(
             app.job_posting_id = job.id
             app.job_title = job.title
         changed.append("job_posting_id")
+    if "rubric" in sent and body.rubric != app.rubric:
+        app.rubric = body.rubric
+        changed.append("rubric")
     if not changed:
         return _result(app)
     app.updated_at = utcnow()

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import ColumnElement, exists, or_, select, update
 from sqlalchemy.orm import Session
 
@@ -165,6 +165,11 @@ class UserOption(BaseModel):
     label: str
 
 
+class ContactOption(UserOption):
+    # Signatur als Ansprechpartner (0.5.6): vorbelegt den öffentlich angezeigten Kontakt einer Stelle
+    signature: str | None = None
+
+
 @router.get("/lookups/org-units", response_model=list[UnitOption])
 def org_units(_: Principal = Depends(_user), db: Session = Depends(get_db)) -> list[UnitOption]:
     """Aktive Organisationseinheiten für Auswahlfelder (keine personenbezogenen Daten)."""
@@ -172,10 +177,58 @@ def org_units(_: Principal = Depends(_user), db: Session = Depends(get_db)) -> l
     return [UnitOption(id=u.id, name=u.name, type=u.type, parent_id=u.parent_id, path=u.path) for u in rows]
 
 
-@router.get("/lookups/contacts", response_model=list[UserOption])
+@router.get("/lookups/contacts", response_model=list[ContactOption])
 def contacts(
     _: Principal = Depends(require_object_permission("job.manage")), db: Session = Depends(get_db)
-) -> list[UserOption]:
-    """Aktive Personen als mögliche Ansprechpartner einer Stelle (nur Name)."""
+) -> list[ContactOption]:
+    """Aktive Personen als mögliche Ansprechpartner einer Stelle (Name und Signatur für die Stellenseite)."""
     rows = db.execute(select(User).where(User.is_active.is_(True)).order_by(User.last_name, User.first_name)).scalars()
-    return [UserOption(id=u.id, label=u.display_name) for u in rows]
+    return [ContactOption(id=u.id, label=u.display_name, signature=u.contact_signature) for u in rows]
+
+
+# --------------------------------------------------------------------------- Signaturen der Ansprechpartner (0.5.6)
+
+
+class ContactSignatureOut(BaseModel):
+    user_id: uuid.UUID
+    name: str
+    signature: str | None
+
+
+class ContactSignatureIn(BaseModel):
+    signature: str | None = Field(default=None, max_length=1000)
+
+
+@router.get("/contact-signatures", response_model=list[ContactSignatureOut])
+def list_contact_signatures(
+    _: Principal = Depends(require_object_permission("job.contact_signatures")), db: Session = Depends(get_db)
+) -> list[ContactSignatureOut]:
+    """Signaturen aller aktiven Personen; Pflege nur durch die Personalabteilung."""
+    rows = db.execute(select(User).where(User.is_active.is_(True)).order_by(User.last_name, User.first_name)).scalars()
+    return [ContactSignatureOut(user_id=u.id, name=u.display_name, signature=u.contact_signature) for u in rows]
+
+
+@router.put("/contact-signatures/{user_id}", response_model=ContactSignatureOut)
+def set_contact_signature(
+    user_id: uuid.UUID,
+    body: ContactSignatureIn,
+    principal: Principal = Depends(require_object_permission("job.contact_signatures")),
+    db: Session = Depends(get_db),
+) -> ContactSignatureOut:
+    """Signatur einer Person setzen oder entfernen. Wirkt nur auf neue Auswahl, nicht auf gespeicherte Stellen."""
+    user = db.get(User, user_id)
+    if user is None or not user.is_active:
+        raise not_found()
+    value = (body.signature or "").replace("\r\n", "\n").strip() or None
+    if value != user.contact_signature:
+        user.contact_signature = value
+        audit.record(
+            db,
+            "user.contact_signature.updated",
+            principal.actor,
+            object_type="user",
+            object_id=user.id,
+            details={"removed": value is None},
+        )
+        db.commit()
+    return ContactSignatureOut(user_id=user.id, name=user.display_name, signature=user.contact_signature)

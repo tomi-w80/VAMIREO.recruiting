@@ -62,7 +62,7 @@ class JobIn(BaseModel):
     start_date_text: str | None = Field(default=None, max_length=100)
     application_deadline: date | None = None
     contact_user_id: uuid.UUID | None = None
-    contact_display: str | None = Field(default=None, max_length=300)
+    contact_display: str | None = Field(default=None, max_length=1000)
     unpublish_at: datetime | None = None
     cv_required: bool = True
 
