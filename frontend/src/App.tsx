@@ -22,6 +22,7 @@ import { TemplatesPage } from "./pages/admin/TemplatesPage";
 import { HolidaysPage } from "./pages/admin/HolidaysPage";
 import { TaskRulesPage } from "./pages/admin/TaskRulesPage";
 import { ApplicationDetailPage } from "./pages/work/ApplicationDetailPage";
+import { ContactSignaturesPage } from "./pages/work/ContactSignaturesPage";
 import { CalendarPage } from "./pages/work/CalendarPage";
 import { ApplicationsPage } from "./pages/work/ApplicationsPage";
 import { JobDetailPage } from "./pages/work/JobDetailPage";
@@ -218,6 +219,14 @@ export function App() {
           element={
             <Guard perm="job.manage">
               <JobEditPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="stellen/signaturen"
+          element={
+            <Guard perm="job.contact_signatures">
+              <ContactSignaturesPage />
             </Guard>
           }
         />

@@ -88,6 +88,8 @@ class Application(Base):
         ForeignKey("job_postings.id", ondelete="RESTRICT"), index=True
     )
     is_initiative: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Rubrik (0.5.6), von der Personalabteilung gesetzt, z. B. „bfd“ (Bundesfreiwilligendienst); leer = keine
+    rubric: Mapped[str | None] = mapped_column(String(30), index=True)
     # Stellenbezeichnung zum Eingangszeitpunkt (bleibt bei späteren Änderungen der Stelle erhalten)
     job_title: Mapped[str | None] = mapped_column(String(300))
     source: Mapped[str] = mapped_column(String(30), nullable=False, default="online")

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../../api/client";
+import { RUBRIC_OPTIONS } from "../../api/rubrics";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { ApplicationSummary, Job } from "../../api/types";
 import { CATEGORIES, SOURCES, formatBytes, unitLabel } from "../../components/format";
@@ -55,6 +56,7 @@ const EMPTY = {
   org_unit_id: "",
   source: "post",
   source_detail: "",
+  rubric: "",
   received_at: "",
   first_name: "",
   last_name: "",
@@ -143,6 +145,7 @@ function IntakeForm({ mail }: { mail: MailDetail | null }) {
       org_unit_id: initiative ? opt(f.org_unit_id) : null,
       source: f.source,
       source_detail: opt(f.source_detail),
+      rubric: opt(f.rubric),
       received_at: new Date(f.received_at).toISOString(),
       first_name: f.first_name.trim(),
       last_name: f.last_name.trim(),
@@ -240,6 +243,13 @@ function IntakeForm({ mail }: { mail: MailDetail | null }) {
               onChange={set("source_detail")}
               error={err("source_detail")}
               hint="z. B. Name des Jobportals"
+            />
+            <SelectField
+              label="Rubrik"
+              value={f.rubric}
+              onChange={setV("rubric")}
+              error={err("rubric")}
+              options={RUBRIC_OPTIONS}
             />
             <Field
               label="Eingegangen am"

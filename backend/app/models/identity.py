@@ -56,6 +56,9 @@ class User(Base):
     mfa_recovery_hashes: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     # Zuletzt verwendeter TOTP-Zeitschritt – verhindert die Wiederverwendung eines Codes.
     mfa_last_step: Mapped[int | None] = mapped_column(BigInteger)
+    # Signatur als Ansprechpartner (0.5.6): vorbelegt den öffentlich angezeigten Kontakt einer Stelle.
+    # Pflege nur durch die Personalabteilung (Recht job.contact_signatures).
+    contact_signature: Mapped[str | None] = mapped_column(Text)
     ldap_last_sync_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = created_at()

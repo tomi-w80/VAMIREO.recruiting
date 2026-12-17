@@ -2,10 +2,10 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.5 (Phasen 1 bis 5, Korrektur 5) |
-| Stand | 10.12.2026 |
+| Version | 0.5.6 (Phasen 1 bis 5, Korrektur 6) |
+| Stand | 17.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
-| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht; ab 0.5.2 E-Mail-Eingang (Bewerbungen aus dem Bewerbungspostfach übernehmen). |
+| Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht; ab 0.5.2 E-Mail-Eingang (Bewerbungen aus dem Bewerbungspostfach übernehmen); ab 0.5.6 Rubrik Bundesfreiwilligendienst und Signaturen der Ansprechpartner. |
 
 Administrative Einstellungen (Benutzer, Rollen, LDAP, E-Mail, Vorlagen, Formular, Datenschutz und Impressum, Feiertage, Fristen und Eskalation, Aufbewahrungsfristen, Beteiligungsregeln) beschreibt `ADMINISTRATION.md` (Administrationshandbuch). Beide Handbücher sind in der Anwendung unter **sys → Info → Handbuch** abrufbar und werden mit jeder neuen Version fortgeschrieben.
 
@@ -116,6 +116,17 @@ Auf eine Stelle, deren Frist abgelaufen ist oder die nicht mehr veröffentlicht 
 - **Neue Stelle:** Stellenbezeichnung, Zuordnung (Gesellschaft, Einrichtung, Fachbereich), Arbeitsort, Beschäftigungsumfang, Vertragsart, Eintrittstermin (als Datum oder Text wie „nach Vereinbarung“), Bewerbungsfrist, Ansprechpartner, Text der Ausschreibung und ob ein Lebenslauf Pflicht ist.
 - „Aufgaben und Beschreibung“ und „Anforderungen“ formatieren Sie im Editor (siehe 1.4), z. B. mit Zwischenüberschriften und Aufzählungen. Das Portal zeigt die Formatierung genauso an.
 - **Duplizieren** legt eine Kopie als Entwurf an, z. B. für eine ähnliche Stelle an einem anderen Standort.
+- **Ansprechpartner und Signatur (ab 0.5.6):** Wählen Sie unter „Ansprechpartner (intern)“ eine Person, setzt die Anwendung deren Signatur in „Öffentlich angezeigter Kontakt“ ein. Der Text bleibt änderbar und erscheint so auf der Stellenseite (bis zu 1.000 Zeichen, Zeilenumbrüche bleiben erhalten). Haben Sie den Text schon von Hand geändert, wird er nicht überschrieben; dann erscheint die Schaltfläche „Signatur von … übernehmen“. Hat die Person keine Signatur, bleibt das Feld unverändert.
+
+### 3.1.1 Signaturen der Ansprechpartner (ab 0.5.6)
+
+**Stellen → Signaturen** (Recht `job.contact_signatures`; Standardrolle Personalabteilung)
+
+- Die Liste zeigt alle aktiven Personen mit ihrer Signatur. Mit **Bearbeiten** tragen Sie die Signatur ein, z. B. Name, Funktion, Telefon und E-Mail, jeweils in einer eigenen Zeile.
+- Leer speichern entfernt die Signatur.
+- Die Signatur ist öffentlich, sobald sie bei einer Stelle übernommen wird. Bitte nur dienstliche Kontaktdaten eintragen.
+- Eine geänderte Signatur wirkt nur auf neue Auswahl. Bereits gespeicherte Stellen behalten ihren Text, bis Sie ihn dort ändern.
+- Die Personen pflegen ihre Signatur nicht selbst, und Administratoren haben ohne fachliche Rolle keinen Zugriff.
 
 ### 3.2 Status und Veröffentlichung
 
@@ -161,7 +172,7 @@ Mit jeder neuen Bewerbung, online oder manuell erfasst:
 Die Detailansicht (Recht `application.read`) zeigt:
 
 - **Kontakt** und **Angaben** (frühester Eintritt, Wochenarbeitszeit, persönliche Nachricht, Zusatzfragen),
-- **Verfahren:** Stelle oder Initiativbewerbung, Herkunft, Eingang, Bearbeitungsfrist, zuständige Person, angezeigte Version der Datenschutzhinweise,
+- **Verfahren:** Stelle oder Initiativbewerbung, Rubrik (z. B. Bundesfreiwilligendienst, ab 0.5.6), Herkunft, Eingang, Bearbeitungsfrist, zuständige Person, angezeigte Version der Datenschutzhinweise,
 - **Unterlagen** mit Prüfstatus: „Wird geprüft“, „Geprüft“ (herunterladbar), „Gesperrt (Schadsoftware)“ oder „Prüfung fehlgeschlagen“. Nur geprüfte Dateien lassen sich öffnen. Jeder Abruf wird protokolliert.
 - **E-Mails** an die Bewerberin bzw. den Bewerber mit Versandstatus. Eine fehlgeschlagene Nachricht kann mit „Erneut senden“ wieder eingereiht werden.
 - **Statusverlauf** mit Begründungen.
@@ -178,6 +189,7 @@ Ab Version 0.3.0 ist die Detailansicht die Bewerberakte mit allen Bearbeitungssc
 4. Unterlagen hochladen (gescannt oder aus der E-Mail gespeichert).
 5. Bestätigen, dass die Datenschutzhinweise ausgehändigt bzw. übermittelt wurden.
 6. Optional „Eingangsbestätigung senden“ (nur mit E-Mail-Adresse).
+7. Optional eine **Rubrik** wählen, z. B. „Bundesfreiwilligendienst“ (ab 0.5.6, siehe 5.16).
 
 Nach dem Speichern öffnet sich die neue Bewerbung.
 
@@ -313,7 +325,7 @@ Der Bereich **„E-Mails an die Bewerberin bzw. den Bewerber“** zeigt jede E-M
 
 - **Erneut versuchen** (bei „Fehlgeschlagen“): startet eine neue Versuchsreihe für dieselbe E-Mail.
 - **Erneut senden** (bei „An Mailserver übergeben“): sendet eine Kopie, z. B. wenn die Bewerberin bzw. der Bewerber die E-Mail nicht erhalten hat. Die Kopie erscheint mit dem Hinweis „erneut gesendet“; der Status der Bewerbung ändert sich nicht.
-- **Nachricht senden:** Einzelnachricht ohne Statuswechsel, derzeit der **Zwischenbescheid**. Erst „Vorschau erzeugen“, dann Betreff und Text bei Bedarf anpassen und „Senden“. Bei beendeten Verfahren oder ohne E-Mail-Adresse ist das nicht möglich.
+- **Nachricht senden:** Einzelnachricht ohne Statuswechsel: der **Zwischenbescheid** und – nur bei Bewerbungen mit der Rubrik „Bundesfreiwilligendienst“ – der **Hinweis auf die externe Stelle** (siehe 5.16). Erst „Vorschau erzeugen“, dann Betreff und Text bei Bedarf anpassen und „Senden“. Bei beendeten Verfahren oder ohne E-Mail-Adresse ist das nicht möglich.
 
 Diese Aktionen setzen das Recht „E-Mails an Bewerbende senden“ voraus.
 
@@ -372,6 +384,16 @@ Die **Löschübersicht** (Recht „Löschfristen einsehen“) zeigt die in einem
 Darunter stehen die **Löschnachweise** (nur bei globaler Berechtigung): Bewerbungsnummer, Zeitpunkt, Art (Fristablauf oder vorzeitig) und Regel.
 
 Die automatische Löschung läuft täglich um 02:17 Uhr. Sie löscht jede abgeschlossene Bewerbung, deren Löschdatum erreicht ist und für die weder eine Löschsperre noch eine gültige Pool-Einwilligung besteht.
+
+### 5.16 Bundesfreiwilligendienst (ab 0.5.6)
+
+Bewerbungen für den Bundesfreiwilligendienst (BFD) kommen über das normale Portal, die manuelle Erfassung oder den E-Mail-Eingang. Eine eigene Rubrik im Karriereportal gibt es nicht; die Zuordnung übernimmt die zuständige Person.
+
+- **Rubrik setzen:** In der Akte über **„Angaben korrigieren“** → **Rubrik** → „Bundesfreiwilligendienst“, oder schon bei der manuellen Erfassung. Die Rubrik erscheint als Kennzeichen neben dem Status, in der Bewerbungsliste und im Filter **Rubrik** (auch „Ohne Rubrik“; als gespeicherter Filter möglich). Die Änderung wird im Protokoll vermerkt.
+- **Bewerbende, deren Platz wir nicht selbst vergeben können** (z. B. aus dem Ausland): Ob das zutrifft, entscheidet die bearbeitende Person anhand der Bewerbung. Die Anwendung fragt dazu nichts ab und entscheidet nichts automatisch.
+- **Hinweis auf die externe Stelle senden:** In der Akte unter „E-Mails an die Bewerberin bzw. den Bewerber“ → **Nachricht senden** → Vorlage „Bundesfreiwilligendienst: Hinweis auf die externe Stelle“ → **Vorschau erzeugen**, Text prüfen, **Senden**. Die Nachricht nennt die Kontaktdaten der externen Stelle(n), an die sich die Person selbst wenden muss. Eine Weiterleitung der Bewerbung findet nicht statt. Der Status der Bewerbung ändert sich nicht; das Verfahren schließen Sie wie gewohnt ab (z. B. Absage oder Rückzug).
+- **Mehrere externe Stellen:** Welche Stellen genannt werden, steht in der E-Mail-Vorlage (Administrationshandbuch §10). Passt im Einzelfall nur eine davon, kürzen Sie den Text in der Vorschau vor dem Senden.
+- Solange die Vorlage noch den Platzhalter „‹Kontaktdaten der externen Stelle hier eintragen …›“ enthält, zeigt die Vorschau einen Hinweis, und die Nachricht wird nicht versendet.
 
 ## 6. Hinweise zum Datenschutz
 

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../../api/client";
 import { useAction, useUnitOptions } from "../../api/hooks";
-import type { Job, Option } from "../../api/types";
+import type { ContactOption, Job } from "../../api/types";
 import { CONTRACT_TYPES, unitLabel } from "../../components/format";
 import { RichTextField } from "../../components/RichTextField";
 import { ErrorAlert, Field, Loading, fieldError } from "../../components/ui";
@@ -77,7 +77,7 @@ function JobForm({ job, initial }: { job?: Job; initial: Form }) {
   const units = useUnitOptions();
   const contacts = useQuery({
     queryKey: ["contacts"],
-    queryFn: () => api.get<Option[]>("/lookups/contacts"),
+    queryFn: () => api.get<ContactOption[]>("/lookups/contacts"),
   });
   const [f, setF] = useState<Form>(initial);
   const save = useAction(
@@ -88,6 +88,20 @@ function JobForm({ job, initial }: { job?: Job; initial: Form }) {
     (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setF({ ...f, [k]: e.target.value });
   const err = (k: string) => fieldError(save.error, k);
+  const selectedContact = contacts.data?.find((u) => u.id === f.contact_user_id);
+  // Signatur übernehmen, solange der Kontakttext leer ist oder nur eine Signatur enthält (nicht von Hand geändert).
+  const chooseContact = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const id = e.target.value;
+    const signature = contacts.data?.find((u) => u.id === id)?.signature;
+    const untouched =
+      !f.contact_display.trim() ||
+      (contacts.data ?? []).some((u) => u.signature && u.signature === f.contact_display);
+    setF({
+      ...f,
+      contact_user_id: id,
+      contact_display: signature && untouched ? signature : f.contact_display,
+    });
+  };
   const unitSelect = (k: keyof Form, label: string, types: string[], required = false) => (
     <div className="field">
       <label htmlFor={`j-${k}`}>
@@ -262,7 +276,7 @@ function JobForm({ job, initial }: { job?: Job; initial: Form }) {
           <div className="grid grid-2">
             <div className="field">
               <label htmlFor="j-contact">Ansprechpartner (intern)</label>
-              <select id="j-contact" value={f.contact_user_id} onChange={set("contact_user_id")}>
+              <select id="j-contact" value={f.contact_user_id} onChange={chooseContact}>
                 <option value="">– keine Angabe –</option>
                 {contacts.data?.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -279,9 +293,21 @@ function JobForm({ job, initial }: { job?: Job; initial: Form }) {
                 rows={3}
                 value={f.contact_display}
                 onChange={set("contact_display")}
-                maxLength={300}
+                maxLength={1000}
               />
-              <span className="hint">Wird auf der Stellenseite angezeigt, z. B. Name und Telefonnummer.</span>
+              <span className="hint">
+                Wird auf der Stellenseite angezeigt. Bei Auswahl des Ansprechpartners wird seine Signatur
+                eingesetzt; der Text bleibt änderbar.
+              </span>
+              {selectedContact?.signature && selectedContact.signature !== f.contact_display && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setF({ ...f, contact_display: selectedContact.signature ?? "" })}
+                >
+                  Signatur von {selectedContact.label} übernehmen
+                </button>
+              )}
             </div>
           </div>
         </fieldset>

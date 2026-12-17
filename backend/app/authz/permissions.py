@@ -63,6 +63,7 @@ CATALOG: tuple[PermissionDef, ...] = (
     _p("job.manage", "Stellen", "Stellen anlegen, bearbeiten, duplizieren"),
     _p("job.publish", "Stellen", "Stellen veröffentlichen, planen, deaktivieren"),
     _p("job.archive", "Stellen", "Stellen archivieren"),
+    _p("job.contact_signatures", "Stellen", "Signaturen der Ansprechpartner pflegen"),
     _p("application.list_summary", "Bewerbungen", "Übersicht mit eingeschränkten Feldern"),
     _p("application.read", "Bewerbungen", "Bewerberakte lesen"),
     _p("application.create_manual", "Bewerbungen", "Bewerbungen manuell erfassen"),

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { api } from "../../../api/client";
 import type { ApplicationDetail, PersonOption } from "../../../api/types";
 import { CATEGORIES, DECISION_LABELS, formatDate, formatDateTime } from "../../../components/format";
+import { RUBRIC_OPTIONS } from "../../../api/rubrics";
 import {
   Alert,
   Dialog,
@@ -426,6 +427,7 @@ export function EditDialog({
     city: a.city ?? "",
     country: a.country ?? "",
     responsible_hr_user_id: a.workflow.responsible_hr?.id ?? "",
+    rubric: a.rubric ?? "",
     due_date: "",
   };
   const [v, setV] = useState(initial);
@@ -502,6 +504,14 @@ export function EditDialog({
           ...(people.data ?? []).map((p) => ({ value: p.id, label: p.label })),
         ]}
         error={fieldError(error, "responsible_hr_user_id")}
+      />
+      <SelectField
+        label="Rubrik"
+        value={v.rubric}
+        onChange={(x) => setV({ ...v, rubric: x })}
+        options={RUBRIC_OPTIONS}
+        hint="Zum Beispiel Bundesfreiwilligendienst: Dann steht die Nachricht „Hinweis auf die externe Stelle“ zur Verfügung."
+        error={fieldError(error, "rubric")}
       />
       <Field
         label="Neue Bearbeitungsfrist (optional)"

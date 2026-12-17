@@ -35,6 +35,7 @@ from app.models import (
 )
 from app.services import approvals, audit, outbox, retention, templates
 from app.services.calendar import add_business_days
+from app.services.defaults import BFD_MARKER
 from app.services.settings import get_system_settings
 from app.services.task_rules import get_rule
 from app.services.tasks import create_task, notify, users_with_permission_for_unit
@@ -1726,7 +1727,31 @@ def notify_responsible(db: Session, app: Application, user_id: uuid.UUID, actor:
 
 # --------------------------------------------------------------------------- Kommunikation (P4-03)
 
-MANUAL_TEMPLATES = {"zwischenbescheid": "Zwischenbescheid"}
+MANUAL_TEMPLATES = {
+    "zwischenbescheid": "Zwischenbescheid",
+    "bfd_externe_stelle": "Bundesfreiwilligendienst: Hinweis auf die externe Stelle",
+}
+
+#: Rubriken einer Bewerbung (0.5.6); werden von der Personalabteilung gesetzt, nie automatisch.
+RUBRICS = {"bfd": "Bundesfreiwilligendienst"}
+
+#: Vorlagen, die nur für Bewerbungen einer bestimmten Rubrik angeboten werden.
+_TEMPLATE_RUBRIC = {"bfd_externe_stelle": "bfd"}
+
+
+def manual_templates_for(app: Application) -> dict[str, str]:
+    """Einzeln versendbare Vorlagen für diese Bewerbung (BFD-Hinweis nur in der Rubrik „bfd“)."""
+    return {key: name for key, name in MANUAL_TEMPLATES.items() if _TEMPLATE_RUBRIC.get(key) in (None, app.rubric)}
+
+
+def _check_manual_template(app: Application, template_key: str) -> None:
+    if template_key not in manual_templates_for(app):
+        raise bad_request("Diese Vorlage kann nicht einzeln versendet werden.", {"template_key": "unzulässig"})
+
+
+def _incomplete_template(rendered: templates.Rendered) -> bool:
+    """True, solange die Vorlage noch den Platzhaltertext für die Kontaktdaten der externen Stelle enthält."""
+    return BFD_MARKER in rendered.body or BFD_MARKER in rendered.subject
 
 
 def _manual_app(db: Session, principal: Principal, application_id: uuid.UUID) -> Application:
@@ -1745,8 +1770,15 @@ def manual_message_preview(db: Session, principal: Principal, application_id: uu
         raise not_found()
     app = db.get(Application, application_id)
     assert app is not None
+    _check_manual_template(app, template_key)
     rendered = _render(db, app, template_key, {})
-    return Preview(template_key, app.email, rendered.subject, rendered.body, [])
+    warnings = []
+    if _incomplete_template(rendered):
+        warnings.append(
+            "Die Vorlage ist noch nicht vervollständigt: Bitte die Kontaktdaten der externen Stelle in "
+            "sys → E-Mail-Vorlagen eintragen oder hier im Text ersetzen. So wird die Nachricht nicht versendet."
+        )
+    return Preview(template_key, app.email, rendered.subject, rendered.body, warnings)
 
 
 def send_manual_message(
@@ -1761,8 +1793,15 @@ def send_manual_message(
     if template_key not in MANUAL_TEMPLATES:
         raise bad_request("Diese Vorlage kann nicht einzeln versendet werden.", {"template_key": "unzulässig"})
     app = _manual_app(db, principal, application_id)
+    _check_manual_template(app, template_key)
     check_version(db, app, expected_version)
     rendered = _apply_override(_render(db, app, template_key, {}), message)
+    if _incomplete_template(rendered):
+        raise bad_request(
+            "Die Nachricht enthält noch den Platzhalter für die Kontaktdaten der externen Stelle. "
+            "Bitte vor dem Versand ersetzen.",
+            {"message.body": "Platzhalter nicht ersetzt"},
+        )
     assert app.email is not None
     count = db.execute(
         select(func.count())

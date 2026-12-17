@@ -39,7 +39,7 @@ class JobPosting(Base):
     start_date_text: Mapped[str | None] = mapped_column(String(100))  # z. B. „ab sofort“
     application_deadline: Mapped[date | None] = mapped_column(Date)
     contact_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    contact_display: Mapped[str | None] = mapped_column(String(300))
+    contact_display: Mapped[str | None] = mapped_column(String(1000))
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="entwurf", index=True)
     publish_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     unpublish_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
