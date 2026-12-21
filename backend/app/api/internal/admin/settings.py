@@ -39,6 +39,7 @@ def _out(db: Session) -> SystemSettingsOut:
         version=get_system_settings_version(db),
         logo_custom=db.get(BrandingAsset, "logo") is not None,
         portal_logo_custom=db.get(BrandingAsset, "portal_logo") is not None,
+        portal_sidebar_image_custom=db.get(BrandingAsset, "portal_sidebar_image") is not None,
         release_notification=release_notes.status(db),
         **s.model_dump(),
     )
@@ -85,7 +86,11 @@ def write(
     return _out(db)
 
 
-_LOGO_SAVED = {"logo": "Das Logo wurde gespeichert.", "portal_logo": "Das Logo des Karriereportals wurde gespeichert."}
+_LOGO_SAVED = {
+    "logo": "Das Logo wurde gespeichert.",
+    "portal_logo": "Das Logo des Karriereportals wurde gespeichert.",
+    "portal_sidebar_image": "Das Bild der Seitennavigation wurde gespeichert.",
+}
 
 
 async def _store_logo(key: str, file: UploadFile, actor: Principal, db: Session) -> Message:
@@ -105,7 +110,7 @@ async def _store_logo(key: str, file: UploadFile, actor: Principal, db: Session)
     else:
         asset.content_type, asset.data, asset.sha256, asset.updated_at = content_type, data, digest, utcnow()
     asset.updated_by = actor.user.id
-    action = "config.logo.updated" if key == "logo" else "config.portal_logo.updated"
+    action = f"config.{key}.updated"
     audit.record(
         db,
         action,
@@ -122,7 +127,7 @@ def _delete_logo(key: str, actor: Principal, db: Session) -> None:
     asset = db.get(BrandingAsset, key)
     if asset is not None:
         db.delete(asset)
-        action = "config.logo.reset" if key == "logo" else "config.portal_logo.reset"
+        action = f"config.{key}.reset"
         audit.record(db, action, actor.actor, object_type="config", object_id=key)
         db.commit()
 
@@ -152,3 +157,17 @@ async def upload_portal_logo(
 def reset_portal_logo(actor: Principal = Depends(_settings), db: Session = Depends(get_db)) -> Message:
     _delete_logo("portal_logo", actor, db)
     return Message(message="Das Karriereportal zeigt wieder das Logo der Anwendung.")
+
+
+@router.put("/portal-sidebar-image", response_model=Message)
+async def upload_portal_sidebar_image(
+    file: UploadFile = File(...), actor: Principal = Depends(_settings), db: Session = Depends(get_db)
+) -> Message:
+    """Bild über der Seitennavigation des Karriereportals, wie auf der Website der Gesellschaft (0.5.7)."""
+    return await _store_logo("portal_sidebar_image", file, actor, db)
+
+
+@router.delete("/portal-sidebar-image", response_model=Message)
+def reset_portal_sidebar_image(actor: Principal = Depends(_settings), db: Session = Depends(get_db)) -> Message:
+    _delete_logo("portal_sidebar_image", actor, db)
+    return Message(message="Das Bild der Seitennavigation wurde entfernt.")

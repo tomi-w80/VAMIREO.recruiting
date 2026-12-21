@@ -2,9 +2,9 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.6 (Phasen 1 bis 5, Korrektur 6) |
+| Version | 0.5.7 (Phasen 1 bis 5, Korrektur 7) |
 | Stand | 17.12.2026 |
-| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls; ab 0.5.1 Gestaltung des Karriereportals; ab 0.5.2 Abruf des Bewerbungspostfachs (E-Mail-Eingang, IMAP); ab 0.5.6 Vorlage „Hinweis auf die externe Stelle“ (Bundesfreiwilligendienst). |
+| Umfang | Benutzer, Rollen, Organisationsstruktur, LDAP/AD, Systemeinstellungen, Audit-Protokoll, Systeminformation; ab 0.2.0 E-Mail-Versand (SMTP), E-Mail-Vorlagen, Bewerbungsformular und Datenschutzhinweise; ab 0.3.0 Feiertage, Fristen und Eskalation sowie Einstellungen zum Bewerbungsablauf; ab 0.3.1 Impressum, Anschrift der Gesellschaft im Karriereportal, Software-Info, Handbuch und Update-Mitteilungen per E-Mail; ab 0.4.0 Vorlagen für Gespräche und Zusage, Vorlagenvorschau, Kalenderdateien und E-Mail bei neuer Zuständigkeit; ab 0.5.0 Aufbewahrung und Löschung, Beteiligungsregeln, Geltungsbereich „Beteiligung“, Datenschutz-Einstellungen, Audit-Export und Aufbewahrung des Audit-Protokolls; ab 0.5.1 Gestaltung des Karriereportals; ab 0.5.2 Abruf des Bewerbungspostfachs (E-Mail-Eingang, IMAP); ab 0.5.6 Vorlage „Hinweis auf die externe Stelle“ (Bundesfreiwilligendienst); ab 0.5.7 Rahmen des Karriereportals wie die Website (Verweise, Seitennavigation, Bild). |
 
 Alle Verwaltungsbereiche liegen in der Oberfläche unter **Administration**. Sichtbar ist nur, wofür die angemeldete Person ein Systemrecht besitzt. Jede Änderung wird serverseitig geprüft und im Audit-Protokoll festgehalten.
 
@@ -99,6 +99,7 @@ Unter **sys → Organisation** stehen am Seitenende zwei Karten (Recht `system.s
 
 - **Logo der Anwendung:** erscheint oben links in der Kopfzeile. PNG, JPEG oder WebP; der Dateiinhalt wird geprüft. **Entfernen** stellt das VAMIREO-Logo wieder her. Ohne eigenes Logo zeigt die Anwendung unverändert das Original-Logo. Das VAMIREO-Logo bleibt unabhängig davon in Software-Info, Handbuch und als App-Symbol sichtbar (Technische Anforderungen VAMIREO, TA-K01, TA-O02).
 - **Logo des Karriereportals:** Ein dort hochgeladenes Bild (PNG, JPEG oder WebP, höchstens 1 MB, Inhalt wird geprüft) erscheint nur im Kopf des Karriereportals, z. B. das Logo der Gesellschaft. Ohne eigenes Portal-Logo zeigt das Portal das Logo der Anwendung. Hochladen und Entfernen werden im Audit-Protokoll festgehalten (`config.portal_logo.updated`, `config.portal_logo.reset`). Das Logo der Website bitte als Datei von der für die Website zuständigen Stelle beziehen; die Anwendung lädt keine Bilder von anderen Servern nach.
+- **Bild der Seitennavigation im Karriereportal (ab 0.5.7):** optionales Bild über der linken Seitennavigation des Portals, z. B. das Symbol aus der Seitennavigation der Website (PNG, JPEG oder WebP, höchstens 1 MB, empfohlen etwa 120 × 120 Pixel). Es ist schmückend und wird Screenreadern nicht vorgelesen; auf dem Smartphone entfällt es. Audit: `config.portal_sidebar_image.updated`, `config.portal_sidebar_image.reset`.
 
 ## 5. LDAP/Active Directory
 
@@ -195,6 +196,8 @@ Optional lässt sich in der `.env` mit `RECRUITING_KERBEROS_SERVICE_PRINCIPAL=HT
 | Gesellschaft im Karriereportal | automatisch | Gesellschaft, deren Name, Anschrift und Kontakt im Kopf des Karriereportals stehen (Daten aus 4). Ohne Auswahl die erste aktive Gesellschaft in alphabetischer Reihenfolge. Nur Einheiten vom Typ „Gesellschaft“ sind wählbar. |
 | Überschrift der Stellenübersicht | Unsere Stellenangebote | 1–120 Zeichen; erste Überschrift im Karriereportal (seit 0.5.1) |
 | Einleitung der Stellenübersicht | leer | formatierter Text mit dem Editor (siehe 15), z. B. Begrüßung, Vorstellung der Gesellschaft, Ermutigung von Menschen mit Beeinträchtigung zur Bewerbung. Leer = kurzer Standardsatz |
+| Name, Anschrift und Kontakt im Kopf des Portals | ein | Aus = im Kopf steht nur das Logo, wie auf der Website (sinnvoll, wenn das Logo den Namen enthält) (seit 0.5.7) |
+| Verweis „Startseite“, Verweise im Band, Seitennavigation (Überschrift, Verweise, Kästen), Verweise in der Fußzeile | leer | siehe 6.1 (seit 0.5.7) |
 | Farbe der Stellenleisten | `#1a73ab` | `#RRGGBB`; auch Farbe der Überschriften und Schaltflächen im Portal. Weiße Schrift muss mindestens 4,5 : 1 Kontrast erreichen, sonst wird die Farbe mit Hinweis abgelehnt. Das Blau der bisherigen Website (`#1f82c0`) erreicht nur 4,19 : 1; `#1a73ab` ist die nächstliegende ausreichend dunkle Variante |
 | Initiativbewerbungen | aus | Nur möglich, wenn eine zuständige Organisationseinheit gewählt ist (OE-31) |
 | Bearbeitungsfrist für neue Bewerbungen | 3 Werktage | 1–30; Wochenenden und hinterlegte Feiertage zählen nicht |
@@ -205,6 +208,38 @@ Optional lässt sich in der `.env` mit `RECRUITING_KERBEROS_SERVICE_PRINCIPAL=HT
 | Update-Mitteilungen | ein | Alle Mitarbeitenden bei einer neuen Version per E-Mail informieren (siehe 17). Darunter steht, welche Version zuletzt wann an wie viele Personen gemeldet wurde. |
 
 Die beiden Logos (Anwendung und Karriereportal) werden seit 0.5.5 unter **sys → Organisation** hochgeladen (siehe 4.1).
+
+### 6.1 Karriereportal wie die Website (ab 0.5.7)
+
+Damit das Portal die Stellenseite der Website ersetzen kann, tragen Sie unter **sys → Einstellungen → Karriereportal → Rahmen wie auf Ihrer Website** die Verweise der Website ein. Eine Zeile je Verweis im Format `Bezeichnung | Adresse`, in der Fußzeile optional mit Symbol: `Bezeichnung | Adresse | Symbol`.
+
+| Bereich | Höchstens | Darstellung |
+|---|---|---|
+| Verweis „Startseite“ | 1 Adresse | links im hellblauen Band, mit Punkten davor |
+| Verweise im Band | 6 | rechts im Band vor dem Suchkasten. Leer = „Stellenangebote“ und „Initiativbewerbung“ |
+| Überschrift der Seitennavigation | 60 Zeichen | über den Verweisen der linken Spalte; zugleich Name der Navigation für Screenreader |
+| Verweise der Seitennavigation | 15 | linke Spalte, rechtsbündig |
+| Hervorgehobene Kästen | 3 | unter der Seitennavigation, mit Linien darüber und darunter (z. B. „Ansprechpartner“) |
+| Verweise in der Fußzeile | 10 | braunes Band; Symbole: `frage`, `telefon`, `auto`, `fahne`, `dokument`, `info`, `paragraf`, `brief`, `haus`. Impressum und Datenschutz des Portals werden immer angehängt |
+
+- **Zulässige Adressen:** `https://…`, `http://…`, ein Pfad auf diesem Server (`/…`) oder `mailto:…`. Andere Angaben (z. B. `javascript:`) werden abgelehnt. Formatfehler meldet die Seite mit Zeilennummer, bevor gespeichert wird.
+- **Aktuelle Seite:** Ein Verweis auf das Portal selbst (Adresse dieses Servers mit `/karriere/`, z. B. `https://bewerbung.example.de/karriere/`) öffnet das Portal und ist als aktuelle Seite markiert, wie „Unsere Stellenangebote“ auf der Website.
+- **Leere Bereiche** werden nicht angezeigt. Ohne Seitennavigation beginnt der Inhalt links bündig unter dem Logo.
+- **Impressum und Datenschutz:** In der Fußzeile nicht noch einmal eintragen; das Portal hängt seine eigenen Seiten an (siehe 12).
+- **Bild der Seitennavigation:** unter sys → Organisation (siehe 4.1).
+- **Website verlinken:** Auf der Website verweisen Sie anschließend statt auf `stellenangebote.html` auf `https://<Adresse>/karriere/`. Das Portal lädt nichts von der Website nach; Schriften und Bilder liegen in der Anwendung.
+
+Beispiel (fiktive Adressen):
+
+```text
+Aktuelles | https://www.example.org/aktuelles.html
+Veranstaltungen | https://www.example.org/veranstaltungen.html
+```
+
+```text
+Kontakt | https://www.example.org/kontakt.html | telefon
+Anfahrt | https://www.example.org/anfahrt.html | auto
+```
 
 ## 7. Audit-Protokoll
 

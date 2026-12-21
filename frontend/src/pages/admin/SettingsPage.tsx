@@ -1,12 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
-import { api } from "../../api/client";
+import { useId, useState, type FormEvent } from "react";
+import { ApiError, api } from "../../api/client";
+import { PORTAL_ICONS, formatLinks, parseLinks, type PortalLink } from "../../api/portalLinks";
 import { useAction, useUnitOptions } from "../../api/hooks";
 import type { SystemSettings } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { formatDateTime, unitLabel } from "../../components/format";
 import { RichTextField } from "../../components/RichTextField";
 import { Alert, ErrorAlert, Field, Loading, SelectField, fieldError } from "../../components/ui";
+
+/** Verweislisten des Karriereportals (0.5.7): Einstellungsfeld → Eingabe mit Zeilen „Bezeichnung | Adresse“. */
+const LINK_FIELDS = {
+  portal_band_links: false,
+  portal_sidebar_links: false,
+  portal_sidebar_box_links: false,
+  portal_footer_links: true,
+} as const;
+type LinkField = keyof typeof LINK_FIELDS;
 
 export function SettingsPage() {
   // Der Speicherhinweis liegt hier, nicht im Formular: Nach dem Speichern wird das Formular mit der
@@ -40,6 +50,13 @@ function SettingsForm({
 }) {
   const { refresh } = useAuth();
   const [f, setF] = useState(s);
+  const [linkText, setLinkText] = useState<Record<LinkField, string>>(() => ({
+    portal_band_links: formatLinks(s.portal_band_links),
+    portal_sidebar_links: formatLinks(s.portal_sidebar_links),
+    portal_sidebar_box_links: formatLinks(s.portal_sidebar_box_links),
+    portal_footer_links: formatLinks(s.portal_footer_links, true),
+  }));
+  const [linkErrors, setLinkErrors] = useState<Partial<Record<LinkField, string>>>({});
   const save = useAction((body: object) => api.put("/admin/settings", body), [["settings"]]);
   const num = (k: keyof SystemSettings) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setF({ ...f, [k]: Number(e.target.value) });
@@ -53,15 +70,36 @@ function SettingsForm({
   const err = (k: string) => fieldError(save.error, k);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const { logo_custom: _l, portal_logo_custom: _p, release_notification: _r, version, ...values } = f;
+    const {
+      logo_custom: _l,
+      portal_logo_custom: _p,
+      portal_sidebar_image_custom: _si,
+      release_notification: _r,
+      version,
+      ...values
+    } = f;
     void _l;
     void _p;
+    void _si;
     void _r;
+    const links: Partial<Record<LinkField, PortalLink[]>> = {};
+    const errors: Partial<Record<LinkField, string>> = {};
+    for (const key of Object.keys(LINK_FIELDS) as LinkField[]) {
+      const parsed = parseLinks(linkText[key], LINK_FIELDS[key]);
+      if (parsed.error) errors[key] = parsed.error;
+      else links[key] = parsed.links;
+    }
+    setLinkErrors(errors);
+    if (Object.keys(errors).length) return;
     if (
       await save
         .mutateAsync({
           version,
-          values: { ...values, rating_criteria: values.rating_criteria.map((c) => c.trim()).filter(Boolean) },
+          values: {
+            ...values,
+            ...links,
+            rating_criteria: values.rating_criteria.map((c) => c.trim()).filter(Boolean),
+          },
         })
         .then(
           () => true,
@@ -249,9 +287,93 @@ function SettingsForm({
             </span>
           )}
         </div>
+        <h3>Rahmen wie auf Ihrer Website</h3>
         <p className="hint muted">
-          Impressum und Datenschutzhinweise des Portals pflegen Sie unter sys → Datenschutz und Impressum. Ein
-          eigenes Logo für das Portal laden Sie weiter unten hoch.
+          Damit das Portal wie eine Seite Ihrer Website aussieht, tragen Sie hier die Verweise Ihrer Website
+          ein: eine Zeile je Verweis im Format <code>Bezeichnung | Adresse</code>. Leere Bereiche werden im
+          Portal nicht angezeigt. Ein Verweis auf das Portal selbst (Adresse mit <code>/karriere/</code> auf
+          diesem Server) wird als aktuelle Seite hervorgehoben.
+        </p>
+        <div className="field">
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={f.portal_header_contact}
+              onChange={(e) => {
+                setF({ ...f, portal_header_contact: e.target.checked });
+                setSaved(false);
+              }}
+            />
+            Name, Anschrift und Kontakt der Gesellschaft im Kopf neben dem Logo anzeigen
+          </label>
+          <span className="hint">
+            Abschalten, wenn das Logo den Namen schon enthält – wie auf Ihrer Website steht dann nur das Logo
+            im Kopf.
+          </span>
+        </div>
+        <Field
+          label="Verweis „Startseite“ im Band (Adresse Ihrer Website)"
+          value={f.portal_home_url}
+          onChange={text("portal_home_url")}
+          error={err("portal_home_url")}
+          maxLength={300}
+          placeholder="https://www.example.de/startseite.html"
+        />
+        <LinkLines
+          label="Verweise im Band (rechts, vor der Suche)"
+          hint="Höchstens 6 Zeilen, z. B. „Aktuelles | https://www.example.de/aktuelles.html“. Ohne Einträge zeigt das Band „Stellenangebote“ und „Initiativbewerbung“."
+          value={linkText.portal_band_links}
+          onChange={(v) => {
+            setLinkText({ ...linkText, portal_band_links: v });
+            setSaved(false);
+          }}
+          error={linkErrors.portal_band_links ?? listError(save.error, "portal_band_links")}
+          rows={4}
+        />
+        <Field
+          label="Überschrift der Seitennavigation"
+          value={f.portal_sidebar_heading}
+          onChange={text("portal_sidebar_heading")}
+          error={err("portal_sidebar_heading")}
+          maxLength={60}
+          placeholder="Das sind wir"
+        />
+        <LinkLines
+          label="Verweise der Seitennavigation (links)"
+          hint="Höchstens 15 Zeilen. Für „Unsere Stellenangebote“ die Adresse des Portals eintragen, dann ist der Eintrag als aktuelle Seite markiert."
+          value={linkText.portal_sidebar_links}
+          onChange={(v) => {
+            setLinkText({ ...linkText, portal_sidebar_links: v });
+            setSaved(false);
+          }}
+          error={linkErrors.portal_sidebar_links ?? listError(save.error, "portal_sidebar_links")}
+          rows={8}
+        />
+        <LinkLines
+          label="Hervorgehobene Kästen unter der Seitennavigation"
+          hint="Höchstens 3 Zeilen, z. B. „Ansprechpartner | https://www.example.de/ansprechpartner.html“."
+          value={linkText.portal_sidebar_box_links}
+          onChange={(v) => {
+            setLinkText({ ...linkText, portal_sidebar_box_links: v });
+            setSaved(false);
+          }}
+          error={linkErrors.portal_sidebar_box_links ?? listError(save.error, "portal_sidebar_box_links")}
+          rows={2}
+        />
+        <LinkLines
+          label="Verweise in der Fußzeile"
+          hint={`Höchstens 10 Zeilen, optional mit Symbol: „Kontakt | https://www.example.de/kontakt.html | telefon“. Symbole: ${Object.keys(PORTAL_ICONS).join(", ")}. Impressum und Datenschutz des Portals werden immer automatisch angehängt.`}
+          value={linkText.portal_footer_links}
+          onChange={(v) => {
+            setLinkText({ ...linkText, portal_footer_links: v });
+            setSaved(false);
+          }}
+          error={linkErrors.portal_footer_links ?? listError(save.error, "portal_footer_links")}
+          rows={6}
+        />
+        <p className="hint muted">
+          Impressum und Datenschutzhinweise des Portals pflegen Sie unter sys → Datenschutz und Impressum. Das
+          Logo des Portals und das Bild über der Seitennavigation finden Sie unter sys → Organisation.
         </p>
       </fieldset>
       <fieldset>
@@ -424,5 +546,57 @@ function SettingsForm({
         Speichern
       </button>
     </form>
+  );
+}
+
+/** Fehler des Servers zu einer Verweisliste, z. B. „portal_band_links.1.url“ → „Zeile 2: …“. */
+function listError(error: unknown, key: string): string | undefined {
+  if (!(error instanceof ApiError)) return undefined;
+  for (const [k, msg] of Object.entries(error.fieldErrors)) {
+    if (k === key) return msg;
+    const m = k.match(new RegExp(`^${key}\\.(\\d+)`));
+    if (m) return `Eintrag ${Number(m[1]) + 1}: ${msg}`;
+  }
+  return undefined;
+}
+
+function LinkLines({
+  label,
+  hint,
+  value,
+  onChange,
+  error,
+  rows,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  onChange: (v: string) => void;
+  error?: string;
+  rows: number;
+}) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <textarea
+        id={id}
+        className="mono"
+        rows={rows}
+        value={value}
+        spellCheck={false}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-hint ${id}-err` : `${id}-hint`}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <span id={`${id}-hint`} className="hint">
+        {hint}
+      </span>
+      {error && (
+        <span id={`${id}-err`} className="error">
+          {error}
+        </span>
+      )}
+    </div>
   );
 }

@@ -22,7 +22,7 @@ from app.models import ApplicationDocument, BrandingAsset, FormField, JobPosting
 from app.models.applications import DOCUMENT_CATEGORIES
 from app.services import documents, form_config, intake, jobs, privacy, richtext
 from app.services import org as org_svc
-from app.services.settings import get_system_settings
+from app.services.settings import PortalLink, get_system_settings
 from app.workers.trigger import MAIL, SCAN, trigger
 
 router = APIRouter(prefix="/portal", tags=["Öffentlich: Karriereportal"])
@@ -167,6 +167,15 @@ class PortalInfo(BaseModel):
     accent_color: str
     # Eigenes Portal-Logo; None = Logo der Anwendung (/api/public/v1/branding)
     logo_url: str | None
+    # Rahmen wie auf der Website (0.5.7); leere Listen = Bereich ausgeblendet
+    home_url: str
+    band_links: list[PortalLink]
+    sidebar_heading: str
+    sidebar_links: list[PortalLink]
+    sidebar_box_links: list[PortalLink]
+    sidebar_image_url: str | None
+    footer_links: list[PortalLink]
+    header_contact: bool
 
 
 @router.get("/info", response_model=PortalInfo)
@@ -174,6 +183,7 @@ def info(db: Session = Depends(get_db)) -> PortalInfo:
     s = get_system_settings(db)
     unit = org_svc.portal_company(db)
     logo = db.get(BrandingAsset, "portal_logo")
+    side = db.get(BrandingAsset, "portal_sidebar_image")
     return PortalInfo(
         initiative_enabled=s.initiative_enabled and s.initiative_org_unit_id is not None,
         company=CompanyOut.model_validate(unit, from_attributes=True) if unit else None,
@@ -183,6 +193,14 @@ def info(db: Session = Depends(get_db)) -> PortalInfo:
         intro_html=s.portal_intro_html,
         accent_color=s.portal_accent_color,
         logo_url=f"/api/public/v1/portal/logo?v={logo.sha256[:12]}" if logo else None,
+        home_url=s.portal_home_url,
+        band_links=s.portal_band_links,
+        sidebar_heading=s.portal_sidebar_heading,
+        sidebar_links=s.portal_sidebar_links,
+        sidebar_box_links=s.portal_sidebar_box_links,
+        sidebar_image_url=f"/api/public/v1/portal/sidebar-image?v={side.sha256[:12]}" if side else None,
+        footer_links=s.portal_footer_links,
+        header_contact=s.portal_header_contact,
     )
 
 
@@ -192,6 +210,15 @@ def portal_logo(db: Session = Depends(get_db)) -> Response:
     asset = db.get(BrandingAsset, "portal_logo")
     if asset is None:
         raise not_found("Es ist kein eigenes Logo für das Karriereportal hinterlegt.")
+    return Response(asset.data, media_type=asset.content_type, headers={"Cache-Control": "public, max-age=300"})
+
+
+@router.get("/sidebar-image")
+def portal_sidebar_image(db: Session = Depends(get_db)) -> Response:
+    """Bild über der Seitennavigation des Karriereportals (sys → Organisation, 0.5.7); ohne Upload 404."""
+    asset = db.get(BrandingAsset, "portal_sidebar_image")
+    if asset is None:
+        raise not_found("Es ist kein Bild für die Seitennavigation hinterlegt.")
     return Response(asset.data, media_type=asset.content_type, headers={"Cache-Control": "public, max-age=300"})
 
 

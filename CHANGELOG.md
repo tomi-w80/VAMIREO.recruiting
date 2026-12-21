@@ -5,6 +5,34 @@ Format angelehnt an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Ve
 
 ## [Unveröffentlicht]
 
+## [0.5.7] – 2026-12-21
+
+Karriereportal wie die bisherige Stellenseite der Website (Wunsch vom 21.12.2026), damit es die Seite `stellenangebote.html` vollständig ersetzen kann (OE-51). **Nicht produktionsbereit.**
+
+### Hinzugefügt
+
+- **Rahmen wie auf der Website, frei pflegbar** unter sys → Einstellungen → Karriereportal, eine Zeile je Verweis im Format „Bezeichnung | Adresse“:
+  - Verweis „Startseite“ links im hellblauen Band und bis zu 6 Verweise rechts im Band (z. B. Aktuelles, Veranstaltungen, Dienstleistungen).
+  - Linke Seitennavigation mit Überschrift (z. B. „Das sind wir“), bis zu 15 Verweisen und bis zu 3 hervorgehobenen Kästen (z. B. „Ansprechpartner“). Ein Verweis auf das Portal selbst wird als aktuelle Seite markiert.
+  - Bis zu 10 Verweise in der Fußzeile, wahlweise mit Symbol (Fragezeichen, Telefon, Auto, Fahne, Dokument, Info, Paragraf, Brief, Haus); Impressum und Datenschutz des Portals stehen immer dahinter.
+  - Leere Bereiche werden nicht angezeigt; zulässig sind nur Adressen mit `https://`, `http://`, `/` oder `mailto:`.
+- **Bild über der Seitennavigation** (sys → Organisation), z. B. das Symbol aus der Seitennavigation der Website.
+- **Suche im grünen Kasten des Bands:** filtert die Stellen sofort (auch nach Arbeitsort); die gefilterte Übersicht hat eine eigene Adresse (`/karriere/?q=…`).
+- Schriften „Roboto Condensed“ und „Anton“ werden lokal mit der Anwendung ausgeliefert (SIL Open Font License), ohne Abruf aus dem Internet.
+
+### Geändert
+
+- **Einleitungstext über die ganze Breite** des Inhaltsbereichs statt etwa der Hälfte.
+- Seite 1024 Pixel breit und mittig, Abstände, Schriftgrößen, Leisten und Fußzeile (grüne Linie, braunes Band, grüne Leiste mit ©) wie auf der Website.
+- Stellenleisten zeigen nur noch den Titel (wie auf der Website); Ort, Umfang und weitere Eckdaten stehen beim Aufklappen.
+- Anschrift und Kontakt der Gesellschaft im Kopf lassen sich abschalten (Einstellung „Name, Anschrift und Kontakt … im Kopf anzeigen“), wenn das Logo den Namen schon enthält.
+- Die bisherige Suche mit Ortsfilter über der Stellenliste entfällt; sie ist durch die Suche im Band ersetzt.
+
+### Hinweise zum Update
+
+- Keine Datenbankmigration. Ohne neue Einstellungen sieht das Portal bis auf Schrift, Breite und Suche aus wie in 0.5.6; Name und Anschrift im Kopf bleiben eingeschaltet.
+- Vorschlag für die Einträge Ihrer Website: Administrationshandbuch §6.1.
+
 ## [0.5.6] – 2026-12-17
 
 Bundesfreiwilligendienst und Signaturen der Ansprechpartner (Wünsche vom 17.12.2026, OE-55). **Nicht produktionsbereit.** E-Mail-Versand nur gegen einen lokalen Testserver geprüft (Simulation).

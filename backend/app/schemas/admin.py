@@ -306,6 +306,7 @@ class SystemSettingsOut(SystemSettings):
     version: int
     logo_custom: bool
     portal_logo_custom: bool = False
+    portal_sidebar_image_custom: bool = False
     # Zuletzt per E-Mail gemeldete Version (nur lesend)
     release_notification: ReleaseNotificationOut | None = None
 

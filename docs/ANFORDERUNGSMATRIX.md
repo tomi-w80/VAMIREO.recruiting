@@ -4,7 +4,7 @@
 |---|---|
 | Dokumentstatus | fortgeschrieben mit jeder Phase |
 | Stand | 10.12.2026 |
-| Implementierungsstand | Version 0.5.6 (Phasen 1 bis 5, Korrekturen 0.5.1 bis 0.5.6). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
+| Implementierungsstand | Version 0.5.7 (Phasen 1 bis 5, Korrekturen 0.5.1 bis 0.5.7). Ergebnisse und Simulationskennzeichnung: `TESTREPORT.md`. „getestet (bestanden, Simulation)“ = automatisiert gegen den Samba-Testcontainer; der reale Nachweis in der Umgebung des Auftraggebers steht aus. **Nicht produktionsbereit.** |
 
 ## Lesehilfe
 
@@ -350,6 +350,7 @@ Wünsche des Auftraggebers vom 10.12.2026, die im Pflichtenheft nicht oder nur a
 | EX-13 | Logo oben links austauschbar, Hochladen unter sys → Organisation (Technische Anforderungen VAMIREO) | P5-09 | ZT-EX-13 | A, E | getestet (bestanden) |
 | EX-14 | Bundesfreiwilligendienst: Rubrik in der Akte (von der Personalabteilung gesetzt, Filter in der Liste) und manuell versendbarer Hinweis auf die externe Stelle als pflegbare E-Mail-Vorlage, nicht versendbar solange der Platzhalter im Text steht (Wunsch vom 17.12.2026, OE-55) | P5-10 | ZT-EX-14 | A, E | umgesetzt (0.5.6) – Nachweis siehe `TESTREPORT.md`; Vorlagentext mit den Kontaktdaten der externen Stelle(n) trägt der Auftraggeber ein |
 | EX-15 | Signaturen der Ansprechpartner, gepflegt von der Personalabteilung; Auswahl des Ansprechpartners bei einer Stelle setzt „Öffentlich angezeigter Kontakt“ (Wunsch vom 17.12.2026, OE-55) | P5-10 | ZT-EX-15 | A, E | umgesetzt (0.5.6) – Nachweis siehe `TESTREPORT.md` |
+| EX-16 | Karriereportal so ähnlich wie möglich wie die bisherige Stellenseite der Website, damit es diese ersetzen kann; Einleitung über die volle Breite (Wunsch vom 21.12.2026, OE-51) | P5-11 | ZT-EX-16 | U, E | getestet (bestanden; Vergleich per Bildschirmfoto mit der Website, fachliche Durchsicht durch den Auftraggeber ausstehend) |
 
 ## 2. Abnahmetests → Anforderungen, Phase, Automatisierung
 
