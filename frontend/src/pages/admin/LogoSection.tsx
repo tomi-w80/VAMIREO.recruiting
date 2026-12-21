@@ -20,6 +20,7 @@ export function LogoSection() {
     <>
       <LogoCard custom={s.data.logo_custom} />
       <PortalLogoCard custom={s.data.portal_logo_custom} />
+      <PortalSidebarImageCard custom={s.data.portal_sidebar_image_custom} />
     </>
   );
 }
@@ -104,6 +105,51 @@ function LogoCard({ custom }: { custom: boolean }) {
 
 /** Eigenes Logo nur für das Karriereportal, z. B. das Logo der Gesellschaft (0.5.1). */
 function PortalLogoCard({ custom }: { custom: boolean }) {
+  return (
+    <PortalImageCard
+      custom={custom}
+      id="portal-logo"
+      endpoint="/admin/settings/portal-logo"
+      preview="/api/public/v1/portal/logo"
+      title="Logo des Karriereportals"
+      noun="Portal-Logo"
+      text="Das Karriereportal zeigt standardmäßig das Logo der Anwendung. Hier können Sie stattdessen ein Logo nur für das Portal hinterlegen, etwa das Logo Ihrer Gesellschaft (PNG, JPG oder WEBP, höchstens 1 MB). Die Anwendung selbst behält ihr Logo."
+    />
+  );
+}
+
+/** Bild über der Seitennavigation des Portals, wie auf der Website der Gesellschaft (0.5.7). */
+function PortalSidebarImageCard({ custom }: { custom: boolean }) {
+  return (
+    <PortalImageCard
+      custom={custom}
+      id="portal-side-image"
+      endpoint="/admin/settings/portal-sidebar-image"
+      preview="/api/public/v1/portal/sidebar-image"
+      title="Bild der Seitennavigation im Karriereportal"
+      noun="Bild"
+      text="Optional: ein Bild, das im Karriereportal über der linken Seitennavigation steht – etwa das Symbol aus der Seitennavigation Ihrer Website (PNG, JPG oder WEBP, höchstens 1 MB, empfohlen etwa 120 × 120 Pixel). Es ist schmückend und wird Screenreadern nicht vorgelesen."
+    />
+  );
+}
+
+function PortalImageCard({
+  custom,
+  id,
+  endpoint,
+  preview,
+  title,
+  noun,
+  text,
+}: {
+  custom: boolean;
+  id: string;
+  endpoint: string;
+  preview: string;
+  title: string;
+  noun: string;
+  text: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const { confirm, element } = useConfirm();
   const [msg, setMsg] = useState<string | null>(null);
@@ -112,30 +158,22 @@ function PortalLogoCard({ custom }: { custom: boolean }) {
     (file: File) => {
       const fd = new FormData();
       fd.append("file", file);
-      return api.put<{ message: string }>("/admin/settings/portal-logo", fd);
+      return api.put<{ message: string }>(endpoint, fd);
     },
     [["settings"]],
   );
-  const reset = useAction(() => api.del<{ message: string }>("/admin/settings/portal-logo"), [["settings"]]);
+  const reset = useAction(() => api.del<{ message: string }>(endpoint), [["settings"]]);
   return (
-    <section className="card" aria-labelledby="portal-logo-head">
+    <section className="card" aria-labelledby={`${id}-head`}>
       {element}
-      <h2 id="portal-logo-head">Logo des Karriereportals</h2>
-      <p className="muted">
-        Das Karriereportal zeigt standardmäßig das Logo der Anwendung. Hier können Sie stattdessen ein Logo
-        nur für das Portal hinterlegen, etwa das Logo Ihrer Gesellschaft (PNG, JPG oder WEBP, höchstens 1 MB).
-        Die Anwendung selbst behält ihr Logo.
-      </p>
+      <h2 id={`${id}-head`}>{title}</h2>
+      <p className="muted">{text}</p>
       {msg && <Alert kind="ok">{msg}</Alert>}
       <ErrorAlert error={upload.error ?? reset.error} />
-      <p>{custom ? "Ein eigenes Portal-Logo ist hinterlegt." : "Kein eigenes Portal-Logo hinterlegt."}</p>
+      <p>{custom ? `Ein eigenes ${noun} ist hinterlegt.` : `Kein eigenes ${noun} hinterlegt.`}</p>
       {custom && (
         <p>
-          <img
-            className="portal-logo-preview"
-            src={`/api/public/v1/portal/logo?t=${stamp}`}
-            alt="Aktuelles Logo des Karriereportals"
-          />
+          <img className="portal-logo-preview" src={`${preview}?t=${stamp}`} alt={`Aktuelles ${title}`} />
         </p>
       )}
       <div className="row">
@@ -144,7 +182,7 @@ function PortalLogoCard({ custom }: { custom: boolean }) {
           type="file"
           accept="image/png,image/jpeg,image/webp"
           className="sr-only"
-          id="portal-logo-file"
+          id={`${id}-file`}
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
@@ -156,8 +194,8 @@ function PortalLogoCard({ custom }: { custom: boolean }) {
             }
           }}
         />
-        <label htmlFor="portal-logo-file" className="btn">
-          Portal-Logo hochladen
+        <label htmlFor={`${id}-file`} className="btn">
+          {noun} hochladen
         </label>
         {custom && (
           <button
@@ -165,12 +203,12 @@ function PortalLogoCard({ custom }: { custom: boolean }) {
             type="button"
             disabled={reset.isPending}
             onClick={async () => {
-              if (!(await confirm("Das eigene Logo des Karriereportals entfernen?"))) return;
+              if (!(await confirm(`${noun} des Karriereportals entfernen?`))) return;
               const r = await reset.mutateAsync(undefined).catch(() => null);
               if (r) setMsg(r.message);
             }}
           >
-            Portal-Logo entfernen
+            {noun} entfernen
           </button>
         )}
       </div>

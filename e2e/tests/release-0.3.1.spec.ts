@@ -298,7 +298,7 @@ test("Karriereportal: Firmenkopf, Impressum und Datenschutz in der Fußzeile (mo
   ).toHaveAttribute("href", "mailto:karriere@example.org");
   await axe(page, "Portal mit Firmenkopf");
 
-  const legal = page.getByRole("navigation", { name: "Rechtliches" });
+  const legal = page.getByRole("navigation", { name: "Weitere Verweise" });
   await legal.getByRole("link", { name: "Impressum" }).click();
   await expect(page).toHaveURL(/\/karriere\/impressum$/);
   await expect(

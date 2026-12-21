@@ -1,5 +1,6 @@
 // Öffentliche Portal-Schnittstelle (ohne Anmeldung).
 import { request } from "../api/client";
+import type { PortalLink } from "../api/portalLinks";
 
 export const PORTAL = "/api/public/v1/portal";
 
@@ -70,6 +71,15 @@ export interface PortalInfo {
   accent_color: string;
   /** Eigenes Logo des Portals; null = Logo der Anwendung */
   logo_url: string | null;
+  /** Rahmen wie auf der Website (0.5.7); leere Listen = Bereich ausgeblendet */
+  home_url: string;
+  band_links: PortalLink[];
+  sidebar_heading: string;
+  sidebar_links: PortalLink[];
+  sidebar_box_links: PortalLink[];
+  sidebar_image_url: string | null;
+  footer_links: PortalLink[];
+  header_contact: boolean;
 }
 export interface Uploaded {
   token: string;

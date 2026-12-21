@@ -183,7 +183,7 @@ for (const scheme of ["light", "dark"] as const) {
     ).toBeVisible();
     await axe(page, `Datenschutz-Leiste (${scheme})`);
 
-    const legal = page.getByRole("navigation", { name: "Rechtliches" });
+    const legal = page.getByRole("navigation", { name: "Weitere Verweise" });
     await expect(legal.getByRole("link", { name: "Impressum" })).toBeVisible();
     await expect(page.getByRole("contentinfo")).toContainText(`© ${COMPANY}`);
 

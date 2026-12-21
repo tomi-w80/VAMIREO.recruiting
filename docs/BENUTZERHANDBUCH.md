@@ -2,7 +2,7 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.6 (Phasen 1 bis 5, Korrektur 6) |
+| Version | 0.5.7 (Phasen 1 bis 5, Korrektur 7) |
 | Stand | 17.12.2026 |
 | Zielgruppe | Personalabteilung und weitere berechtigte Mitarbeitende; Abschnitt 2 beschreibt das Portal aus Sicht der Bewerbenden |
 | Umfang | Anmeldung, Bewerberportal, Stellen, Bewerbungseingang, manuelle Erfassung, Bewerberakte und Bewerbungsablauf (Prüfung, Weiterleitung, Entscheidung, Freigabe, Wiedervorlage), Übersicht, Tafel und Kalender, Aufgaben und Benachrichtigungen, Editor für formatierten Text, Software-Info und Handbuch, Vorstellungsgespräche mit Kalenderdatei, Zusage und Einstellung, Kommunikationsverlauf; ab 0.5.0 Beteiligung und Freigaben, Bewerberpool mit Einwilligung, Datenschutz in der Akte (Löschdatum, Löschsperre, Einschränkung, Datenauskunft, vorzeitige Löschung), Auswertungen und Löschübersicht; ab 0.5.2 E-Mail-Eingang (Bewerbungen aus dem Bewerbungspostfach übernehmen); ab 0.5.6 Rubrik Bundesfreiwilligendienst und Signaturen der Ansprechpartner. |
@@ -90,11 +90,18 @@ VAMIREO.recruiting lässt sich wie eine App auf dem Computer, Smartphone oder Ta
 
 Das Portal ist ohne Anmeldung unter `https://<Adresse>/karriere/` erreichbar und auf Smartphones bedienbar.
 
-Das Portal ist der Stellenseite der Website der Gesellschaft nachempfunden (seit 0.5.1). Im Kopf jeder Seite stehen Logo, Name, Anschrift und Kontakt der Gesellschaft (gepflegt unter sys → Organisation, das Portal-Logo seit 0.5.5 ebenfalls dort). Darunter liegt ein hellblaues Band mit **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**. Die Fußzeile verlinkt **Impressum** und **Datenschutz**.
+Das Portal sieht aus wie die Stellenseite der Website der Gesellschaft (seit 0.5.1, angeglichen in 0.5.7) und kann diese Seite ersetzen:
 
-1. **Stellenangebote:** Überschrift (Standard „Unsere Stellenangebote“) und Einleitungstext, beides frei gepflegt unter sys → Einstellungen → Karriereportal. Darunter steht jede veröffentlichte Stelle als blaue Leiste mit Titel, Ort und Umfang.
+- **Kopf:** Logo der Gesellschaft; je nach Einstellung daneben Name, Anschrift und Kontakt (gepflegt unter sys → Organisation).
+- **Hellblaues Band:** links „Startseite“, rechts die Verweise auf die Website (z. B. Aktuelles, Veranstaltungen), ganz rechts der grüne Kasten **Suche**. Sind keine Verweise eingetragen, stehen dort **Stellenangebote** und, falls eingeschaltet, **Initiativbewerbung**.
+- **Linke Seitennavigation** (wenn eingetragen): Bild, Überschrift (z. B. „Das sind wir“), Verweise auf die Website und hervorgehobene Kästen (z. B. „Ansprechpartner“). Der Eintrag für das Portal selbst ist grau mit ▸ als aktuelle Seite markiert. Auf dem Smartphone steht die Seitennavigation kompakt über dem Inhalt, ohne Bild.
+- **Fußzeile:** Verweise auf die Website mit Symbolen, danach immer **Impressum** und **Datenschutz** des Portals, darunter © und der Name der Gesellschaft.
+
+Alle Verweise pflegt die Administration (Administrationshandbuch §6.1).
+
+1. **Stellenangebote:** Überschrift (Standard „Unsere Stellenangebote“) und Einleitungstext, beides frei gepflegt unter sys → Einstellungen → Karriereportal. Die Einleitung nutzt die ganze Breite des Inhalts. Darunter steht jede veröffentlichte Stelle als blaue Leiste mit ihrem Titel.
    - Ein Klick auf die Leiste (oder Tab und dann Enter bzw. Leertaste) klappt die Stelle auf: Eckdaten, Aufgaben, Profil, Ansprechpartner, die Schaltfläche **Jetzt bewerben** und der Link **Stellenanzeige als eigene Seite**. Ein zweiter Klick klappt sie wieder zu.
-   - Ab zwei Stellen gibt es eine Suche und einen Filter nach Ort.
+   - **Suche (ab 0.5.7):** Was Sie im grünen Kasten „Suche“ oben rechts eingeben, filtert die Leisten sofort nach Titel, Gesellschaft, Einrichtung und Arbeitsort. Über der Liste steht, wie viele Stellen passen, mit **Suche zurücksetzen**. Auf anderen Portalseiten führt Enter zur gefilterten Übersicht. Die Adresse (`/karriere/?q=…`) lässt sich weitergeben.
    - Die letzte Leiste **„Hinweise zum Datenschutz in Bezug auf Ihre Bewerbungsunterlagen“** zeigt den veröffentlichten Datenschutzhinweis.
    - Ist die Initiativbewerbung eingeschaltet, steht darunter „Nichts Passendes dabei?“ mit **Initiativ bewerben**.
 2. **Stellenseite:** Aufgaben, Anforderungen, Eckdaten (Ort, Umfang, Vertragsart, Beginn, Bewerbungsfrist) und Ansprechpartner. Jede Stelle hat eine feste Adresse, die auch im QR-Code steckt; aus der Übersicht erreichen Sie sie über „Stellenanzeige als eigene Seite“.

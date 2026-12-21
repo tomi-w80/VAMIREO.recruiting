@@ -2,7 +2,7 @@
 
 import re
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
@@ -21,6 +21,45 @@ def contrast_with_white(color: str) -> float:
     r, g, b = (int(color[i : i + 2], 16) for i in (1, 3, 5))
     lum = 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
     return 1.05 / (lum + 0.05)
+
+
+# Symbole für Verweise in der Fußzeile des Karriereportals (0.5.7); reine Darstellung, keine Funktion
+PORTAL_ICONS = ("frage", "telefon", "auto", "fahne", "dokument", "info", "paragraf", "brief", "haus")
+_LINK_URL = re.compile(
+    r"(https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?(/[^\s\"'<>`]*)?|/[^\s\"'<>`]*|mailto:[^\s\"'<>`@]+@[^\s\"'<>`@]+)"
+)
+
+
+def portal_link_url(v: str) -> str:
+    """Ziel eines Verweises im Karriereportal: https://…, http://…, Pfad ab / oder mailto: (kein javascript: usw.)."""
+    v = v.strip()
+    if v and not _LINK_URL.fullmatch(v):
+        raise ValueError("Adresse im Format https://…, /pfad oder mailto:… angeben")
+    return v
+
+
+class PortalLink(BaseModel):
+    """Verweis auf die Website der Gesellschaft im Rahmen des Karriereportals (Band, Seitennavigation, Fußzeile)."""
+
+    label: str = Field(min_length=1, max_length=60)
+    url: str = Field(min_length=1, max_length=300)
+    icon: Literal["frage", "telefon", "auto", "fahne", "dokument", "info", "paragraf", "brief", "haus"] | None = None
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Bitte eine Bezeichnung angeben")
+        return v
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v: str) -> str:
+        v = portal_link_url(v)
+        if not v:
+            raise ValueError("Bitte eine Adresse angeben")
+        return v
 
 
 class SystemSettings(BaseModel):
@@ -57,6 +96,16 @@ class SystemSettings(BaseModel):
     portal_heading: str = Field(default="Unsere Stellenangebote", min_length=1, max_length=120)
     portal_intro_html: str = Field(default="", max_length=20000)
     portal_accent_color: str = "#1a73ab"
+    # Rahmen wie auf der Website der Gesellschaft (0.5.7): Startseiten-Verweis und Verweise im Band,
+    # linke Seitennavigation mit Überschrift und hervorgehobenen Kästen, Verweise in der Fußzeile.
+    # Leer = Bereich wird nicht angezeigt. Anschrift im Kopf abschaltbar, wenn das Logo sie schon trägt.
+    portal_home_url: str = Field(default="", max_length=300)
+    portal_band_links: list[PortalLink] = Field(default_factory=list, max_length=6)
+    portal_sidebar_heading: str = Field(default="", max_length=60)
+    portal_sidebar_links: list[PortalLink] = Field(default_factory=list, max_length=15)
+    portal_sidebar_box_links: list[PortalLink] = Field(default_factory=list, max_length=3)
+    portal_footer_links: list[PortalLink] = Field(default_factory=list, max_length=10)
+    portal_header_contact: bool = True
     # Update-Mitteilung per E-Mail an alle Mitarbeitenden bei jeder neuen Version (0.3.1, OE-41)
     release_mail_enabled: bool = True
     # Verknüpfungen zu anderen VAMIREO-Anwendungen im App-Umschalter (leer = nicht angezeigt)
@@ -100,6 +149,16 @@ class SystemSettings(BaseModel):
         if not v:
             raise ValueError("Bitte eine Überschrift angeben")
         return v
+
+    @field_validator("portal_home_url")
+    @classmethod
+    def _home(cls, v: str) -> str:
+        return portal_link_url(v)
+
+    @field_validator("portal_sidebar_heading")
+    @classmethod
+    def _sidebar_heading(cls, v: str) -> str:
+        return " ".join(v.split())
 
     @field_validator("portal_intro_html")
     @classmethod

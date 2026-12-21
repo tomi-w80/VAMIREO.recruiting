@@ -1,3 +1,5 @@
+import type { PortalLink } from "./portalLinks";
+
 export type SessionStage = "full" | "mfa_required" | "mfa_setup_required" | "password_change_required";
 
 export interface MeUser {
@@ -200,6 +202,14 @@ export interface SystemSettings {
   portal_heading: string;
   portal_intro_html: string;
   portal_accent_color: string;
+  /** Rahmen wie auf der Website (0.5.7) */
+  portal_home_url: string;
+  portal_band_links: PortalLink[];
+  portal_sidebar_heading: string;
+  portal_sidebar_links: PortalLink[];
+  portal_sidebar_box_links: PortalLink[];
+  portal_footer_links: PortalLink[];
+  portal_header_contact: boolean;
   intake_due_business_days: number;
   rejection_without_email_enabled: boolean;
   rating_criteria: string[];
@@ -212,6 +222,8 @@ export interface SystemSettings {
   logo_custom: boolean;
   /** Eigenes Logo nur für das Karriereportal hinterlegt (nur lesend). */
   portal_logo_custom: boolean;
+  /** Bild über der Seitennavigation des Portals hinterlegt (nur lesend). */
+  portal_sidebar_image_custom: boolean;
   /** Zuletzt per E-Mail gemeldete Version (nur lesend). */
   release_notification: { version: string; notified_at: string; recipients: number } | null;
 }

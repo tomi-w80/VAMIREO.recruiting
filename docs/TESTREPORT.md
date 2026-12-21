@@ -2,8 +2,8 @@
 
 | Merkmal | Wert |
 |---|---|
-| Version | 0.5.6 (Phasen 1 bis 5, Korrektur 6: Rubrik Bundesfreiwilligendienst, Hinweis auf die externe Stelle, Signaturen der Ansprechpartner) |
-| Testdatum | 17.12.2026 |
+| Version | 0.5.7 (Phasen 1 bis 5, Korrektur 7: Karriereportal wie die Website der Gesellschaft) |
+| Testdatum | 21.12.2026 |
 | Testplan | `TESTPLAN.md` |
 | Gesamtbewertung | Alle ausgeführten automatisierten Tests bestanden, lokal und in der CI. Ergebnisse mit Test-AD, Mailpit, SMTP-Testserver und IMAP-Testserver sind **Simulation**. Reale Tests gegen Mailserver und Bewerbungspostfach (Kopano) des Auftraggebers stehen aus (OE-03, OE-52); die AD-Anbindung hat der Auftraggeber bestätigt. **Die Anwendung ist nicht produktionsbereit.** |
 
@@ -18,7 +18,7 @@
 | Virenscanner | ClamAV 1.4.7 (`clamav/clamav:1.4`), echter `clamd`, Signaturstand des Images; Signaturaktualisierung in den Tests abgeschaltet |
 | E-Mail | **Simulation:** Mailpit 1.34.1 im E2E-Stack; in den Backend-Tests lokaler SMTP-Testserver (aiosmtpd) mit eigener Test-CA |
 | Bewerbungspostfach (IMAP) | **Simulation:** eigener IMAP-Testserver (`deploy/test-imap`, Python-Standardbibliothek) mit IMAPS und STARTTLS, Test-CA, `MOVE` und `UIDPLUS` abschaltbar; im E2E-Stack als Dienst `test-imap` mit zwei fiktiven Nachrichten. Kein Test gegen Kopano |
-| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.6` und `vamireo-recruiting-proxy:0.5.6` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
+| E2E-Stack | `compose.yaml` + `compose.test.yaml` mit selbst gebauten Images `vamireo-recruiting-backend:0.5.7` und `vamireo-recruiting-proxy:0.5.7` (nginx 1.30.8), PostgreSQL 17.12, Redis 7.4, ClamAV, Test-AD, Mailpit, IMAP-Testserver |
 | Image-Bau lokal | Aus der Entwicklungsumgebung waren die Debian- und Alpine-Paketspiegel nicht erreichbar. Die **lokal** getesteten Images wurden deshalb ohne den Schritt „Systempakete aktualisieren“ gebaut. Die CI baut die Images mit diesem Schritt, scannt sie (Job `images`) und führt den E2E-Test damit aus (Job `e2e`). | Für 0.5.5 fehlt dem lokalen Backend-Image zusätzlich die Kerberos-Bibliothek (Debian-Paket nicht erreichbar); die Windows-Anmeldung wurde deshalb lokal nur in den Backend-Tests geprüft, nicht im Image. Die CI baut das vollständige Image.
 | Browser | Playwright 1.63.0, Chromium (headless); @axe-core/playwright 4.14.1 |
 | Node | 22.23 |
@@ -27,9 +27,9 @@
 
 | Testart | Befehl | Ergebnis |
 |---|---|---|
-| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **261 bestanden** (Stand 0.5.6), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
+| Backend: Unit, API, Integration | `pytest -q` in `backend/` mit `RECRUITING_TEST_REQUIRE_LDAP=1` und `RECRUITING_TEST_REQUIRE_CLAMAV=1` | **266 bestanden** (Stand 0.5.7), 0 fehlgeschlagen, 0 übersprungen (lokal; CI siehe §6) |
 | – davon Unit | `tests/unit` | 23 bestanden (darunter abgelaufenes LDAP-Zertifikat, AT-56; 4 zum Einlesen der Keytab) |
-| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 205 bestanden (darunter 5 zu 0.5.6 in `test_release_056.py`, darunter 6 zu den Administrationsregeln in `test_admin_rules.py`, darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
+| – davon API (inkl. ClamAV und SMTP-Testserver) | `tests/api` | 210 bestanden (darunter 5 zu 0.5.7 in `test_release_057.py`, 5 zu 0.5.6 in `test_release_056.py`, darunter 6 zu den Administrationsregeln in `test_admin_rules.py`, darunter 12 zum E-Mail-Eingang in `test_mail_intake.py`, 5 zur Gestaltung des Karriereportals in `test_portal_design.py`, 19 zu Löschkonzept, Bewerberpool, Beteiligung, Auswertungen, Betroffenenrechten und Audit in `test_phase5.py`, darunter 13 zu Gesprächen, Kalenderdateien, Zusage, Kommunikationsverlauf und Zuweisungsmail in `test_phase4.py`, 32 zum Bewerbungsablauf in `test_workflow.py`, 10 in `test_richtext_legal.py` und 7 in `test_release_notes.py`) |
 | – davon LDAP-Integration (Simulation) | `tests/ldap` | 33 bestanden (darunter 14 zur Windows-Anmeldung mit echten Kerberos-Tickets vom Test-AD in `test_kerberos.py`) |
 | Backend: Lint / Format | `ruff check`, `ruff format --check` | ohne Befund |
 | Backend: Typprüfung | `mypy app` | ohne Befund (116 Dateien) |
@@ -38,7 +38,7 @@
 | Frontend: Typprüfung | `npm run typecheck` | ohne Befund |
 | Frontend: Unit | `vitest run` | **10 bestanden** (darunter 5 zu Software-Info, Handbuch und Handbuchsuche) |
 | Frontend: Abhängigkeiten | `npm audit --omit=dev` | 0 Schwachstellen |
-| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **38 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2, 3 aus 0.5.5, 2 aus 0.5.6) lokal mit den Images 0.5.6 (lokale Variante, siehe §1); CI siehe §6 |
+| End-to-End inkl. axe | `npx playwright test` gegen einen frisch gestarteten Stack | **42 bestanden** (5 aus Phase 1, 6 aus Phase 2, 4 aus Phase 3, 5 aus Phase 4, 4 aus 0.3.1, 4 aus 0.5.0, 3 aus 0.5.1, 2 aus 0.5.2, 3 aus 0.5.5, 2 aus 0.5.6, 4 aus 0.5.7) lokal mit den Images 0.5.7 (lokale Variante, siehe §1); CI siehe §6 |
 | Parallelbetrieb | `scripts/check-parallel.sh -f compose.yaml -f compose.test.yaml` | bestanden (lokal und CI) |
 | Nginx-Grenzwerte | manuell gegen den Stack | Upload 3 MB erreicht das Backend; Upload 60 MB → 413; 3 MB an eine andere API → 413; Absendungen ab der 7. Anfrage je Minute und IP → 429 |
 | Image-Scan (Trivy) | CI-Job `images` | beide Images ohne kritische und hohe Befunde |
@@ -47,6 +47,21 @@
 
 Legende Status: **bestanden (S)** = automatisiert bestanden in simulierter Umgebung · **bestanden** = ohne Simulationsanteil · **teilweise** = Teil der Prüfkriterien nachgewiesen · **offen** = nicht ausgeführt.
 Spalte „R ausstehend“: Der Test ist zusätzlich in der realen Testumgebung des Auftraggebers durchzuführen.
+
+### 3.0000000 Korrektur 0.5.7: Karriereportal wie die Website
+
+Nachweise in `backend/tests/api/test_release_057.py` und `e2e/tests/release-0.5.7.spec.ts`. Verglichen wurde zusätzlich per Bildschirmfoto mit der bisherigen Stellenseite der Website (Breite 1100 Pixel, hell und dunkel, Smartphone 390 Pixel); dafür wurden die Verweise der Website **nur lokal** eingetragen. In den automatisierten Tests stehen ausschließlich fiktive Adressen (`example.org`).
+
+| Prüfgegenstand | Ist-Ergebnis | Status | R ausstehend |
+|---|---|---|---|
+| Verweise der Website pflegen | Startseite, Band, Seitennavigation (Überschrift, Verweise, Kästen) und Fußzeile mit Symbolen gespeichert und im Portal angezeigt; Bezeichnungen bereinigt; Formatfehler vor dem Speichern mit Zeilennummer, unzulässige Adressen (`javascript:`, `data:`, `ftp:`, ohne Schema, mit Leerzeichen) und unbekannte Symbole vom Server abgewiesen; Höchstzahlen geprüft | bestanden | – |
+| Aktuelle Seite | Verweis auf `/karriere/` dieses Servers öffnet das Portal und trägt `aria-current="page"` | bestanden | – |
+| Bild der Seitennavigation | Hochladen und Entfernen unter sys → Organisation mit Audit; öffentlich abrufbar; SVG abgewiesen; ohne Recht 403; im Portal mit leerem Alternativtext, auf dem Smartphone ausgeblendet | bestanden | – |
+| Einleitung über die volle Breite | Breite der Einleitung entspricht der Breite des Inhaltsbereichs (vorher höchstens 78 Zeichen je Zeile) | bestanden | – |
+| Suche im Band | filtert sofort, Ergebnis als Statusmeldung mit „Suche zurücksetzen“, Adresse `?q=…`; von anderen Seiten mit Enter zur gefilterten Übersicht | bestanden | – |
+| Schriften lokal | „Roboto Condensed“ geladen (`document.fonts.check`), keine Anfrage an fremde Server | bestanden | – |
+| Barrierefreiheit | axe ohne Befund hell, dunkel und mobil, auch Suche ohne Treffer und Einstellungen mit Fehlern; keine waagerechte Scrollleiste bei 390 Pixeln | bestanden | ja (Screenreader, AT-41) |
+| Anschrift im Kopf abschaltbar | ausgeschaltet: Kopf nur mit Logo; Standard bleibt eingeschaltet (Tests aus 0.3.1 unverändert bestanden) | bestanden | – |
 
 ### 3.000000 Korrektur 0.5.6: Bundesfreiwilligendienst und Signaturen
 
@@ -227,10 +242,19 @@ Alle übrigen Abnahmetests aus Phase 1 (AT-19, AT-38, AT-42, AT-46 bis AT-55, AT
 | 0.5.2: sys → E-Mail-Eingang (Postfach): IMAPS mit Test-CA einrichten, Verbindung testen, Jetzt abrufen, zwei Nachrichten abgeholt; Administration sieht keine Nachrichten (axe) | bestanden (S) |
 | 0.5.2: Personalabteilung: Hinweis auf der Startseite, E-Mail-Eingang, Nachricht mit geprüftem Anhang, Übernahme mit vorbelegten Angaben und Lebenslauf in der Akte, Werbung als Spam verwerfen, Liste „Verworfen“ (axe) | bestanden (S) |
 
+| 0.5.7: sys → Einstellungen: Verweise der Website eintragen, Formatfehler mit Zeilennummer, unzulässige Adresse abgewiesen; Bild der Seitennavigation unter sys → Organisation (axe) | bestanden |
+| 0.5.7: Portal wie die Website hell: Kopf nur mit Logo, Band mit Startseite und Verweisen, Seitennavigation mit aktueller Seite und Bild, Einleitung über die volle Breite, lokale Schrift, Fußzeile, Suche im Band (axe) | bestanden |
+| 0.5.7: dasselbe im dunklen Farbschema (axe) | bestanden |
+| 0.5.7: Portal wie die Website auf dem Smartphone (axe, keine waagerechte Scrollleiste) | bestanden |
+
 ## 5. Während der Phase gefundene und behobene Fehler
 
 | Fehler | Behebung |
 |---|---|
+| 0.5.7 (lokaler Browser-Test, axe): Zwischenüberschriften in aufgeklappten Stellen standen ohne weißen Kasten direkt auf Warmgrau und erreichten in der Akzentfarbe nur 4,26 : 1 | kleinere Überschriften im Portal in dunklerem Blau (`#165a8a`, 6,1 : 1) |
+| 0.5.7 (lokaler Browser-Test, axe): Durch die kleinere Schrift waren die Sprungverweise in der Fehlerübersicht des Bewerbungsformulars kleiner als 24 Pixel | Formulare und Hinweise wieder in normaler Schriftgröße; Verweise in Listen mindestens 24 Pixel hoch |
+| 0.5.7 (lokaler Browser-Test, axe): Überschrift, aktuelle Seite und Kästen der Seitennavigation im dunklen Farbschema zu kontrastarm | eigene Textfarbe für das dunkle Farbschema |
+| 0.5.7 (lokaler Browser-Test, Fehler im Test): Hinweistext in den Einstellungen glich einem älteren Prüftext; erwartete Adresse nach der Suche mit Schrägstrich vor `?q=` | Hinweistext umformuliert; Erwartung im Test angepasst |
 | 0.5.6 (lokaler Browser-Test, Fehler im Test): Der neue Test wählte eine Bewerbung ohne E-Mail-Adresse, bei der „Nachricht senden“ zu Recht fehlt | Test wählt jetzt eine offene Bewerbung, an die gesendet werden darf |
 | 0.5.5 (lokaler Browser-Test, Fehler im Test): Der Selektor für das Feld „Ort“ traf nach dem Umzug der Logos auch „Portal-Logo hochladen“ auf derselben Seite | Selektor auf exakte Beschriftung umgestellt |
 | 0.5.5 (Entwicklung): Windows-Anmeldung wies gültige Tickets als NTLM ab, weil der Mechanismus nicht in Punktschreibweise verglichen wurde; manche Kerberos-Fehler wurden erst beim Lesen von Eigenschaften gemeldet und ergaben einen Serverfehler | Vergleich über `dotted_form`; alle Eigenschaftszugriffe im Fehlerblock, Wiederverwendung als eigener Fehlercode |
@@ -322,6 +346,7 @@ Der Report 0.1.0 gab für die CI an: „pytest mit Test-AD als Simulation“. Da
 10. Aufbewahrungsfristen außer der Absage, Einwilligungstext für den Bewerberpool, Umfang der Datenauskunft und `DATENSCHUTZ.md` durch die Datenschutzbeauftragte prüfen (OE-08, OE-46, OE-48).
 11. Tägliche Löschroutine: Auslösung um 02:17 Uhr im laufenden Betrieb beobachten (nicht automatisiert geprüft). Vor dem Update auf 0.5.0 die Löschübersicht beachten: Bereits beendete Verfahren erhalten ein Löschdatum.
 12. E-Mail-Eingang: Abruf aus dem Kopano-Postfach des Auftraggebers mit fiktiver Test-E-Mail (Administrationshandbuch §20); Aufbewahrung im Ordner „VAMIREO-uebernommen“ und Hinweis auf die Datenschutzhinweise in der Eingangsbestätigung klären (OE-52).
+13. Karriereportal: Verweise der Website, Portal-Logo und Bild der Seitennavigation in der Installation des Auftraggebers eintragen (Administrationshandbuch §6.1) und das Ergebnis mit der Website vergleichen; anschließend auf der Website auf das Portal verlinken.
 
 ## 9. Rückmeldungen des Auftraggebers aus der realen Umgebung
 
